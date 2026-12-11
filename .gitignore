@@ -1,0 +1,26 @@
+# Never commit keys, tokens or exported credentials
+*.pem
+*.pfx
+*.p12
+*.key
+*.cer
+.env
+*.publishsettings
+# Google Cloud service account key files
+*-key.json
+*serviceaccount*.json
+credentials.json
+# AWS credentials and SCIM access tokens copied out of a console
+.aws/
+*scim-token*
+*access-token*
+# Terraform state can hold secrets
+*.tfstate
+*.tfstate.*
+.terraform/
+
+# Operating system and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

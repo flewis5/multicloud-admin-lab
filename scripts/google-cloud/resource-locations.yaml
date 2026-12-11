@@ -1,0 +1,10 @@
+# Keep new resources in the UK (London). Apply to a project, folder or the organisation:
+#   gcloud org-policies set-policy resource-locations.yaml
+# Change the name line to organizations/ORG_ID/... or folders/FOLDER_ID/... for a wider scope.
+# For the US version of the lab, use in:us-locations.
+name: projects/PROJECT_ID/policies/gcp.resourceLocations
+spec:
+  rules:
+  - values:
+      allowedValues:
+      - in:europe-west2-locations

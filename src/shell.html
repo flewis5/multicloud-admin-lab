@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-rev="{{REV}}">
+<!--
+  8/24 Elite Multi-Cloud Admin Lab
+  Copyright 2026 Pitch & Create Limited, trading as 8/24 Elite IT Services
+  All rights reserved. Unauthorised copying, redistribution or rebranding is prohibited and tracked.
+  Ownership ID (SHA-256 of a private key held by the owner): {{OWNER}}
+-->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Interactive lab for IT engineers moving into infrastructure: administer Microsoft Azure, Google Cloud and AWS side by side. Create accounts and resources, secure storage, set up single sign-on, control access and practise the command line, from basic to advanced.">
+<title>8/24 Elite Multi-Cloud Admin Lab</title>
+<meta name="claude:search" content="An interactive training lab for cloud administration across Microsoft Azure, Google Cloud and AWS, for IT engineers moving into infrastructure roles. Learners create resource groups, projects and accounts, build secure storage accounts and buckets, set up Microsoft Entra ID single sign-on to AWS and Google Cloud, test who can access what, and practise az, gcloud and aws commands, with fifty scenario missions at basic, intermediate and advanced level. It looks like a blue web app with tabs, console forms, an access matrix and a terminal. Also known as a cloud admin simulator, a multi-cloud training course or an infrastructure engineer lab.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+{{CSS}}
+:root{--build-ref:"{{REF}}"}
+</style>
+</head>
+<body>
+<script>try{console.log("%c8/24 Elite Multi-Cloud Admin Lab","font:600 14px Inter,sans-serif;color:#2f5fd0");console.log("Copyright 2026 Pitch & Create Limited. All rights reserved. Unauthorised copying, redistribution or rebranding is prohibited and tracked. Build ref {{REF16}}.");}catch(e){}</script>
+<header class="top">
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 38 38" aria-hidden="true"><rect x="1" y="1" width="36" height="36" rx="9" fill="rgba(255,255,255,.14)" stroke="#fff" stroke-width="1.5"/><text x="19" y="23.5" text-anchor="middle" fill="#fff" font-family="Inter Tight, Inter, sans-serif" font-weight="700" font-size="12">8/24</text></svg>
+    <div><b>Multi-Cloud Admin Lab</b><span>8/24 Elite IT Services</span></div>
+  </div>
+  <div class="tools">
+    <div class="curseg" role="group" aria-label="Country for names, regions and money"><button data-a="country" data-c="uk" title="United Kingdom: London regions, money in pounds">UK £</button><button data-a="country" data-c="us" title="United States: US East regions, money in dollars">US $</button></div>
+    <button class="ring" id="ring" data-a="tab" data-t="start" title="Lab progress"><span>0%</span></button>
+    <button class="tbtn" data-a="menu" aria-haspopup="dialog">Settings</button>
+  </div>
+</header>
+<nav class="tabs" id="tabs" role="tablist" aria-label="Lab sections"></nav>
+<main id="view"><div class="page"><p class="muted">Loading the lab...</p></div></main>
+<footer class="foot">
+  <p>8/24 Elite Multi-Cloud Admin Lab. A training simulator: the consoles, the access checker and the command line here never connect to Microsoft Azure, Google Cloud, AWS or any tenant. Microsoft, Azure and Entra are trademarks of Microsoft. Google Cloud is a trademark of Google LLC. AWS and Amazon S3 are trademarks of Amazon.com, Inc. or its affiliates. This lab is independent and not affiliated with or endorsed by any of them.</p>
+  <p>Money figures are examples to replace with your own quotes. Copyright 2026 Pitch &amp; Create Limited, trading as 8/24 Elite IT Services. All rights reserved.</p>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="modal" class="modal" hidden></div>
+<script>
+{{JS}}
+</script>
+</body>
+</html>

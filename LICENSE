@@ -1,0 +1,18 @@
+Copyright (c) 2026 Pitch & Create Limited, trading as 8/24 Elite IT Services.
+All rights reserved.
+
+You may view this repository and run the lab and scripts for your own learning.
+No other licence is granted. You may not copy, modify, redistribute, sublicense,
+rebrand or sell any part of it, including the lab page, the scripts and the
+documentation, without written permission from Pitch & Create Limited.
+
+The scripts create and change real cloud resources and user accounts: storage,
+access, policies, sign-in and group membership. They are provided "as is",
+without warranty of any kind. Read them, run them in a test subscription,
+project, account or tenant first, and use -WhatIf where offered. You are
+responsible for how and where you run them, and for any costs they cause.
+
+Microsoft, Azure and Entra are trademarks of Microsoft. Google Cloud and Google
+Workspace are trademarks of Google LLC. AWS and Amazon S3 are trademarks of
+Amazon.com, Inc. or its affiliates. This project is independent and not
+affiliated with or endorsed by any of them.
