@@ -179,13 +179,14 @@ const CLI_CHEAT = {
 const cliRef = t => loc(typeof t.ref === 'function' ? t.ref() : t.ref);
 const cliTrackDone = c => CLI_TASKS.filter(t => t.cloud === c).every(t => S.cli.done[t.id]);
 VIEWS.cli = () => {
+  if (trk() && (CLI_TASKS.find(x => x.id === S.cli.task) || {}).cloud !== trk()) S.cli.task = CLI_TASKS.find(x => x.cloud === trk()).id;
   const C = CTRY(); const t = CLI_TASKS.find(x => x.id === S.cli.task) || CLI_TASKS[0]; const cmd = S.cli.cmd[t.id] != null ? S.cli.cmd[t.id] : ''; const ran = S.cli.ran[t.id];
-  const res = ran ? cliCheck(t, cmd, C) : null; const nDone = CLI_TASKS.filter(x => S.cli.done[x.id]).length;
+  const res = ran ? cliCheck(t, cmd, C) : null; const TT = CLI_TASKS.filter(x => trClouds().includes(x.cloud)); const nDone = TT.filter(x => S.cli.done[x.id]).length;
   const prompt = t.cloud === 'az' ? 'PS /home/you>' : t.cloud === 'gcp' ? 'you@cloudshell:~ (fin-archive-prod-' + C.short + ')$' : '[cloudshell-user]$';
   return `<div class="page">${missionBar()}
-    <div class="bhead"><div><h1>CLI lab</h1><p class="sub">The same jobs from the command line: az, gcloud and aws. Each task is checked like a reviewer would: right command, right flags, safe values. Nothing runs against a real cloud.</p></div><span class="pill ${nDone === CLI_TASKS.length ? 'ok' : 'info'}">${nDone} of ${CLI_TASKS.length} tasks done</span></div>
+    <div class="bhead"><div><h1>CLI lab${trk() ? ': ' + esc(CLOUDS[trk()].cli) : ''}</h1><p class="sub">${trk() ? 'The ' + esc(CLOUDS[trk()].name) + ' jobs from the command line, from your first command to a full build.' : 'The same jobs from the command line: az, gcloud and aws.'} Each task is checked like a reviewer would: right command, right flags, safe values. Nothing runs against a real cloud.</p></div><span class="pill ${nDone === TT.length ? 'ok' : 'info'}">${nDone} of ${TT.length} tasks done</span></div>
     <div class="cligrid">
-      <nav class="panel clitracks" aria-label="Tasks">${CLOUD_ORDER.map(c => `<h3><span class="pdot ${c}"></span> ${CLOUDS[c].name} (${CLOUDS[c].cli})${cliTrackDone(c) ? ' ✓' : ''}</h3>${CLI_TASKS.filter(x => x.cloud === c).map(x => `<button class="${x.id === t.id ? 'on' : ''} ${S.cli.done[x.id] ? 'done' : ''}" data-a="cliTask" data-k="${x.id}">${S.cli.done[x.id] ? '✓ ' : ''}${esc(x.t)}<small>${x.level}</small></button>`).join('')}`).join('')}</nav>
+      <nav class="panel clitracks" aria-label="Tasks">${trClouds().map(c => `<h3><span class="pdot ${c}"></span> ${CLOUDS[c].name} (${CLOUDS[c].cli})${cliTrackDone(c) ? ' ✓' : ''}</h3>${CLI_TASKS.filter(x => x.cloud === c).map(x => `<button class="${x.id === t.id ? 'on' : ''} ${S.cli.done[x.id] ? 'done' : ''}" data-a="cliTask" data-k="${x.id}">${S.cli.done[x.id] ? '✓ ' : ''}${esc(x.t)}<small>${x.level}</small></button>`).join('')}`).join('')}</nav>
       <div class="panel clitask"><div class="bhead"><div><small class="muted">${CLOUDS[t.cloud].name}, ${t.level}</small><h2 style="margin-top:2px">${esc(t.t)}</h2></div>${S.cli.done[t.id] ? '<span class="pill ok">Done</span>' : ''}</div>
         <p class="lede" style="font-size:16px">${esc(loc(t.ask))}</p>
         <div class="term"><div class="termbar"><i></i><i></i><i></i><span>${t.cloud === 'az' ? 'Azure Cloud Shell' : t.cloud === 'gcp' ? 'Google Cloud Shell' : 'AWS CloudShell'} (simulated)</span></div>

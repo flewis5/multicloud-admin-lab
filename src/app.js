@@ -5,6 +5,9 @@ const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const ICONS = {
+  network: 'M9 3h6v5H9z M2 16h6v5H2z M16 16h6v5h-6z M12 8v4 M5 16v-4h14v4',
+  compute: 'M4 4h16v6H4z M4 14h16v6H4z M7.5 7h.01 M7.5 17h.01 M11 7h6 M11 17h6',
+  secrets: 'M4 4h16v16H4z M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z M12 9V6.5 M12 17.5V15 M15 12h2.5 M6.5 12H9',
   start: 'M4 11l8-7 8 7v9H4z M10 20v-6h4v6',
   basics: 'M12 3l9 4.5-9 4.5-9-4.5z M3 12l9 4.5 9-4.5 M3 16.5l9 4.5 9-4.5',
   translate: 'M4 7h10 M4 7l3-3 M4 7l3 3 M20 17H10 M20 17l-3-3 M20 17l-3 3',
@@ -69,7 +72,7 @@ function download(name, text) {
 const KEY = 'mcadmin:v1';
 function freshState() {
   return { tab: 'start', country: detectCountry(),
-    con: { pick: { build: 'az-lz', storage: 'az-st', identity: 'entra-user' }, at: {}, forms: {}, show: {}, checked: false, phase: {}, act: {} },
+    track: null, con: { pick: { build: 'az-lz', storage: 'az-st', network: 'az-net', compute: 'az-vm', secrets: 'az-kv', identity: 'entra-user' }, at: {}, forms: {}, show: {}, checked: false, phase: {}, act: {} },
     acc: accFresh(), cli: { task: 'az1', cmd: {}, done: {}, ran: {}, hint: {}, fresh: {} },
     tr: { q: '', cloud: 'all', fc: null, fcRight: 0, fcSeen: 0 }, daily: { rb: 'rb1', cloud: 'az', done: {} },
     mission: null, missionsDone: {}, tickets: {}, quiz: {}, iv: {}, mod: 'm1', ivTopic: 'all', done: {}, hint: {}, solShown: {},
@@ -91,6 +94,8 @@ function load() {
 }
 let saveT = null;
 function save() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }, 250); }
+// Write straight away when the page is hidden or closed, so a quick reload never loses the last change.
+try { window.addEventListener('pagehide', () => { clearTimeout(saveT); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }); } catch (e) { }
 try { window.claude && window.claude.hot && window.claude.hot.snapshot && window.claude.hot.snapshot(() => ({ S })); } catch (e) { }
 
 // ================= COUNTRY =================
@@ -109,14 +114,34 @@ function loc(s) {
 
 // ================= PROGRESS =================
 function modDone(m) { return m.quiz.every((q, i) => S.quiz[m.id + ':' + i] === q.a); }
+// ================= TRACKS =================
+// One lab, one cloud at a time: S.track is 'az', 'gcp', 'aws' or 'all' (null until chosen, treated as 'all').
+const TRACKS = [['az', 'Azure'], ['gcp', 'Google Cloud'], ['aws', 'AWS'], ['all', 'All three']];
+const trk = () => S.track && S.track !== 'all' ? S.track : null;
+const inTrack = c => !trk() || c === trk() || c === 'all';
+const prodTrack = p => CON[p].track || (CON[p].cloud === 'entra' ? 'az' : CON[p].cloud);
+const groupProds = g => CON_GROUPS[g].filter(p => inTrack(prodTrack(p)));
+const mTrack = m => m.track || (m.clouds.includes('aws') ? 'aws' : m.clouds.includes('gcp') ? 'gcp' : 'az');
+const trMissions = () => MISSIONS.filter(m => inTrack(mTrack(m)));
+const trTickets = () => TICKETS.filter(t => inTrack(t.track || 'az'));
+const trModules = () => MODULES.filter(m => inTrack(m.track || 'all'));
+const trIvq = () => IVQ.map((q, i) => ({ q, i })).filter(x => inTrack(x.q.track || 'all'));
+const trClouds = () => trk() ? [trk()] : CLOUD_ORDER;
+const trName = () => trk() ? CLOUDS[trk()].name : 'all three clouds';
+const rbDoneFor = (r, c) => !!(S.daily.done[r.id + ':' + c] || S.daily.done[r.id]);
 function progress() {
-  const items = [S.done.basics, S.done.translate, S.done.access].concat(CON_ALL.map(p => S.done['con:' + p]), CLOUD_ORDER.map(c => cliTrackDone(c)), MODULES.map(modDone));
-  const md = MISSIONS.filter(m => S.missionsDone[m.id]).length; const ts = TICKETS.filter(t => S.tickets[t.id] === 'solved').length; const rb = RUNBOOKS.filter(r => S.daily.done[r.id]).length;
-  return Math.round(100 * (items.filter(Boolean).length + 10 * md / MISSIONS.length + 6 * ts / TICKETS.length + 4 * rb / RUNBOOKS.length) / (items.length + 20));
+  const cl = trClouds();
+  const items = [S.done.basics].concat(trk() ? [] : [S.done.translate], cl.map(c => S.done['access:' + c]), CON_ALL.filter(p => inTrack(prodTrack(p))).map(p => S.done['con:' + p]), cl.map(c => cliTrackDone(c)), trModules().map(modDone));
+  const ms = trMissions(), ts = trTickets(); const md = ms.filter(m => S.missionsDone[m.id]).length; const tsd = ts.filter(t => S.tickets[t.id] === 'solved').length;
+  const rbd = RUNBOOKS.reduce((n, r) => n + cl.filter(c => rbDoneFor(r, c)).length, 0);
+  const part = (n, d) => d ? n / d : 0;
+  return Math.round(100 * (items.filter(Boolean).length + 10 * part(md, ms.length) + 6 * part(tsd, ts.length) + 4 * part(rbd, RUNBOOKS.length * cl.length)) / (items.length + 20));
 }
 
 // ================= SHELL =================
-const TABS = [['start', 'Start here'], ['basics', 'Basics'], ['translate', 'Translate'], ['build', 'Build it'], ['storage', 'Storage'], ['identity', 'Identity & SSO'], ['access', 'Access'], ['cli', 'CLI lab'], ['daily', 'Day to day'], ['missions', 'Missions'], ['academy', 'Academy'], ['interview', 'Interview prep']];
+const TABS = [['start', 'Start here'], ['basics', 'Basics'], ['translate', 'Translate'], ['build', 'Build it'], ['storage', 'Storage'], ['network', 'Network'], ['compute', 'Compute'], ['secrets', 'Secrets'], ['identity', 'Identity & SSO'], ['access', 'Access'], ['cli', 'CLI lab'], ['daily', 'Day to day'], ['missions', 'Missions'], ['academy', 'Academy'], ['interview', 'Interview prep']];
+const tabsNow = () => TABS.filter(([id]) => id !== 'translate' || !trk());
+const TAB_SHORT = { start: 'Start', interview: 'Interviews' };
 const VIEWS = {};
 const after = [];
 // Input handlers registered by each view: each returns true when it handled the event.
@@ -136,8 +161,9 @@ function renderTop() {
   $('#ring').style.setProperty('--p', pc); $('#ring span').textContent = pc + '%';
   $('#ring').setAttribute('aria-label', 'Progress ' + pc + ' per cent');
   $$('.curseg button').forEach(b => { const on = b.dataset.c === S.country; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-  const md = MISSIONS.filter(m => S.missionsDone[m.id]).length;
-  $('#tabs').innerHTML = TABS.map(([id, l]) => `<button role="tab" class="${S.tab === id ? 'on' : ''}" data-a="tab" data-t="${id}" aria-selected="${S.tab === id}">${icon(id)}${l}${id === 'missions' ? ` <i class="badge ${md ? 'ok' : ''}">${md}/${MISSIONS.length}</i>` : ''}</button>`).join('');
+  const ms = trMissions(); const md = ms.filter(m => S.missionsDone[m.id]).length;
+  const tb = $('#trackbar'); if (tb) tb.innerHTML = `<span class="tlabel">Your track</span>${TRACKS.map(([k, l]) => `<button class="${(S.track || '') === k ? 'on' : ''}" data-a="track" data-c="${k}" aria-pressed="${(S.track || '') === k}">${k === 'all' ? '' : `<span class="pdot ${k}"></span>`}${l}</button>`).join('')}`;
+  $('#tabs').innerHTML = tabsNow().map(([id, l]) => `<button role="tab" class="${S.tab === id ? 'on' : ''}" data-a="tab" data-t="${id}" aria-selected="${S.tab === id}">${icon(id)}${TAB_SHORT[id] || l}${id === 'missions' ? ` <i class="badge ${md ? 'ok' : ''}">${md}/${ms.length}</i>` : ''}</button>`).join('');
 }
 function render() {
   const ae = document.activeElement; const fid = ae && ae.id; let selr = null;
@@ -154,56 +180,6 @@ function go(tab) { S.tab = tab; try { if (location.hash !== '#' + tab) history.r
 function codeBox(title, code, file) { return `<div class="codehead"><b>${esc(title)}</b><div class="row"><button class="b sm" data-a="copy" data-c="${esc(code)}">${icon('copy')} Copy</button>${file && canSave(file) ? `<button class="b sm" data-a="dl" data-f="${esc(file)}" data-c="${esc(code)}">Download</button>` : ''}</div></div><pre>${esc(code)}</pre>`; }
 
 // ================= START =================
-VIEWS.start = () => {
-  const pc = progress(); const C = CTRY();
-  const conDone = g => CON_GROUPS[g].some(p => S.done['con:' + p]);
-  const path = [
-    ['basics', 'Learn the basics', 'Twelve short steps: the cloud model, regions, the hierarchy, naming, identity, access, storage, SSO and guardrails, in plain English.', S.done.basics],
-    ['translate', 'Learn the three dialects', 'The same idea has three names. A side-by-side table and flashcards.', S.done.translate],
-    ['build', 'Create the foundations', 'A resource group, a Google Cloud project and an AWS account, named, tagged and protected.', conDone('build')],
-    ['storage', 'Build secure storage', 'A storage account, a bucket and an S3 bucket: private, recoverable and in the right place.', conDone('storage')],
-    ['identity', 'Set up identity and SSO', 'A new starter, a leaver, and Entra ID single sign-on into AWS and Google Cloud.', conDone('identity')],
-    ['access', 'Control who can do what', 'Assign roles at the right scope and test what each person can really reach.', S.done.access],
-    ['cli', 'Practise the command line', 'Checked tasks with az, gcloud and aws.', CLOUD_ORDER.some(cliTrackDone)],
-    ['daily', 'Run the day to day', 'Ten runbooks for the requests that fill an infrastructure engineer\'s week.', Object.keys(S.daily.done).length > 0],
-    ['missions', 'Take on missions', 'Fifty scenario briefs at basic, intermediate and advanced level, and twenty fault tickets.', Object.keys(S.missionsDone).length > 0]];
-  return `<div class="page">
-  <section class="hero">
-    <div>
-      <h1>Administer Azure, Google Cloud and AWS side by side</h1>
-      <p class="lede">For IT engineers moving into infrastructure. Create the places resources live, build storage that stays private and recoverable, give people the access they need and nothing more, and sign everyone in with one identity. The same jobs in all three clouds, from basic to advanced.</p>
-      <div class="gprog" aria-hidden="true"><span style="width:${pc}%"></span></div>
-      <p class="muted">${pc}% of the lab complete. Your progress stays in this browser.</p>
-      <p class="muted">Set for the ${esc(C.label)}: ${esc(C.azrN)}, ${esc(C.gcrN)} and ${esc(C.awrN)} regions, ${esc(C.dom)}, money in ${C.cur === 'GBP' ? 'pounds' : 'dollars'}. <button class="linkb" data-a="country" data-c="${C.key === 'uk' ? 'us' : 'uk'}">Switch to the ${C.key === 'uk' ? 'US' : 'UK'}</button></p>
-      <div class="row" style="margin-top:12px"><button class="b primary" data-a="tab" data-t="basics">${icon('basics')} Start with the basics</button><button class="b" data-a="tab" data-t="storage">Build secure storage</button><button class="b" data-a="tab" data-t="missions">See the missions</button></div>
-    </div>
-    <div>${cloudFigure('hero')}</div>
-  </section>
-  <section class="block"><h2>Your path</h2><p class="sub">Work through in order, or jump in anywhere.</p>
-    <div class="path">${path.map((p, i) => `<button class="pcard ${p[3] ? 'done' : ''}" data-a="tab" data-t="${p[0]}"><span class="pn">${p[3] ? '✓' : i + 1}</span><b>${p[1]}</b><span>${p[2]}</span></button>`).join('')}</div></section>
-  <section class="block two">
-    <div class="panel"><h2>Moving into infrastructure? Think of a building</h2>
-      <p class="like"><b>Think of it like this.</b> A cloud is a huge serviced office building. The organisation is the lease, the floors are your management groups, folders or OUs, each office is a subscription, project or account with its own meter, and the desks are your resources. Identity is the security desk that issues badges; access control decides which doors each badge opens; storage is the filing room. Your job as an admin: build the offices, lock the filing room, and give every badge exactly the doors it needs.</p>
-      <div class="rule5">${[['1', 'Organise', 'Hierarchy, names and tags.'], ['2', 'Identify', 'Users, groups and SSO.'], ['3', 'Authorise', 'Roles at the right scope.'], ['4', 'Protect', 'Private, encrypted, recoverable.'], ['5', 'Operate', 'Runbooks, reviews and logs.']].map(x => `<div><b>${x[0]}</b><span><strong>${x[1]}</strong>${x[2]}</span></div>`).join('')}</div>
-    </div>
-    <div class="panel"><h2>What you need</h2>
-      <p class="muted">Nothing to install to use this lab: the consoles, the access checker and the terminal are simulations. To practise for real:</p>
-      <div class="grid3" style="grid-template-columns:minmax(0,1fr)">
-        <div class="tool"><b>${icon('cloud')} Free accounts</b><span class="muted">Azure, Google Cloud and AWS all offer free credit or free tiers for new accounts. Set a budget alert on day one.</span></div>
-        <div class="tool"><b>${icon('cli')} The three CLIs, or Cloud Shell</b><span class="muted">Azure CLI, Google Cloud CLI and AWS CLI v2. Each portal also has a browser shell with them installed.</span></div>
-        <div class="tool"><b>${icon('identity')} A Microsoft Entra test tenant</b><span class="muted">A Microsoft 365 developer or trial tenant lets you practise users, groups and SSO without touching production.</span></div>
-      </div>
-    </div>
-  </section>
-  <section class="block"><h2>Levels</h2><p class="sub">Every mission and ticket has a level, so you can start where you are.</p>
-    <div class="cards">
-      <div class="card"><h3>${icon('basics')} Basic</h3><p>You know Windows, Microsoft 365 and a service desk. You are learning what a subscription, a bucket and a role assignment are, and doing them safely in the portal.</p></div>
-      <div class="card"><h3>${icon('build')} Intermediate</h3><p>You can build things. Now you choose well: redundancy, network rules, data roles versus management roles, SCIM, and doing it from the command line.</p></div>
-      <div class="card"><h3>${icon('shield')} Advanced</h3><p>You design and defend: guardrails at the top of the hierarchy, customer-managed keys, certificate and token renewals, access reviews and incidents across all three clouds.</p></div>
-    </div></section>
-  </div>`;
-};
-
 // ================= MISSIONS =================
 function curMission() { return S.mission && MISSIONS.find(x => x.id === S.mission); }
 function liveState() { const m = curMission(); const acc = {}; CLOUD_ORDER.forEach(c => { acc[c] = { b: S.acc.b[c], set: S.acc.set[c] }; }); return { con: m && m.con ? { [m.con]: cForm(m.con) } : {}, acc, cli: S.cli.fresh || {} }; }
@@ -212,23 +188,23 @@ function evalMission() {
   const m = curMission(); if (!m || S.missionsDone[m.id]) return;
   if (missionChecks(m).every(x => x.ok)) { S.missionsDone[m.id] = true; setTimeout(() => toast('Mission complete: ' + loc(m.title)), 50); }
 }
-const TAB_NAME = { build: 'Build it', storage: 'Storage', identity: 'Identity & SSO', access: 'Access', cli: 'CLI lab' };
+const TAB_NAME = Object.fromEntries(TABS);
 function missionBar() {
   const m = curMission(); if (!m || !m.go.includes(S.tab)) return '';
   const res = missionChecks(m); const n = res.filter(x => x.ok).length;
   return `<div class="mbar"><span>${icon('missions')} <b>Mission:</b> ${esc(loc(m.title))}</span><span class="pill ${n === res.length ? 'ok' : 'info'}">${n} of ${res.length} checks</span><button class="b sm" data-a="tab" data-t="missions">Open the brief</button></div>`;
 }
 const LEVELS = ['Basic', 'Intermediate', 'Advanced'];
-const M_AREAS = [['all', 'All areas'], ['build', 'Build it'], ['storage', 'Storage'], ['identity', 'Identity & SSO'], ['access', 'Access'], ['cli', 'CLI lab']];
+const M_AREAS = [['all', 'All areas'], ['build', 'Build it'], ['storage', 'Storage'], ['network', 'Network'], ['compute', 'Compute'], ['secrets', 'Secrets'], ['identity', 'Identity & SSO'], ['access', 'Access'], ['cli', 'CLI lab']];
 VIEWS.missions = () => {
   const m = curMission(); const tk = S.openTicket && TICKETS.find(t => t.id === S.openTicket);
-  const md = MISSIONS.filter(x => S.missionsDone[x.id]).length; const ts = TICKETS.filter(t => S.tickets[t.id] === 'solved').length;
+  const MS = trMissions(), TS = trTickets(); const md = MS.filter(x => S.missionsDone[x.id]).length; const ts = TS.filter(t => S.tickets[t.id] === 'solved').length;
   const res = m ? missionChecks(m) : [];
-  const ml = MISSIONS.filter(x => (S.mLevel === 'all' || x.level === S.mLevel) && (S.mArea === 'all' || x.go[0] === S.mArea) && !(S.mHide && S.missionsDone[x.id]));
-  const tl = TICKETS.filter(t => (S.tLevel === 'all' || t.level === S.tLevel) && (S.tProv === 'all' || t.prov === S.tProv) && !(S.tHide && S.tickets[t.id] === 'solved'));
-  const lv = l => MISSIONS.filter(x => x.level === l); const lvDone = l => lv(l).filter(x => S.missionsDone[x.id]).length;
+  const ml = MS.filter(x => (S.mLevel === 'all' || x.level === S.mLevel) && (S.mArea === 'all' || x.go[0] === S.mArea) && !(S.mHide && S.missionsDone[x.id]));
+  const tl = TS.filter(t => (S.tLevel === 'all' || t.level === S.tLevel) && (S.tProv === 'all' || t.prov === S.tProv) && !(S.tHide && S.tickets[t.id] === 'solved'));
+  const lv = l => MS.filter(x => x.level === l); const lvDone = l => lv(l).filter(x => S.missionsDone[x.id]).length;
   return `<div class="page">
-    <div class="bhead"><div><h1>Missions and fault tickets</h1><p class="sub">Missions are client briefs: start one, then work in the tab it names, and the checklist ticks itself. Tickets are support cases to diagnose.</p></div><span class="pill ${md === MISSIONS.length ? 'ok' : 'info'}">${md} of ${MISSIONS.length} missions, ${ts} of ${TICKETS.length} tickets</span></div>
+    <div class="bhead"><div><h1>Missions and fault tickets</h1><p class="sub">Missions are client briefs: start one, then work in the tab it names, and the checklist ticks itself. Tickets are support cases to diagnose.</p></div><span class="pill ${md === MS.length ? 'ok' : 'info'}">${md} of ${MS.length} missions, ${ts} of ${TS.length} tickets${trk() ? ' in ' + esc(CLOUDS[trk()].name) : ''}</span></div>
     <div class="lvbar">${LEVELS.map(l => `<div><b>${l}</b><div class="gprog"><span style="width:${lv(l).length ? 100 * lvDone(l) / lv(l).length : 0}%"></span></div><small class="muted">${lvDone(l)} of ${lv(l).length}</small></div>`).join('')}</div>
     ${m ? `<section class="block panel mbrief" id="brief"><div class="bhead"><div><span class="muted">${esc(m.level)} mission, ${esc(loc(m.client))}</span><h2 style="margin-top:4px">${esc(loc(m.title))}</h2></div><button class="b ghost sm" data-a="endMission">Leave mission</button></div>
       <p class="lede" style="font-size:16px">${esc(loc(m.story))}</p>
@@ -269,10 +245,10 @@ function applyMissionState(st, m) {
 
 // ================= ACADEMY =================
 VIEWS.academy = () => {
-  const m = MODULES.find(x => x.id === S.mod) || MODULES[0];
+  const MD = trModules(); const m = MD.find(x => x.id === S.mod) || MD[0];
   return `<div class="page">
-    <div class="bhead"><div><h1>Academy</h1><p class="sub">Eight short modules: an analogy, the points that matter at work and in interviews, and a quick quiz.</p></div><span class="pill info">${MODULES.filter(modDone).length} of ${MODULES.length} quizzes passed</span></div>
-    <div class="mods">${MODULES.map((x, i) => `<button class="mod ${x.id === m.id ? 'on' : ''} ${modDone(x) ? 'done' : ''}" data-a="mod" data-m="${x.id}"><span class="mn">${modDone(x) ? '✓' : i + 1}</span><span><b>${esc(loc(x.title))}</b><small>${x.mins} min read</small></span></button>`).join('')}</div>
+    <div class="bhead"><div><h1>Academy${trk() ? ': ' + esc(CLOUDS[trk()].name) : ''}</h1><p class="sub">${MD.length} short modules${trk() ? ', the foundations first, then ' + esc(CLOUDS[trk()].name) + ' in depth' : ''}: an analogy, the points that matter at work and in interviews, and a quick quiz.</p></div><span class="pill info">${MD.filter(modDone).length} of ${MD.length} quizzes passed</span></div>
+    <div class="mods">${MD.map((x, i) => `<button class="mod ${x.id === m.id ? 'on' : ''} ${modDone(x) ? 'done' : ''}" data-a="mod" data-m="${x.id}"><span class="mn">${modDone(x) ? '✓' : i + 1}</span><span><b>${esc(loc(x.title))}</b><small>${x.mins} min read</small></span></button>`).join('')}</div>
     <section class="block panel reader" style="margin-top:16px"><h2>${esc(loc(m.title))}</h2><p class="lede" style="font-size:16.5px">${esc(loc(m.intro))}</p>
       <p class="like"><b>Think of it like this.</b> ${esc(m.like)}</p>
       <ul class="points" style="margin-top:14px">${m.points.map(p => `<li>${esc(loc(p))}</li>`).join('')}</ul>
@@ -285,11 +261,11 @@ VIEWS.academy = () => {
 
 // ================= INTERVIEW =================
 VIEWS.interview = () => {
-  const topics = ['all'].concat([...new Set(IVQ.map(q => q.topic))]);
-  const list = IVQ.map((q, i) => ({ q, i })).filter(x => S.ivTopic === 'all' || x.q.topic === S.ivTopic);
-  const known = IVQ.filter((q, i) => S.iv[i] === 'know').length;
+  const TQ = trIvq(); const topics = ['all'].concat([...new Set(TQ.map(x => x.q.topic))]); if (!topics.includes(S.ivTopic)) S.ivTopic = 'all';
+  const list = TQ.filter(x => S.ivTopic === 'all' || x.q.topic === S.ivTopic);
+  const known = TQ.filter(x => S.iv[x.i] === 'know').length;
   return `<div class="page">
-    <div class="bhead"><div><h1>Interview prep</h1><p class="sub">Questions that come up for infrastructure, cloud engineer and cloud administrator roles. Answer out loud first, then open the model answer and mark how you did.</p></div><span class="pill ${known === IVQ.length ? 'ok' : 'info'}">${known} of ${IVQ.length} marked as known</span></div>
+    <div class="bhead"><div><h1>Interview prep${trk() ? ': ' + esc(CLOUDS[trk()].name) : ''}</h1><p class="sub">Questions that come up for infrastructure, cloud engineer and cloud administrator roles${trk() ? ': the foundations every cloud shares, then ' + esc(CLOUDS[trk()].name) + ' in depth' : ''}. Answer out loud first, then open the model answer and mark how you did.</p></div><span class="pill ${known === TQ.length ? 'ok' : 'info'}">${known} of ${TQ.length} marked as known</span></div>
     <div class="filters"><div class="seg">${topics.map(t => `<button class="${S.ivTopic === t ? 'on' : ''}" data-a="ivTopic" data-v="${esc(t)}">${t === 'all' ? 'All topics' : esc(t)}</button>`).join('')}</div><button class="b sm" data-a="ivRandom">Random question</button></div>
     <div class="cards" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))">${list.map(({ q, i }) => `<div class="card ivq ${S.iv[i] || ''}" id="iv${i}"><small class="muted">${esc(q.topic)}</small><h3>${esc(loc(q.q))}</h3>
       <details ${S.ivOpen === i ? 'open' : ''}><summary>Model answer</summary><p style="margin-top:8px">${esc(loc(q.a))}</p><p class="muted"><b>Mention:</b> ${q.k.map(esc).join(', ')}</p></details>
@@ -318,7 +294,7 @@ const ACT = {
   mSolve: () => { const m = curMission(); if (!m) return; applyMissionState(missionState(m, 'sol'), m); S.solShown[m.id] = true; render(); toast('A working solution is loaded into the ' + m.go.map(t => TAB_NAME[t]).join(' and ') + ' tab' + (m.go.length > 1 ? 's' : '') + '.'); },
   mRestart: () => { const m = curMission(); if (!m) return; applyMissionState(missionState(m, 'setup'), m); delete S.solShown[m.id]; render(); toast('Back to the starting point for this mission.'); },
   mFilter: el => { S[el.dataset.k] = el.dataset.v; render(); },
-  mRandom: () => { const left = MISSIONS.filter(x => !S.missionsDone[x.id] && (S.mLevel === 'all' || x.level === S.mLevel)); const pool = left.length ? left : MISSIONS; ACT.startMission({ dataset: { m: pool[Math.floor(Math.random() * pool.length)].id } }); },
+  mRandom: () => { const MS = trMissions(); const left = MS.filter(x => !S.missionsDone[x.id] && (S.mLevel === 'all' || x.level === S.mLevel)); const pool = left.length ? left : MS; ACT.startMission({ dataset: { m: pool[Math.floor(Math.random() * pool.length)].id } }); },
   openTicket: el => { S.openTicket = el.dataset.t; render(); const t = $('#ticket'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
   closeTicket: () => { S.openTicket = null; render(); },
   pickTicket: el => { const t = TICKETS.find(x => x.id === el.dataset.t); const i = +el.dataset.i; S.tickets[t.id + ':pick'] = i; if (i === t.a) S.tickets[t.id] = 'solved'; render(); },
@@ -328,7 +304,7 @@ const ACT = {
   quizReset: el => { delete S.quiz[el.dataset.k]; render(); },
   ivTopic: el => { S.ivTopic = el.dataset.v; render(); },
   ivMark: el => { const i = +el.dataset.i; S.iv[i] = S.iv[i] === el.dataset.v ? null : el.dataset.v; render(); },
-  ivRandom: () => { const i = Math.floor(Math.random() * IVQ.length); S.ivTopic = 'all'; S.ivOpen = i; render(); const c = $('#iv' + i); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' }); },
+  ivRandom: () => { const TQ = trIvq(); const i = TQ[Math.floor(Math.random() * TQ.length)].i; S.ivTopic = 'all'; S.ivOpen = i; render(); const c = $('#iv' + i); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' }); },
   menu: () => { modal(`<h2>Lab settings</h2>
     <h3>Your country</h3><p class="muted">Sets the regions (UK South, London and eu-west-2, or East US, us-east1 and us-east-1), the company domain, money in pounds or dollars, and the names in every tab, command and mission.</p>
     <div class="seg" role="group" aria-label="Country" style="margin-bottom:14px">${Object.values(COUNTRIES).map(c => `<button class="${S.country === c.key ? 'on' : ''}" data-a="country" data-c="${c.key}" aria-pressed="${S.country === c.key}">${c.label}</button>`).join('')}</div>

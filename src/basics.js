@@ -5,15 +5,17 @@ const CF_ROWS = {
   gcp: ['Organisation', 'Folders', 'Projects', 'Labels (no extra level)', 'Resources: buckets, servers'],
   aws: ['Organisation root', 'Organisational units', 'Accounts', 'Tags (no extra level)', 'Resources: S3, EC2']
 };
-function cloudFigure(mode, hl) {
+function cloudFigure(mode, hl, focus) {
   const cols = [['az', 'Microsoft Azure', 20], ['gcp', 'Google Cloud', 230], ['aws', 'AWS', 440]]; const ys = [136, 180, 224, 268, 312];
   const box = (x, y, w, h, cls, txt, extra) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" class="${cls}"/><text x="${x + w / 2}" y="${y + h / 2 + 4}" text-anchor="middle" class="${extra || ''}">${esc(txt)}</text>`;
   let s = `<svg viewBox="0 0 640 390" role="img" aria-label="One identity, three clouds: Microsoft Entra ID signs people in to Azure, Google Cloud and AWS. Each cloud has a hierarchy: Azure tenant, management groups, subscriptions, resource groups and resources; Google Cloud organisation, folders, projects and resources; AWS organisation, organisational units, accounts and resources. Policies and access flow downwards.">`;
   s += box(205, 8, 230, 40, 'cf-id', 'Microsoft Entra ID: one identity', 't onb');
   cols.forEach(([k, name, x]) => {
+    s += `<g class="${focus && focus !== k ? 'cf-fade' : ''}">`;
     s += `<path d="M320 48 C320 70 ${x + 90} 66 ${x + 90} 91" class="cf-ar" marker-end="url(#cfa)"/>`;
     s += box(x, 94, 180, 30, 'cf-hd ' + k, name, 't onb');
     CF_ROWS[k].forEach((r, i) => { const on = hl != null && i >= hl; const dim = /no extra level/.test(r); s += box(x, ys[i], 180, 34, 'cf-box' + (on ? ' on' : '') + (dim ? ' dim' : ''), r, dim ? 's' : ''); if (i) s += `<path d="M${x + 90} ${ys[i] - 10} v8" class="cf-ln"/>`; });
+    s += '</g>';
   });
   s += `<text x="204" y="64" class="s" text-anchor="end">native</text><text x="327" y="80" class="s">SSO + SCIM</text><text x="436" y="64" class="s">SSO + SCIM</text>`;
   s += `<text x="320" y="372" text-anchor="middle" class="s">${hl != null ? 'A policy or role set at the highlighted level reaches every level below it.' : 'Policies and access flow downwards, from the top of each hierarchy.'}</text>`;

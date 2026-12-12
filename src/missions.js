@@ -165,7 +165,7 @@ const MISSIONS = [
     setup: { con: { base: 'rec', set: { ca: 'excl', tap: false, role: 'ua' } } }, sol: { con: { base: 'rec' } }, reqs: ['Covered by the MFA policy from day one', 'A way to register MFA on her first morning', 'No directory roles'],
     hint: 'Authentication page: covered by the policy, plus a Temporary Access Pass. Assignments: no roles.', learn: 'A Temporary Access Pass lets someone sign in once and register strong methods, without ever knowing a password.',
     checks: [['conf', 'entra-user', 'ca', 'incl', 'Covered by MFA'], ['conf', 'entra-user', 'tap', 'true', 'Temporary Access Pass'], ['conf', 'entra-user', 'role', 'none', 'No admin role']] },
-  { id: 'm-leave', level: 'Intermediate', go: ['identity'], con: 'leaver', clouds: ['entra', 'aws', 'gcp'], client: 'Platform team', title: 'A hostile leaver',
+  { id: 'm-leave', track: 'az', level: 'Intermediate', go: ['identity'], con: 'leaver', clouds: ['entra', 'aws', 'gcp'], client: 'Platform team', title: 'A hostile leaver',
     story: 'Sam had admin access to all three clouds and left angry at 15:00. HR wants confirmation by 16:00 that every way back in is closed.',
     setup: { con: { base: 'def' } }, sol: { con: { base: 'rec' } }, reqs: ['He cannot sign in', 'Open sessions are ended', 'Secrets he knew are changed', 'AWS and Google Cloud confirmed'],
     hint: 'Account: block sign-in. Sessions: revoke. Cloud access: groups, roles, SCIM check and secrets.', learn: 'Blocking sign-in stops new sign-ins; revoking sessions ends the ones already open. You need both.',

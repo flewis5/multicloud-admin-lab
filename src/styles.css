@@ -42,6 +42,7 @@ a{color:var(--brand2)}
 .tabs button{flex:none;background:none;border:0;border-bottom:3px solid transparent;padding:11px 12px 9px;cursor:pointer;color:var(--mute);font-weight:600;white-space:nowrap;display:flex;gap:7px;align-items:center;min-height:46px}
 .tabs button:hover{color:var(--ink)}.tabs button.on{color:var(--ink);border-bottom-color:var(--brand)}
 .tabs .ic{width:18px;height:18px}
+@media (min-width:761px) and (max-width:1899px){.tabs{gap:0}.tabs button{padding:11px 9px 9px;gap:0;font-size:15px}.tabs .ic{display:none}}
 .ic{width:1.15em;height:1.15em;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .badge{font-style:normal;font-size:11.5px;background:var(--bg3);color:var(--ink);border-radius:999px;padding:1px 7px}
 .badge.ok{background:var(--okbg);color:var(--ok)}
@@ -810,3 +811,21 @@ pre.mini{font:12.5px/1.5 var(--mono);color:var(--ink);background:var(--bg2);bord
 @media (max-width:900px){.rbgrid{grid-template-columns:minmax(0,1fr)}.rblist{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}}
 @media (max-width:640px){.addrow{grid-template-columns:minmax(0,1fr)}.lvbar{grid-template-columns:minmax(0,1fr)}.rhythm{grid-template-columns:minmax(0,1fr)}.tprompt{max-width:30%}.cfig text{font-size:13px}}
 .seg button.on .pdot{box-shadow:0 0 0 2px #fff}
+
+/* ---------- Tracks ---------- */
+.trackbar{display:flex;align-items:center;gap:6px;padding:7px max(16px,calc((100vw - 1240px) / 2));border-bottom:1px solid var(--line);background:var(--bg2);overflow-x:auto;scrollbar-width:thin}
+.trackbar .tlabel{font-size:13px;color:var(--mute);font-weight:650;margin-right:4px;white-space:nowrap}
+.trackbar button{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:4px 12px;min-height:32px;font:inherit;font-size:13.5px;cursor:pointer;white-space:nowrap}
+.trackbar button.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:650}
+.trackbar button.on .pdot{box-shadow:0 0 0 2px #fff}
+.cfig .cf-fade{opacity:.25}
+.choose{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+.ccard{display:grid;gap:8px;align-content:start;text-align:left;border:1px solid var(--line);border-top:5px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit}
+.ccard:hover{border-color:var(--brand)}
+.ccard.az{border-top-color:var(--azure)}.ccard.gcp{border-top-color:var(--gcp)}.ccard.aws{border-top-color:var(--aws)}
+.ccard.on{box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 35%,transparent)}
+.ccard h3{margin:0;font-family:var(--head);font-size:20px}
+.ccard ul{margin:0;padding-left:18px;color:var(--mute);font-size:14px;display:grid;gap:3px}
+.ccard .go{font-weight:650;color:var(--brand2);display:inline-flex;align-items:center;gap:6px;margin-top:4px}
+.allcard{margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+@media (max-width:900px){.choose{grid-template-columns:minmax(0,1fr)}}

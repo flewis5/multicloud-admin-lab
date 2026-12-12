@@ -1,6 +1,6 @@
 // ---- content.js ----
 // Fault tickets, academy modules, interview questions, the three-cloud phrasebook and the runbooks.
-const TK_PROV = { access: 'Access', storage: 'Storage', sso: 'SSO and provisioning', identity: 'Identity', gov: 'Governance and cost', cli: 'Command line' };
+const TK_PROV = { access: 'Access', storage: 'Storage', network: 'Network', compute: 'Compute', secrets: 'Secrets', sso: 'SSO and provisioning', identity: 'Identity', gov: 'Governance and cost', cli: 'Command line' };
 const TICKETS = [
   { id: 't-az-403', prov: 'access', level: 'Basic', title: 'She can see the storage account but not the files',
     ticket: 'Priya can see stfinarchprod01 in the Azure portal, but opening the contracts container says she does not have permission.',

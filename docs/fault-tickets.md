@@ -2,9 +2,11 @@
 
 Names follow the UK version of the lab (UK South, London and eu-west-2, contoso.co.uk). Switch the lab to the US for East US, us-east1 and us-east-1 names.
 
-Twenty support cases based on common real-world faults. Try them in the lab first: this file gives the cause and the fix.
+Thirty support cases based on common real-world faults, ten for each cloud track. Try them in the lab first: this file gives the cause and the fix.
 
-## 1. She can see the storage account but not the files
+## Azure
+
+### 1. She can see the storage account but not the files
 
 _Access, Basic._
 
@@ -33,7 +35,7 @@ Management roles act on the resource; data roles act on the files. With key acce
 az role assignment create --assignee-object-id <finance-analysts-group-id> --assignee-principal-type Group --role "Storage Blob Data Reader" --scope <storage-account-resource-id>
 ```
 
-## 2. The overnight export broke after a security change
+### 2. The overnight export broke after a security change
 
 _Storage, Intermediate._
 
@@ -62,7 +64,7 @@ The job signs in with the account key, which is now refused. Turning keys back o
 az role assignment create --assignee-object-id <job-identity-principal-id> --assignee-principal-type ServicePrincipal --role "Storage Blob Data Contributor" --scope <storage-account-resource-id>
 ```
 
-## 3. Owner cannot delete a resource group
+### 3. Owner cannot delete a resource group
 
 _Governance and cost, Basic._
 
@@ -89,7 +91,7 @@ az lock delete --name <lock-name> --resource-group rg-old-migration
 az group delete --name rg-old-migration
 ```
 
-## 4. A deployment fails before it starts
+### 4. A deployment fails before it starts
 
 _Governance and cost, Intermediate._
 
@@ -116,7 +118,7 @@ An Azure Policy deny applies whatever your role, Owner included. Fix the templat
 az deployment group create --resource-group rg-marketing-prod-uksouth --template-file main.bicep --parameters location=uksouth
 ```
 
-## 5. Half the archive cost has no cost centre
+### 5. Half the archive cost has no cost centre
 
 _Governance and cost, Basic._
 
@@ -142,7 +144,152 @@ Tags never flow down by themselves. Assign the built-in policy "Inherit a tag fr
 az resource tag --ids <storage-account-resource-id> --tags costcentre=FIN01 env=prod owner=finance --is-incremental
 ```
 
-## 6. Cannot make a bucket public for a supplier
+### 6. A new starter has no mailbox
+
+_Identity, Basic._
+
+> Priya started today. Outlook says she has no mailbox, and Teams will not open.
+
+Evidence:
+
+```
+Priya: member of Licence-M365-E3 (group-based licensing)
+Licence-M365-E3 > Licenses: 1 user with licence errors
+Priya, licence state: Error, "Not enough licenses"
+Tenant: Microsoft 365 E3, 120 purchased, 120 assigned
+```
+
+**What is the cause?** Every licence is in use, so the group could not give her one.
+
+Group-based licensing assigns in the background; when the tenant runs out, members are left in an error state. Free a licence from a leaver or buy one; the group then reprocesses her.
+
+**Fix in the console:** Microsoft 365 admin center > Billing > Licenses: buy one, or remove a licence from a leaver's account. Then check the group's licence errors have cleared.
+
+**Fix on the command line:**
+
+```
+# Microsoft Graph PowerShell: how many licences are free?
+Get-MgSubscribedSku | Select-Object SkuPartNumber, ConsumedUnits, @{n="Purchased";e={$_.PrepaidUnits.Enabled}}
+```
+
+### 7. Bastion will not deploy
+
+_Network, Basic._
+
+> I tried to add Azure Bastion to vnet-finance-prod and the portal will not let me create it.
+
+Evidence:
+
+```
+Bastion > Create
+Virtual network: vnet-finance-prod (10.20.0.0/16)
+Subnets: snet-servers 10.20.1.0/24, bastion 10.20.3.0/27
+Validation: the virtual network needs a subnet named AzureBastionSubnet, /26 or larger.
+```
+
+**What needs to change?** A subnet named exactly AzureBastionSubnet, /26 or larger.
+
+Bastion deploys into its own dedicated subnet. The name must be exactly AzureBastionSubnet and the prefix /26 or larger: a subnet called "bastion", or a /27, will not do.
+
+**Fix in the console:** Virtual network > Subnets > + Subnet: name AzureBastionSubnet, range 10.20.3.0/26 > Save. Then Bastion > Create.
+
+**Fix on the command line:**
+
+```
+az network vnet subnet create --resource-group rg-finance-net-prod --vnet-name vnet-finance-prod --name AzureBastionSubnet --address-prefixes 10.20.3.0/26
+```
+
+### 8. The new server cannot reach Windows Update
+
+_Network, Intermediate._
+
+> A server we built this week in the new virtual network cannot download updates or reach any website. Servers in the old network are fine.
+
+Evidence:
+
+```
+PS> Test-NetConnection download.windowsupdate.com -Port 443
+WARNING: TCP connect to download.windowsupdate.com:443 failed
+
+Subnet snet-servers (created May 2026): Default outbound access: Disabled (private subnet)
+NAT gateway: none   Public IP: none   Load balancer: none
+NSG outbound: default rules (AllowInternetOutBound at 65001)
+```
+
+**Why can the new server not get out?** The subnet is private by default and has no explicit outbound method.
+
+Virtual networks created after 31 March 2026 have private subnets by default: no implicit internet access. Add an explicit way out, such as a NAT gateway on the subnet. The old network still uses default outbound access, which Azure is retiring.
+
+**Fix in the console:** NAT gateways > Create: add a static public IP, then Subnets > snet-servers > Create. Updates work within a minute.
+
+**Fix on the command line:**
+
+```
+az network public-ip create --resource-group rg-finance-net-prod --name pip-ng-finance --sku Standard
+az network nat gateway create --resource-group rg-finance-net-prod --name ng-finance-prod --public-ip-addresses pip-ng-finance
+az network vnet subnet update --resource-group rg-finance-net-prod --vnet-name vnet-finance-prod --name snet-servers --nat-gateway ng-finance-prod
+```
+
+### 9. The app is forbidden after the vault was rebuilt
+
+_Secrets, Intermediate._
+
+> We rebuilt the key vault from our template last night with the new API version. The template still gives the app's managed identity an access policy, but every read now fails.
+
+Evidence:
+
+```
+Status: 403 Forbidden
+Message: Caller is not authorized to perform action on resource.
+Action: Microsoft.KeyVault/vaults/secrets/getSecret/action
+
+kv-finance-prod: enableRbacAuthorization = true (created with API version 2026-02-01)
+Access policies in the template: app-finance (Get, List)
+```
+
+**Why is the app forbidden?** The vault now uses Azure RBAC, so the access policies are ignored and the identity has no role.
+
+From API version 2026-02-01, new vaults use Azure RBAC unless you say otherwise, and with RBAC on, access policies have no effect. Give the identity Key Vault Secrets User on the vault, and set the model in the template on purpose.
+
+**Fix in the console:** Key vault > Access control (IAM) > Add role assignment: Key Vault Secrets User > Managed identity: app-finance > Review + assign.
+
+**Fix on the command line:**
+
+```
+az role assignment create --assignee-object-id <app-object-id> --assignee-principal-type ServicePrincipal --role "Key Vault Secrets User" --scope $(az keyvault show --name kv-finance-prod-uk01 --query id -o tsv)
+```
+
+### 10. We cannot reuse the key vault name
+
+_Secrets, Advanced._
+
+> We deleted kv-finance-test yesterday to start again. Creating it now fails because the name is in use, but there is no such vault in our subscription.
+
+Evidence:
+
+```
+$ az keyvault create --name kv-finance-test --resource-group rg-finance-test --location uksouth
+(VaultAlreadyExists) The vault name 'kv-finance-test' is already in use. ... a vault with the same name was recently deleted but not purged ...
+```
+
+**What is going on?** The deleted vault is still soft-deleted, and it keeps its name.
+
+A deleted vault stays recoverable for its retention period, and keeps its name until then. Recover it, or, if purge protection is off and you are sure, purge it. With purge protection on, wait out the retention period or choose another name.
+
+**Fix in the console:** Key vaults > Manage deleted vaults > kv-finance-test > Recover (or Purge, if purge protection is off and the change is approved).
+
+**Fix on the command line:**
+
+```
+az keyvault list-deleted -o table
+az keyvault recover --name kv-finance-test
+# only without purge protection, after approval:
+az keyvault purge --name kv-finance-test
+```
+
+## Google Cloud
+
+### 11. Cannot make a bucket public for a supplier
 
 _Storage, Intermediate._
 
@@ -167,7 +314,7 @@ Public access prevention is enforced by organisation policy, on purpose. allAuth
 gcloud storage sign-url gs://contoso-supplier-docs/price-list.pdf --duration=2d --impersonate-service-account=signer@<project>.iam.gserviceaccount.com
 ```
 
-## 7. Bucket creation refused
+### 12. Bucket creation refused
 
 _Governance and cost, Basic._
 
@@ -192,7 +339,7 @@ The gcp.resourceLocations constraint refuses locations outside the allowed value
 gcloud storage buckets create gs://contoso-analytics-raw --location=europe-west2 --uniform-bucket-level-access --public-access-prevention
 ```
 
-## 8. A Viewer downloaded a contract
+### 13. A Viewer downloaded a contract
 
 _Access, Advanced._
 
@@ -226,7 +373,7 @@ gcloud storage buckets remove-iam-policy-binding gs://contoso-fin-archive-prod-u
 gcloud storage buckets remove-iam-policy-binding gs://contoso-fin-archive-prod-uk --member=projectViewer:fin-archive-prod-uk --role=roles/storage.legacyBucketReader
 ```
 
-## 9. A vendor tool wants a service account key
+### 14. A vendor tool wants a service account key
 
 _Governance and cost, Intermediate._
 
@@ -252,7 +399,7 @@ Keys are long-lived secrets that leak. A tool outside Google Cloud can swap its 
 gcloud iam workload-identity-pools create vendor-pool --location=global --display-name="Vendor backup"
 ```
 
-## 10. A project was deleted by mistake
+### 15. A project was deleted by mistake
 
 _Governance and cost, Basic._
 
@@ -279,7 +426,144 @@ gcloud projects undelete analytics-dev-uk
 gcloud alpha resource-manager liens create --project=analytics-dev-uk --restrictions=resourcemanager.projects.delete --reason="Protect from accidental deletion"
 ```
 
-## 11. create-bucket fails with a location error
+### 16. Entra signs them in, Google cannot find them
+
+_SSO and provisioning, Advanced._
+
+> Users are sent to Entra and sign in fine, then Google says it cannot find their account. Provisioning shows them as created.
+
+Evidence:
+
+```
+Entra provisioning app (Google Cloud Provisioning): userPrincipalName is mapped from mail; created priya.shah@contoso.co.uk
+Entra SSO app (Google Cloud): Unique User Identifier (Name ID) = user.userprincipalname
+Priya's UPN: priya.shah@contoso.onmicrosoft.com   mail: priya.shah@contoso.co.uk
+```
+
+**What is wrong?** Provisioning matches by email but SSO sends the UPN, so the Name ID matches no Cloud Identity user.
+
+Both apps must identify users the same way: by UPN or by email. Here the UPN is the onmicrosoft.com address, so send user.mail as the Name ID, or fix the UPNs.
+
+**Fix in the console:** Entra > Google Cloud (SSO app) > Single sign-on > Attributes & Claims > Unique User Identifier: user.mail > Save. Test with a normal user, never a super admin.
+
+**Fix on the command line:**
+
+```
+# Microsoft Graph PowerShell: users whose UPN and mail differ
+Get-MgUser -All -Property UserPrincipalName,Mail | Where-Object { $_.UserPrincipalName -ne $_.Mail }
+```
+
+### 17. SSH through IAP fails for every VM
+
+_Network, Intermediate._
+
+> gcloud compute ssh --tunnel-through-iap fails for every VM in the new VPC, and I am a project Owner.
+
+Evidence:
+
+```
+ERROR: (gcloud.compute.start-iap-tunnel) Error while connecting [4003: 'failed to connect to backend'].
+
+Firewall rules on vpc-finance-prod:
+  allow-internal   INGRESS  all   10.30.0.0/16
+```
+
+**What is missing?** A firewall rule allowing tcp:22 from 35.235.240.0/20.
+
+IAP connects to the VMs from 35.235.240.0/20. With no ingress rule from that range on port 22, the tunnel reaches Google but not the VM: error 4003.
+
+**Fix in the console:** VPC network > Firewall > Create firewall rule: ingress, targets the VMs, source 35.235.240.0/20, TCP 22 > Create.
+
+**Fix on the command line:**
+
+```
+gcloud compute firewall-rules create allow-ssh-from-iap --network=vpc-finance-prod --direction=INGRESS --action=allow --rules=tcp:22 --source-ranges=35.235.240.0/20
+```
+
+### 18. The batch job cannot reach Cloud Storage
+
+_Network, Basic._
+
+> Security asked us to remove the external IP from the batch VM. Since then, the job times out reading from Cloud Storage.
+
+Evidence:
+
+```
+$ gcloud storage ls gs://fin-batch-input
+ERROR: ... Connection to storage.googleapis.com timed out.
+
+VM vm-finance-batch-01: external IP none
+Subnet subnet-finance (europe-west2): Private Google Access: Off
+```
+
+**What is the fix?** Turn on Private Google Access on the subnet.
+
+A VM without an external IP reaches Google APIs only if its subnet has Private Google Access on, or through Cloud NAT. It is a per-subnet switch.
+
+**Fix in the console:** VPC network > VPC networks > subnet-finance > Edit > Private Google Access: On > Save.
+
+**Fix on the command line:**
+
+```
+gcloud compute networks subnets update subnet-finance --region=europe-west2 --enable-private-ip-google-access
+```
+
+### 19. The Cloud Run service cannot read its secret
+
+_Secrets, Basic._
+
+> The new revision crashes on start because it cannot read fin-db-password. The secret exists and has a version.
+
+Evidence:
+
+```
+Revision fin-app-00012 failed: Permission denied on secret projects/fin-archive-prod-uk/secrets/fin-db-password/versions/latest for the revision service account sa-finance-app@fin-archive-prod-uk.iam.gserviceaccount.com. The service account must be granted the Secret Manager Secret Accessor role.
+```
+
+**What does the service account need?** Secret Manager Secret Accessor on the secret.
+
+Viewer sees metadata only; Secret Accessor reads the value. Grant it on the one secret, to the service account the revision runs as.
+
+**Fix in the console:** Secret Manager > fin-db-password > Permissions > Grant access: sa-finance-app > Secret Manager Secret Accessor > Save.
+
+**Fix on the command line:**
+
+```
+gcloud secrets add-iam-policy-binding fin-db-password --member=serviceAccount:sa-finance-app@fin-archive-prod-uk.iam.gserviceaccount.com --role=roles/secretmanager.secretAccessor
+```
+
+### 20. A web server could have deleted the database
+
+_Compute, Advanced._
+
+> A security review found that a compromised web server could have deleted our Cloud SQL instance. The server only serves a website.
+
+Evidence:
+
+```
+Instance web-01: service account 123456789012-compute@developer.gserviceaccount.com
+Access scopes: https://www.googleapis.com/auth/cloud-platform
+IAM: 123456789012-compute@developer.gserviceaccount.com has roles/editor on the project (organisation created in 2021)
+```
+
+**What is the root cause?** The VM runs as the default compute service account, which has Editor, with full API scope.
+
+In organisations created before May 2024 the Compute Engine default service account usually has Editor. With the cloud-platform scope, any code on the VM can use it. Give each VM its own service account with only its roles, and enforce iam.automaticIamGrantsForDefaultServiceAccounts.
+
+**Fix in the console:** IAM & Admin > Service accounts > Create sa-web-01 with only the roles it needs. Compute Engine > web-01 > Stop > Edit > Service account: sa-web-01 > Save > Start.
+
+**Fix on the command line:**
+
+```
+gcloud iam service-accounts create sa-web-01
+gcloud compute instances stop web-01 --zone=europe-west2-a
+gcloud compute instances set-service-account web-01 --zone=europe-west2-a --service-account=sa-web-01@fin-archive-prod-uk.iam.gserviceaccount.com --scopes=cloud-platform
+gcloud compute instances start web-01 --zone=europe-west2-a
+```
+
+## AWS
+
+### 21. create-bucket fails with a location error
 
 _Command line, Basic._
 
@@ -304,7 +588,7 @@ us-east-1 is the only region where you leave the location constraint out. Everyw
 aws s3api create-bucket --bucket contoso-dublin-shared-111122223333 --region eu-west-1 --create-bucket-configuration LocationConstraint=eu-west-1
 ```
 
-## 12. Full S3 access, still Access Denied
+### 22. Full S3 access, still Access Denied
 
 _Access, Intermediate._
 
@@ -331,7 +615,7 @@ With SSE-KMS, reading needs permission on the key as well as the bucket. That is
 aws kms describe-key --key-id alias/finance-archive --query KeyMetadata.Arn --output text
 ```
 
-## 13. Cannot save a public bucket policy
+### 23. Cannot save a public bucket policy
 
 _Storage, Basic._
 
@@ -357,7 +641,7 @@ BlockPublicPolicy refuses any policy that would make the bucket public. For webs
 aws s3api get-public-access-block --bucket contoso-web-images
 ```
 
-## 14. A three-day link died after an hour
+### 24. A three-day link died after an hour
 
 _Storage, Advanced._
 
@@ -384,7 +668,7 @@ The URL lives only as long as the credentials that signed it: up to 7 days with 
 aws s3 presign s3://contoso-fin-archive-111122223333-eu-west-2/contracts/contract-0142.pdf --expires-in 3600 --profile finance-prod
 ```
 
-## 15. New engineers get "user not found" in AWS
+### 25. New engineers get "user not found" in AWS
 
 _SSO and provisioning, Intermediate._
 
@@ -412,7 +696,7 @@ Provisioning to IAM Identity Center does not unpack nested groups. Assign the te
 Get-MgGroupMember -GroupId <AWS-Developers-group-id> -All | Select-Object Id
 ```
 
-## 16. One user fails to provision
+### 26. One user fails to provision
 
 _SSO and provisioning, Advanced._
 
@@ -439,7 +723,7 @@ IAM Identity Center accepts one value per attribute. Tom has both a work and a m
 # No command needed: it is a mapping change in Entra provisioning.
 ```
 
-## 17. Nobody can sign in to AWS this morning
+### 27. Nobody can sign in to AWS this morning
 
 _SSO and provisioning, Intermediate._
 
@@ -466,34 +750,7 @@ Entra signing certificates last three years by default and send warnings 60, 30 
 Get-MgServicePrincipal -All -Property DisplayName,KeyCredentials | Where-Object { $_.KeyCredentials } | Select-Object DisplayName, @{n="Expires";e={($_.KeyCredentials | Sort-Object EndDateTime | Select-Object -Last 1).EndDateTime}}
 ```
 
-## 18. Entra signs them in, Google cannot find them
-
-_SSO and provisioning, Advanced._
-
-> Users are sent to Entra and sign in fine, then Google says it cannot find their account. Provisioning shows them as created.
-
-Evidence:
-
-```
-Entra provisioning app (Google Cloud Provisioning): userPrincipalName is mapped from mail; created priya.shah@contoso.co.uk
-Entra SSO app (Google Cloud): Unique User Identifier (Name ID) = user.userprincipalname
-Priya's UPN: priya.shah@contoso.onmicrosoft.com   mail: priya.shah@contoso.co.uk
-```
-
-**What is wrong?** Provisioning matches by email but SSO sends the UPN, so the Name ID matches no Cloud Identity user.
-
-Both apps must identify users the same way: by UPN or by email. Here the UPN is the onmicrosoft.com address, so send user.mail as the Name ID, or fix the UPNs.
-
-**Fix in the console:** Entra > Google Cloud (SSO app) > Single sign-on > Attributes & Claims > Unique User Identifier: user.mail > Save. Test with a normal user, never a super admin.
-
-**Fix on the command line:**
-
-```
-# Microsoft Graph PowerShell: users whose UPN and mail differ
-Get-MgUser -All -Property UserPrincipalName,Mail | Where-Object { $_.UserPrincipalName -ne $_.Mail }
-```
-
-## 19. Disabled at 15:02, still in AWS at 17:30
+### 28. Disabled at 15:02, still in AWS at 17:30
 
 _Identity, Intermediate._
 
@@ -520,31 +777,59 @@ Disabling someone stops new sign-ins, not role sessions already issued. AWS's me
 aws identitystore get-user-id --identity-store-id d-9067abcd12 --alternate-identifier '{"UniqueAttribute":{"AttributePath":"userName","AttributeValue":"sam.reid@contoso.co.uk"}}'
 ```
 
-## 20. A new starter has no mailbox
+### 29. The server never appears in Session Manager
 
-_Identity, Basic._
+_Compute, Intermediate._
 
-> Priya started today. Outlook says she has no mailbox, and Teams will not open.
+> I launched fin-report-prod-01 in a private subnet with no key pair, as the standard says. It never shows up in Session Manager, so nobody can get in.
 
 Evidence:
 
 ```
-Priya: member of Licence-M365-E3 (group-based licensing)
-Licence-M365-E3 > Licenses: 1 user with licence errors
-Priya, licence state: Error, "Not enough licenses"
-Tenant: Microsoft 365 E3, 120 purchased, 120 assigned
+Systems Manager > Fleet Manager: 0 managed nodes
+Instance fin-report-prod-01: IAM role: (none)
+Subnet: private, route table: local route only (no NAT gateway, no VPC endpoints)
 ```
 
-**What is the cause?** Every licence is in use, so the group could not give her one.
+**What is missing?** An instance profile with AmazonSSMManagedInstanceCore, and a network path to the ssm, ssmmessages and ec2messages endpoints.
 
-Group-based licensing assigns in the background; when the tenant runs out, members are left in an error state. Free a licence from a leaver or buy one; the group then reprocesses her.
+The SSM Agent signs in with the instance profile and calls three endpoints over HTTPS. From a private subnet that means a NAT gateway or interface endpoints for ssm, ssmmessages and ec2messages.
 
-**Fix in the console:** Microsoft 365 admin center > Billing > Licenses: buy one, or remove a licence from a leaver's account. Then check the group's licence errors have cleared.
+**Fix in the console:** EC2 > the instance > Actions > Security > Modify IAM role: fin-report-ssm. VPC > Endpoints > Create endpoint: com.amazonaws.eu-west-2.ssm, then ssmmessages and ec2messages, in the private subnets with private DNS on.
 
 **Fix on the command line:**
 
 ```
-# Microsoft Graph PowerShell: how many licences are free?
-Get-MgSubscribedSku | Select-Object SkuPartNumber, ConsumedUnits, @{n="Purchased";e={$_.PrepaidUnits.Enabled}}
+aws ec2 associate-iam-instance-profile --instance-id i-0abc123def4567890 --iam-instance-profile Name=fin-report-ssm
+aws ec2 create-vpc-endpoint --vpc-id vpc-0fin --vpc-endpoint-type Interface --service-name com.amazonaws.eu-west-2.ssm --subnet-ids subnet-0priv1 --private-dns-enabled
+# repeat for com.amazonaws.eu-west-2.ssmmessages and com.amazonaws.eu-west-2.ec2messages
+```
+
+### 30. Allowed by the security group, still blocked
+
+_Network, Advanced._
+
+> The app servers cannot reach the database on port 5432, although the database security group allows 5432 from the app security group.
+
+Evidence:
+
+```
+Reachability Analyzer: Not reachable
+Blocking component: network ACL acl-0db (subnet-db)
+  Inbound:  100 ALLOW tcp 5432 from 10.40.1.0/24
+  Outbound: 100 DENY all to 0.0.0.0/0
+Security group sg-db: inbound tcp 5432 from sg-app
+```
+
+**Why is the traffic blocked?** The network ACL is stateless: return traffic to the app servers' ephemeral ports needs an outbound allow.
+
+Security groups are stateful, so replies are allowed automatically. Network ACLs are stateless: the replies to the app servers' ephemeral ports (1024 to 65535) must be allowed outbound, with a lower rule number than the deny.
+
+**Fix in the console:** VPC > Network ACLs > acl-0db > Outbound rules > Edit: rule 90, allow TCP 1024-65535 to 10.40.1.0/24 > Save.
+
+**Fix on the command line:**
+
+```
+aws ec2 create-network-acl-entry --network-acl-id acl-0db --egress --rule-number 90 --protocol tcp --port-range From=1024,To=65535 --cidr-block 10.40.1.0/24 --rule-action allow
 ```
 

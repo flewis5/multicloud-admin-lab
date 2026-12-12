@@ -6,8 +6,8 @@ const optName = (opts, v) => { const o = opts.find(x => x[0] === v); return o ? 
 const R = (lvl, title, lines) => ({ lvl, title, lines });
 const has = (a, v) => (a || []).includes(v);
 const homeAz = (f, C) => f === C.azr || f === C.azr2;
-const CON_GROUPS = { build: ['az-lz', 'gcp-lz', 'aws-lz'], storage: ['az-st', 'gcp-bkt', 'aws-s3'], identity: ['entra-user', 'leaver', 'sso-aws', 'sso-gcp'] };
-const CON_ALL = [].concat(CON_GROUPS.build, CON_GROUPS.storage, CON_GROUPS.identity);
+const CON_GROUPS = { build: ['az-lz', 'gcp-lz', 'aws-lz'], storage: ['az-st', 'gcp-bkt', 'aws-s3'], network: ['az-net', 'gcp-net', 'aws-net'], compute: ['az-vm', 'gcp-vm', 'aws-ec2'], secrets: ['az-kv', 'gcp-sec', 'aws-sec'], identity: ['entra-user', 'leaver', 'sso-aws', 'aws-role', 'sso-gcp', 'gcp-sa'] };
+const CON_ALL = Object.values(CON_GROUPS).reduce((a, g) => a.concat(g), []);
 const conGroupOf = p => Object.keys(CON_GROUPS).find(g => CON_GROUPS[g].includes(p));
 const azRegions = C => [[C.azr, C.azrN], [C.azr2, C.azr2N], ['westeurope', 'West Europe'], ['centralindia', 'Central India']];
 const awsRegions = C => C.key === 'uk' ? [['eu-west-2', 'Europe (London) eu-west-2'], ['eu-west-1', 'Europe (Ireland) eu-west-1'], ['us-east-1', 'US East (N. Virginia) us-east-1']] : [['us-east-1', 'US East (N. Virginia) us-east-1'], ['us-west-2', 'US West (Oregon) us-west-2'], ['eu-west-2', 'Europe (London) eu-west-2']];

@@ -120,14 +120,15 @@ function accRisks(c, b, set) {
 
 // ---------- View ----------
 VIEWS.access = () => {
+  if (trk()) S.acc.cloud = trk();
   const c = S.acc.cloud; const A = ACC[c]; const b = S.acc.b[c]; const set = S.acc.set[c]; const tgt = S.acc.target[c]; const add = S.acc.add[c];
   const risks = accRisks(c, b, set); const bad = risks.filter(r => r[0] === 'bad').length;
   const cell = (w, a) => { const e = accEval(c, b, set, w, a, tgt); const on = S.acc.why && S.acc.why.w === w && S.acc.why.a === a; return `<td><button class="acell ${e.ok === true ? 'yes' : e.ok === false ? 'no' : 'na'} ${on ? 'on' : ''}" data-a="accWhy" data-w="${w}" data-x="${a}" aria-label="${esc(accWho(c, w) + ', ' + ACC_ACTS[a] + ': ' + (e.ok === true ? 'allowed' : e.ok === false ? 'denied' : 'not applicable'))}">${e.ok === true ? '✓' : e.ok === false ? '✕' : '·'}</button></td>`; };
   const why = S.acc.why && A.who.some(x => x[0] === S.acc.why.w) && A.acts.includes(S.acc.why.a) ? accEval(c, b, set, S.acc.why.w, S.acc.why.a, tgt) : null;
   const roleOk = r => !r.only || r.only.includes(add.at);
   return `<div class="page">${missionBar()}
-    <div class="bhead"><div><h1>Access: who can do what, and where</h1><p class="sub">The same question in three clouds: a person, a role, a scope. Assign roles on the hierarchy, switch guardrails on, then read the matrix to see what each of them can really do. Click any cell to see why.</p></div><span class="pill ${bad ? 'bad' : risks.length ? 'warn' : 'ok'}">${bad ? bad + ' serious risk' + (bad > 1 ? 's' : '') : risks.length ? risks.length + ' warning' + (risks.length > 1 ? 's' : '') : 'No risks'}</span></div>
-    <div class="seg" role="group" aria-label="Cloud">${CLOUD_ORDER.map(k => { const n = accRisks(k, S.acc.b[k], S.acc.set[k]).filter(r => r[0] === 'bad').length; return `<button class="${c === k ? 'on' : ''}" data-a="accCloud" data-c="${k}"><span class="pdot ${k}"></span> ${CLOUDS[k].name}${n ? ` <i class="badge bad">${n}</i>` : ' ✓'}</button>`; }).join('')}</div>
+    <div class="bhead"><div><h1>Access: who can do what, and where</h1><p class="sub">${trk() ? 'In ' + esc(CLOUDS[trk()].name) + ', as in every cloud, it comes down to' : 'The same question in three clouds:'} a person, a role, a scope. Assign roles on the hierarchy, switch guardrails on, then read the matrix to see what each of them can really do. Click any cell to see why.</p></div><span class="pill ${bad ? 'bad' : risks.length ? 'warn' : 'ok'}">${bad ? bad + ' serious risk' + (bad > 1 ? 's' : '') : risks.length ? risks.length + ' warning' + (risks.length > 1 ? 's' : '') : 'No risks'}</span></div>
+    <div class="seg" role="group" aria-label="Cloud">${trClouds().map(k => { const n = accRisks(k, S.acc.b[k], S.acc.set[k]).filter(r => r[0] === 'bad').length; return `<button class="${c === k ? 'on' : ''}" data-a="accCloud" data-c="${k}"><span class="pdot ${k}"></span> ${CLOUDS[k].name}${n ? ` <i class="badge bad">${n}</i>` : ' ✓'}</button>`; }).join('')}</div>
     <p class="like" style="margin-top:12px"><b>How ${esc(A.name)} decides.</b> ${esc(A.model)}</p>
     <div class="accgrid">
       <section class="panel"><h2>Hierarchy and assignments</h2><p class="small muted">Pick a scope to test it in the matrix. Remove an assignment with its ✕.</p>
@@ -150,7 +151,7 @@ VIEWS.access = () => {
     </section>
   </div>`;
 };
-function accDoneCheck() { if (CLOUD_ORDER.every(k => !accRisks(k, S.acc.b[k], S.acc.set[k]).some(r => r[0] === 'bad'))) S.done.access = true; }
+function accDoneCheck() { CLOUD_ORDER.forEach(k => { if (!accRisks(k, S.acc.b[k], S.acc.set[k]).some(r => r[0] === 'bad')) S.done['access:' + k] = true; }); if (CLOUD_ORDER.every(k => S.done['access:' + k])) S.done.access = true; }
 Object.assign(ACT, {
   accCloud: el => { S.acc.cloud = el.dataset.c; S.acc.why = null; render(); },
   accTarget: el => { S.acc.target[S.acc.cloud] = el.dataset.s; render(); },

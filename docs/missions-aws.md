@@ -1,0 +1,747 @@
+# 8/24 Elite Multi-Cloud Admin Lab: the AWS missions
+
+Names follow the UK version of the lab (UK South, London and eu-west-2, contoso.co.uk). Switch the lab to the US for East US, us-east1 and us-east-1 names.
+
+Fifty briefs for the AWS administrator track. [All tracks](missions.md).
+
+## Basic (18)
+
+| # | Mission | Where | Client |
+|---|---|---|---|
+| 1 | A new AWS account in the right place | Build it | Charity, Manchester, 80 staff |
+| 2 | Production is not a sandbox | Build it | Gym chain, London, 400 staff |
+| 3 | Your first S3 bucket | Storage | Translation agency, London, 25 staff |
+| 4 | Tag the bucket, cut the bill | Storage | Publisher, London, 140 staff |
+| 5 | Your first VPC | Network | Accountancy practice, London, 40 staff |
+| 6 | A security group that lets the world in | Network | Online retailer, London, 200 staff |
+| 7 | Your first EC2 instance | Compute | Charity, Manchester, 80 staff |
+| 8 | No key pairs, no open ports | Compute | Construction firm, London, 250 staff |
+| 9 | Right-size the instance | Compute | Architecture practice, Manchester, 45 staff |
+| 10 | Your first secret in Secrets Manager | Secrets | Dental group, London, 60 staff |
+| 11 | Developers out of production secrets | Secrets | Software house, Manchester, 110 staff |
+| 12 | A role, not an access key | Identity & SSO | Recruitment agency, London, 70 staff |
+| 13 | S3 full access for one upload | Identity & SSO | Estate agents, Manchester, 90 staff |
+| 14 | Developers are not admins in production | Access | Software company, Manchester |
+| 15 | Every bucket, or just the archive? | Access | Charity, Manchester |
+| 16 | No new IAM users, even for admins | Access | Retail chain, London |
+| 17 | Check first, then build | CLI lab | Translation agency, London |
+| 18 | Sign in with SSO, then check who you are | CLI lab | Accountancy practice, London |
+
+### A new AWS account in the right place
+
+_Basic, Build it. Charity, Manchester, 80 staff._
+
+The charity is opening its first production AWS account. The trustees want it under the Prod OU's guardrails, owned by a team mailbox rather than one person, and tagged so the grant funders can see the cost.
+
+The brief:
+
+- In the Prod OU
+- A team mailbox as the account email
+- Tagged with the cost centre
+
+> The account email can recover the root user: if it is one person's inbox, the account leaves with them.
+
+### Production is not a sandbox
+
+_Basic, Build it. Gym chain, London, 400 staff._
+
+The new production account was placed in the Sandbox OU, where developers experiment freely, and nobody set a budget.
+
+The brief:
+
+- In the Prod OU
+- A budget with alerts
+
+> Moving an account to another OU changes which SCPs apply straight away. Check what the new OU denies before you move anything that is running.
+
+### Your first S3 bucket
+
+_Basic, Storage. Translation agency, London, 25 staff._
+
+The agency needs somewhere for finished translations. The name keeps being rejected, and the owner wants every version of a file kept, because clients change their minds.
+
+The brief:
+
+- A valid bucket name
+- In eu-west-2
+- Versioning on
+
+> Bucket names are global across AWS, so adding the account ID and region avoids clashes.
+
+### Tag the bucket, cut the bill
+
+_Basic, Storage. Publisher, London, 140 staff._
+
+Finance cannot find the archive in Cost Explorer, and ten-year-old files still sit at S3 Standard prices.
+
+The brief:
+
+- env, owner and costcentre tags
+- Older files move to a cheaper class
+
+> Activate costcentre as a cost allocation tag in the Billing console, or Cost Explorer will not show it.
+
+### Your first VPC
+
+_Basic, Network. Accountancy practice, London, 40 staff._
+
+The practice's first AWS workload needs a network: in Europe (London), on the range reserved for Finance, with private subnets for the servers and a name people will recognise.
+
+The brief:
+
+- In Europe (London)
+- 10.40.0.0/16
+- Public and private subnets
+- A meaningful name
+
+> A VPC lives in one Region and spans its Availability Zones. Its primary CIDR block cannot be changed later, so plan it first.
+
+### A security group that lets the world in
+
+_Basic, Network. Online retailer, London, 200 staff._
+
+The new servers' security group allows SSH and RDP from 0.0.0.0/0, "until Session Manager is sorted".
+
+The brief:
+
+- No inbound rules from the internet
+- No problems left
+
+> Security groups are stateful and allow-only. With Session Manager, servers need no inbound rules for admin access at all.
+
+### Your first EC2 instance
+
+_Basic, Compute. Charity, Manchester, 80 staff._
+
+Finance needs a Windows reporting server. The last one had no Name tag, an old AMI, a public IP and an unencrypted volume.
+
+The brief:
+
+- A Name tag
+- Windows Server 2025
+- Private subnet, no public IP
+- Encrypted volume
+
+> The Name tag is just a tag, but it is how everyone finds the instance in the console, in Cost Explorer and in AWS Backup.
+
+### No key pairs, no open ports
+
+_Basic, Compute. Construction firm, London, 250 staff._
+
+Admins share one .pem file on a network drive, and RDP is open so they can use it. The IT manager wants both gone.
+
+The brief:
+
+- No key pair
+- No RDP from the internet
+- Admins connect with Session Manager
+
+> Session Manager needs no inbound ports and no key pair, and every session can be logged to CloudWatch Logs or S3.
+
+### Right-size the instance
+
+_Basic, Compute. Architecture practice, Manchester, 45 staff._
+
+The spec says 4 vCPUs and 16 GiB, but the instance is an r7i.8xlarge, and its volume is not encrypted.
+
+The brief:
+
+- Sized to the spec
+- Encrypted volume
+
+> AWS Compute Optimizer looks at recent CloudWatch metrics (14 days by default) and recommends a better instance type.
+
+### Your first secret in Secrets Manager
+
+_Basic, Secrets. Dental group, London, 60 staff._
+
+The app's database password sits in a config file on the server. It is moving to Secrets Manager, with a name policies can match, regular rotation and Finance's tags.
+
+The brief:
+
+- A path-style name such as prod/finance/db
+- Rotated every 30 days
+- Tagged for Finance
+
+> A path-style name lets one IAM statement match a whole set of secrets, such as arn:aws:secretsmanager:*:*:secret:prod/finance/*.
+
+### Developers out of production secrets
+
+_Basic, Secrets. Software house, Manchester, 110 staff._
+
+Developers have SecretsManagerReadWrite in production, attached during a migration. Only the app's role should read this secret.
+
+The brief:
+
+- No developer access
+- The app can still read it
+
+> Grant secretsmanager:GetSecretValue on the secret's ARN to the role that needs it. SecretsManagerReadWrite covers every secret in the account.
+
+### A role, not an access key
+
+_Basic, Identity & SSO. Recruitment agency, London, 70 staff._
+
+The export server signs in to AWS with an IAM user's access key saved in a config file. Replace it with a role the server picks up automatically.
+
+The brief:
+
+- An IAM role, not a user
+- Trusted by EC2
+- Named for the workload
+
+> An instance profile delivers the role's temporary credentials to the server, and AWS rotates them automatically.
+
+### S3 full access for one upload
+
+_Basic, Identity & SSO. Estate agents, Manchester, 90 staff._
+
+The export job uploads one file a night to one bucket, and its role has AmazonS3FullAccess.
+
+The brief:
+
+- Only s3:PutObject on the export bucket
+
+> IAM Access Analyzer can generate a policy from the role's CloudTrail activity, so you can start narrow and add only what is used.
+
+### Developers are not admins in production
+
+_Basic, Access. Software company, Manchester._
+
+AWS-Developers have AdministratorAccess in both accounts. They should build freely in web-dev, but without managing IAM, and stay out of finance-archive-prod.
+
+The brief:
+
+- No changes in production
+- Full building rights in web-dev
+- No IAM management anywhere
+
+> Permission sets are assigned per account. The same person can be powerful in dev and read-only, or absent, in prod.
+
+### Every bucket, or just the archive?
+
+_Basic, Access. Charity, Manchester._
+
+AWS-Finance-Readers were given AmazonS3ReadOnlyAccess in production. They need the Finance archive, but it lets them read every bucket in the account, including HR's.
+
+The brief:
+
+- No read access to every bucket
+- Finance can still read the archive
+
+> AWS managed policies are written for every customer, so they are broad. A customer managed policy names your own bucket.
+
+### No new IAM users, even for admins
+
+_Basic, Access. Retail chain, London._
+
+All sign-in now goes through IAM Identity Center, but an admin created an IAM user with an access key last week "for a script".
+
+The brief:
+
+- Nobody can create IAM users or access keys in member accounts
+- Admins can still build
+
+> SCPs never grant anything: they set the most that any principal in the account can do, administrators included.
+
+### Check first, then build
+
+_Basic, CLI lab. Translation agency, London._
+
+Last month someone created a bucket in the wrong account. This time: confirm who you are, create the bucket in eu-west-2, and turn on versioning.
+
+The brief:
+
+- Identity confirmed
+- Bucket created in eu-west-2
+- Versioning on
+
+### Sign in with SSO, then check who you are
+
+_Basic, CLI lab. Accountancy practice, London._
+
+The team still keeps long-lived access keys in ~/.aws/credentials. Move to IAM Identity Center sign-in, and confirm which account and role the session gives you before changing anything.
+
+The brief:
+
+- Signed in with SSO
+- Account and role confirmed
+
+> aws sso login caches short-lived credentials for the profile. When they expire, you sign in again: there is no key to leak.
+
+## Intermediate (18)
+
+| # | Mission | Where | Client |
+|---|---|---|---|
+| 1 | No more IAM users | Build it | Insurance broker, London, 260 staff |
+| 2 | Root recovery that outlives a leaver | Build it | Logistics firm, Manchester, 500 staff |
+| 3 | A key security controls | Storage | Payroll bureau, Manchester, 150 staff |
+| 4 | "Just make it public for the supplier" | Storage | Wholesaler, London, 320 staff |
+| 5 | The KMS bill is bigger than the storage | Storage | Media agency, Manchester, 130 staff |
+| 6 | Survive an Availability Zone outage | Network | Travel company, Manchester, 350 staff |
+| 7 | The NAT gateway bill | Network | Media agency, London, 130 staff |
+| 8 | Prove what talked to what | Network | Healthcare provider, London, 2,000 staff |
+| 9 | IMDSv2 only | Compute | Fintech start-up, London, 120 staff |
+| 10 | The wrong instance terminated | Compute | Hotel group, London, 900 staff |
+| 11 | The Finance key, and a policy on the secret | Secrets | Wealth manager, London, 160 staff |
+| 12 | Principal star on a secret | Secrets | Logistics firm, Manchester, 500 staff |
+| 13 | One sign-in for AWS | Identity & SSO | Software company, Manchester, 180 staff |
+| 14 | Who can assume it? | Identity & SSO | Media agency, London, 130 staff |
+| 15 | A cap that sticks | Identity & SSO | Manufacturer, Manchester, 650 staff |
+| 16 | Auditors see settings, not data | Access | Insurance broker, London |
+| 17 | Power users in production | Access | Online retailer, London |
+| 18 | Harden EC2 from the command line | CLI lab | Fintech start-up, London |
+
+### No more IAM users
+
+_Intermediate, Build it. Insurance broker, London, 260 staff._
+
+The last audit found fourteen IAM users with access keys over a year old in the old account, and a root password in a shared spreadsheet. In the new account nobody gets an IAM user and there is no root password to lose.
+
+The brief:
+
+- People sign in through IAM Identity Center
+- No root credentials in the account
+
+> With centralised root access, member accounts have no root password or keys; privileged root tasks are run from the management account.
+
+### Root recovery that outlives a leaver
+
+_Intermediate, Build it. Logistics firm, Manchester, 500 staff._
+
+Sam, who opened the production account, has handed in his notice. The root user's email is his own mailbox, and the root user still has a password. When his mailbox is deleted, so is the only way to recover the account.
+
+The brief:
+
+- A team mailbox owns the account
+- No root password or keys in the member account
+
+> Use a distribution list the platform team controls for every account's root email. With centralised root access, member accounts have no root credentials to recover at all.
+
+### A key security controls
+
+_Intermediate, Storage. Payroll bureau, Manchester, 150 staff._
+
+Payslips are encrypted with S3's own keys, and the security team cannot say who decrypted what. They want their own KMS key, every use in CloudTrail, without the KMS bill exploding.
+
+The brief:
+
+- SSE-KMS with the customer managed key
+- Bucket Key on
+
+> With a customer managed key, the key policy is a second gate: someone with S3 access but no rights to the key cannot read the data.
+
+### "Just make it public for the supplier"
+
+_Intermediate, Storage. Wholesaler, London, 320 staff._
+
+Someone switched off half of Block Public Access and turned ACLs back on so a supplier could download invoices. Put it back: the supplier will get presigned links instead.
+
+The brief:
+
+- All four Block Public Access settings on
+- ACLs disabled again
+
+> One file for one person is a presigned URL, not a public bucket.
+
+### The KMS bill is bigger than the storage
+
+_Intermediate, Storage. Media agency, Manchester, 130 staff._
+
+Since the bucket moved to SSE-KMS, every upload and download calls KMS, and the KMS line on the bill has overtaken storage.
+
+The brief:
+
+- Fewer calls to KMS
+- Still SSE-KMS with the Finance key
+
+> An S3 Bucket Key cuts the request costs of SSE-KMS by up to 99%, by reducing the calls S3 makes to KMS.
+
+### Survive an Availability Zone outage
+
+_Intermediate, Network. Travel company, Manchester, 350 staff._
+
+Last year an Availability Zone outage took the booking app offline for four hours, because every subnet sat in one zone.
+
+The brief:
+
+- Subnets in two or more Availability Zones
+- No problems left
+
+> Each subnet lives in one Availability Zone. Spread servers across at least two, and consider a NAT gateway in each zone so outbound traffic does not depend on one.
+
+### The NAT gateway bill
+
+_Intermediate, Network. Media agency, London, 130 staff._
+
+The month-end bill shows thousands of GB of NAT gateway data processing, almost all of it nightly backups going to S3.
+
+The brief:
+
+- S3 traffic skips the NAT gateway
+- Servers can still reach updates
+
+> Gateway endpoints for S3 and DynamoDB have no hourly or data charge. Traffic to S3 in the same Region then stays off the NAT gateway.
+
+### Prove what talked to what
+
+_Intermediate, Network. Healthcare provider, London, 2,000 staff._
+
+After an incident, nobody could say which server had talked to an unknown IP address. The new VPC must log its traffic and keep the servers private.
+
+The brief:
+
+- Flow logs on
+- Servers in private subnets
+
+> VPC Flow Logs record accepted and rejected connections. Send them to CloudWatch Logs or S3, and query them with CloudWatch Logs Insights or Athena.
+
+### IMDSv2 only
+
+_Intermediate, Compute. Fintech start-up, London, 120 staff._
+
+A web bug at another company let attackers fetch role credentials from 169.254.169.254. Your report server runs a similar app, and its role has AdministratorAccess "to make things easier".
+
+The brief:
+
+- IMDSv2 required
+- A role with only what it needs
+
+> IMDSv2 needs a session token from a PUT request, which most SSRF bugs cannot make. Set it as the account default in each Region too.
+
+### The wrong instance terminated
+
+_Intermediate, Compute. Hotel group, London, 900 staff._
+
+Someone tidying up test servers terminated a production instance. The only backup was one manual snapshot from March.
+
+The brief:
+
+- Termination protection on
+- Daily backups on a plan
+
+> Termination protection blocks the terminate call until someone turns it off. AWS Backup plans pick resources by tag, so new servers are covered automatically.
+
+### The Finance key, and a policy on the secret
+
+_Intermediate, Secrets. Wealth manager, London, 160 staff._
+
+Security wants Finance secrets encrypted with the Finance KMS key, and a resource policy on the secret itself, so access does not rest on identity policies alone.
+
+The brief:
+
+- The Finance customer managed key
+- A resource policy for the app role only
+
+> With a customer managed key, the key policy is a second lock: a reader also needs kms:Decrypt. Only a customer managed key lets you share a secret with another account.
+
+### Principal star on a secret
+
+_Intermediate, Secrets. Logistics firm, Manchester, 500 staff._
+
+To fix a cross-account error at 2am, someone added a resource policy allowing Principal "*" to read the secret.
+
+The brief:
+
+- Only the app role in the policy
+- No problems left
+
+> Use --block-public-policy when you put a resource policy: Secrets Manager then rejects any policy that gives broad access.
+
+### One sign-in for AWS
+
+_Intermediate, Identity & SSO. Software company, Manchester, 180 staff._
+
+Engineers have separate AWS passwords and nobody removes them when people leave. The CTO wants Entra ID to sign everyone in, and users created and removed automatically.
+
+The brief:
+
+- The IAM Identity Center gallery app
+- Entra as AWS's identity source, trusted both ways
+- Automatic provisioning
+
+> SAML signs people in; SCIM creates, updates and disables them. You need both.
+
+### Who can assume it?
+
+_Intermediate, Identity & SSO. Media agency, London, 130 staff._
+
+To get a cross-account test working, someone set the role's trust policy to "AWS": "*". The role is only for the export server.
+
+The brief:
+
+- Only EC2 can use the role
+- No problems left
+
+> A trust policy with "AWS": "*" lets any AWS principal try to assume the role. Trust the service, or name the account and add conditions such as an external ID.
+
+### A cap that sticks
+
+_Intermediate, Identity & SSO. Manufacturer, Manchester, 650 staff._
+
+Teams can now create their own roles. Security wants every role capped, so nobody can quietly grow its permissions, and unused access reviewed every quarter.
+
+The brief:
+
+- A permissions boundary
+- Unused access reviewed
+
+> Effective permissions are where the identity policies and the boundary overlap. Attaching AdministratorAccess later changes nothing beyond the boundary.
+
+### Auditors see settings, not data
+
+_Intermediate, Access. Insurance broker, London._
+
+External auditors need to review how production is configured. They were given ReadOnlyAccess, which the DPO has just realised lets them download customer files.
+
+The brief:
+
+- Auditors can review the account
+- Auditors cannot read objects
+
+> ReadOnlyAccess includes s3:Get*, which reads object data. ViewOnlyAccess shows resources and metadata only.
+
+### Power users in production
+
+_Intermediate, Access. Online retailer, London._
+
+AWS-Developers have PowerUserAccess in production. They should build freely in the dev account and only look in production.
+
+The brief:
+
+- Developers cannot change production
+- They can still see production
+- They can build in dev
+
+> ViewOnlyAccess shows configuration without object data. ReadOnlyAccess reads data too, including every S3 object.
+
+### Harden EC2 from the command line
+
+_Intermediate, CLI lab. Fintech start-up, London._
+
+Security's findings list two items for the EC2 fleet: an instance that still accepts IMDSv1, and EBS encryption by default switched off in Europe (London).
+
+The brief:
+
+- IMDSv2 required on the instance
+- EBS encryption by default on
+
+> Both settings have account-level defaults per Region. Set them in every Region you use, and let AWS Config flag anything that drifts.
+
+## Advanced (14)
+
+| # | Mission | Where | Client |
+|---|---|---|---|
+| 1 | Keep everything in eu-west-2 | Build it | Healthcare provider, London, 1,400 staff |
+| 2 | A production account, end to end | Build it | Insurance broker, London, 180 staff |
+| 3 | Write once, read instantly, pay less | Storage | Investment manager, London, 260 staff |
+| 4 | The archive bucket, end to end | Storage | Law firm, London, 220 staff |
+| 5 | A VPC the office can reach | Network | Engineering consultancy, London, 450 staff |
+| 6 | Hardened from the first boot | Compute | Bank, London, 3,000 staff |
+| 7 | Rotate, record and restrict | Secrets | Payroll bureau, London, 150 staff |
+| 8 | "User not found" for every new engineer | Identity & SSO | Software company, Manchester |
+| 9 | Nothing expires by surprise | Identity & SSO | Managed service provider, London |
+| 10 | The export job, done properly | Identity & SSO | Healthcare provider, London, 2,000 staff |
+| 11 | Guardrails that beat administrators | Access | Healthcare provider, London |
+| 12 | Only the platform team deletes the archive | Access | Bank, London |
+| 13 | After the incident | CLI lab | Payroll bureau, Manchester |
+| 14 | Close the findings before the audit | CLI lab | Payroll bureau, London |
+
+### Keep everything in eu-west-2
+
+_Advanced, Build it. Healthcare provider, London, 1,400 staff._
+
+Under UK GDPR, the data protection officer has signed off on eu-west-2 only. The new account must make other regions impossible, never expose a bucket to the public, and warn before the budget is blown.
+
+The brief:
+
+- Other regions blocked whatever role someone has
+- No public buckets, account-wide
+- A spend alert
+
+> An SCP never grants anything. It caps what every identity in member accounts can do, administrators included.
+
+### A production account, end to end
+
+_Advanced, Build it. Insurance broker, London, 180 staff._
+
+The broker's first production account must pass the security review on the first attempt: federated sign-in, no root credentials, Region guardrails and every other control in the standard.
+
+The brief:
+
+- IAM Identity Center sign-in
+- Centralised root access
+- Region guardrail
+- Every account check passes
+
+> AWS Control Tower can create accounts like this from a template, with the guardrails already applied.
+
+### Write once, read instantly, pay less
+
+_Advanced, Storage. Investment manager, London, 260 staff._
+
+Compliance needs trade confirmations that cannot be deleted or overwritten during their retention period, readable the same day an auditor asks, at the lowest sensible price. Someone set them to Deep Archive.
+
+The brief:
+
+- Object Lock on (with versioning)
+- Moved to a cheaper class that still opens instantly
+
+> Object Lock in compliance mode cannot be shortened or removed, even by the root user, until the retention date.
+
+### The archive bucket, end to end
+
+_Advanced, Storage. Law firm, London, 220 staff._
+
+The firm's case archive is moving to S3. It must be named correctly, keep every version, use a key security controls and pass every check first time.
+
+The brief:
+
+- A valid name
+- Versioning on
+- SSE-KMS with the Finance key
+- Every bucket check passes
+
+> S3 encrypts every new object by default with SSE-S3. Choose SSE-KMS when security needs to control, audit or revoke the key.
+
+### A VPC the office can reach
+
+_Advanced, Network. Engineering consultancy, London, 450 staff._
+
+The site-to-site VPN goes in next week. The VPC was built from the wizard defaults: a range that clashes with the office, public subnets only and SSH and RDP open to the internet.
+
+The brief:
+
+- The Finance range, 10.40.0.0/16
+- Servers in private subnets
+- No inbound from the internet
+- Every network check passes
+
+> You can add secondary CIDR blocks to a VPC, but you cannot change the primary one. A clash means rebuilding, so check the office ranges first.
+
+### Hardened from the first boot
+
+_Advanced, Compute. Bank, London, 3,000 staff._
+
+The bank's cloud standard has fifteen pages. The audit sample is this one instance, and every control must be in place from launch.
+
+The brief:
+
+- Private, with no key and no open ports
+- IMDSv2 and an encrypted volume
+- Backed up on a plan
+- Every instance check passes
+
+> Bake the standard into a launch template, so every instance starts compliant instead of being fixed afterwards.
+
+### Rotate, record and restrict
+
+_Advanced, Secrets. Payroll bureau, London, 150 staff._
+
+The payroll database password was set in 2021 and is readable by developers and the ops team. Auditors want it rotated, restricted and every read on record for a year.
+
+The brief:
+
+- Rotated every 30 days
+- Only the app reads it
+- Reads kept in CloudTrail
+- Every secret check passes
+
+> Apps should read the secret at runtime with GetSecretValue (or the caching client), so rotation never needs a redeploy.
+
+### "User not found" for every new engineer
+
+_Advanced, Identity & SSO. Software company, Manchester._
+
+After go-live, new engineers get "user not found" in AWS, while the whole company, including the cleaners' accounts, appears in Identity Center.
+
+The brief:
+
+- Team groups assigned directly
+- Only assigned users synced
+
+> Provisioning to IAM Identity Center does not unpack nested groups: only direct members of assigned groups arrive.
+
+### Nothing expires by surprise
+
+_Advanced, Identity & SSO. Managed service provider, London._
+
+At another client, the SAML certificate expired on a Monday morning and nobody could get into AWS. Here, everyone is still an administrator everywhere, with 12-hour sessions.
+
+The brief:
+
+- Certificate and token renewals tracked
+- Sessions of 4 hours or less
+- No AdministratorAccess for everyone
+
+> Entra emails 60, 30 and 7 days before the certificate expires; AWS reminds you about the SCIM token from 90 days. Make sure a team mailbox gets them.
+
+### The export job, done properly
+
+_Advanced, Identity & SSO. Healthcare provider, London, 2,000 staff._
+
+The export job was set up years ago with an IAM user, an access key and S3 full access. Rebuild its identity the way the standard says.
+
+The brief:
+
+- An EC2 role, not a user
+- Only PutObject on the export bucket
+- A permissions boundary
+- Every role check passes
+
+> Temporary credentials, least privilege and a boundary: three separate controls, so one mistake is not enough to cause a breach.
+
+### Guardrails that beat administrators
+
+_Advanced, Access. Healthcare provider, London._
+
+After a near miss, the CISO wants three things no permission set can override: no IAM users or keys created in member accounts, the archive bucket deletable only by the platform team, and no way to make it public. Someone has already attached a public bucket policy.
+
+The brief:
+
+- Even administrators cannot create IAM users or keys
+- Only the platform team can delete the bucket
+- Nobody on the internet can read it
+
+> Evaluation order: explicit deny wins, then SCPs must allow, then an identity or resource policy must allow.
+
+### Only the platform team deletes the archive
+
+_Advanced, Access. Bank, London._
+
+Developers need PowerUserAccess in production for deployments, an exception the CISO has signed. But nobody except the platform team may ever delete the archive bucket.
+
+The brief:
+
+- Developers cannot delete the bucket
+- They can still deploy
+- The platform team can still delete it
+
+> Resource policies travel with the resource: the deny holds whatever permission set someone signs in with, now and in future.
+
+### After the incident
+
+_Advanced, CLI lab. Payroll bureau, Manchester._
+
+A bucket of exports vanished yesterday. Find who deleted it, make sure the archive is encrypted with security's own key, and send the auditor the one file they need without making anything public.
+
+The brief:
+
+- The DeleteBucket event found
+- SSE-KMS default encryption
+- A three-day presigned URL
+
+### Close the findings before the audit
+
+_Advanced, CLI lab. Payroll bureau, London._
+
+Three findings are still open the night before the audit: public access settings on the archive bucket, its missing tags, and a database password sitting in a file.
+
+The brief:
+
+- Block Public Access fully on
+- Bucket tagged
+- Password moved to Secrets Manager with the Finance key
+
+> Keep the commands you ran with the ticket. Auditors trust a change record that shows exactly what was done.
+

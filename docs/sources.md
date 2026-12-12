@@ -1,6 +1,6 @@
 # 8/24 Elite Multi-Cloud Admin Lab: sources and accuracy
 
-Facts in the lab were checked against Microsoft, Google Cloud and AWS documentation on 11 December 2026. Clouds change often: check the current page before you rely on a detail for a client.
+Facts in the lab were checked against Microsoft, Google Cloud and AWS documentation on 12 December 2026. Clouds change often: check the current page before you rely on a detail for a client.
 
 | Fact | Source |
 |---|---|
@@ -38,5 +38,22 @@ Facts in the lab were checked against Microsoft, Google Cloud and AWS documentat
 | Resource control policies (RCPs) | [AWS docs: Resource control policies](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_rcps.html) |
 | Centralised root access: no root credentials in member accounts | [AWS docs: Centralize root access for member accounts](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_root-enable-root-access.html) |
 | AmazonS3ReadOnlyAccess allows s3:Get*, so it reads object data | [AWS managed policy reference: AmazonS3ReadOnlyAccess](https://docs.aws.amazon.com/aws-managed-policy/latest/reference/AmazonS3ReadOnlyAccess.html) |
+| Key Vault: Azure RBAC is the default for new vaults from API version 2026-02-01 | [Microsoft Learn: Prepare for Key Vault API version 2026-02-01](https://learn.microsoft.com/azure/key-vault/general/access-control-default) |
+| Key Vault soft delete: 7 to 90 days, set at creation; purge protection off by default and permanent once on | [Microsoft Learn: Azure Key Vault soft-delete overview](https://learn.microsoft.com/azure/key-vault/key-vault-ovw-soft-delete) |
+| New virtual networks get private subnets by default (API versions released after 31 March 2026) | [Microsoft Learn: Default outbound access in Azure](https://learn.microsoft.com/azure/virtual-network/ip-services/default-outbound-access) |
+| AzureBastionSubnet: that exact name, /26 or larger | [Microsoft Learn: About Bastion configuration settings](https://learn.microsoft.com/azure/bastion/configuration-settings) |
+| Trusted launch VMs and the Enhanced backup policy (Standard only through recent CLI, PowerShell and REST versions) | [Microsoft Learn: Back up an Azure VM using Enhanced policy](https://learn.microsoft.com/azure/backup/backup-azure-vms-enhanced-policy) |
+| Single-VM SLA of 99.9%: Premium SSD OS disk; Premium SSD, Premium SSD v2 or Ultra Disk data disks | [Microsoft Learn: High availability with Azure VMs and managed disks](https://learn.microsoft.com/azure/virtual-machines/disks-high-availability) |
+| IAP TCP forwarding: allow 35.235.240.0/20 and grant IAP-secured Tunnel User | [Google Cloud: Use IAP for TCP forwarding](https://cloud.google.com/iap/docs/using-tcp-forwarding) |
+| Shielded VM: vTPM and integrity monitoring on by default, Secure Boot off | [Google Cloud: Modify Shielded VM options](https://cloud.google.com/compute/docs/instances/modifying-shielded-vm) |
+| Secret Manager roles: Secret Accessor reads values; Owner can too, Editor and Viewer cannot | [Google Cloud: Secret Manager access control with IAM](https://cloud.google.com/secret-manager/docs/access-control) |
+| Secret Manager rotation schedules only send SECRET_ROTATE to Pub/Sub | [Google Cloud: Create rotation schedules in Secret Manager](https://cloud.google.com/secret-manager/docs/secret-rotation) |
+| Data Access audit logs are off by default, except for BigQuery | [Google Cloud: Enable Data Access audit logs](https://cloud.google.com/logging/docs/audit/configure-data-access) |
+| Session Manager: AmazonSSMManagedInstanceCore and HTTPS to the ssm, ssmmessages and ec2messages endpoints | [AWS docs: Session Manager prerequisites](https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-prerequisites.html) |
+| IMDSv2 can be required by default for each Region at account level | [AWS docs: Configure instance metadata options for new instances](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/configuring-IMDS-new-instances.html) |
+| EBS encryption by default is a per-Region setting and only affects new volumes | [AWS docs: Enable Amazon EBS encryption by default](https://docs.aws.amazon.com/ebs/latest/userguide/encryption-by-default.html) |
+| Secrets Manager recovery window: 7 to 30 days, 30 by default | [AWS API reference: DeleteSecret](https://docs.aws.amazon.com/secretsmanager/latest/apireference/API_DeleteSecret.html) |
+| Gateway endpoints for S3 have no additional charge | [AWS docs: Gateway endpoints for Amazon S3](https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-s3.html) |
+| S3 Bucket Keys cut SSE-KMS request costs by up to 99% | [AWS docs: Reducing the cost of SSE-KMS with S3 Bucket Keys](https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-key.html) |
 
 The consoles, the access checker and the terminal in the lab are simulations built from these sources. They show real setting names and real command syntax, but they do not cover every option, and nothing in the lab connects to a cloud or a tenant.

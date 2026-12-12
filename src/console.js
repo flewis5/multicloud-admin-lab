@@ -7,7 +7,7 @@ const cForm = p => { if (!S.con.forms[p]) S.con.forms[p] = conDefaults(p); else 
 function conIssues(p) { return conIssuesFor(p, cForm(p)); }
 function conIssuesFor(p, f) { const out = {}; conDefs(p).forEach(d => { if (d.show && !d.show(f)) return; const r = d.chk && d.chk(f); if (r) out[d.k] = { lvl: r[0], msg: r[1], sec: d.sec, label: d.label }; }); return out; }
 const curGroup = () => CON_GROUPS[S.tab] ? S.tab : 'build';
-const curP = () => { const g = curGroup(); let p = S.con.pick[g]; if (!CON_GROUPS[g].includes(p)) p = S.con.pick[g] = CON_GROUPS[g][0]; return p; };
+const curP = () => { const g = curGroup(); const ps = groupProds(g); let p = S.con.pick[g]; if (!ps.includes(p)) p = S.con.pick[g] = ps[0]; return p; };
 const secOf = p => { S.con.at = S.con.at || {}; return clamp(S.con.at[p] || 0, 0, CON[p].secs.length - 1); };
 function conField(p, d, f, iss) {
   if (d.show && !d.show(f)) return '';
@@ -35,6 +35,12 @@ function conReview(p) {
 }
 let conTimer = null;
 const GROUP_TEXT = {
+  network: { h1: 'Network: private by default, open only where needed', sub: 'Build the network the servers live in: an Azure virtual network, a Google Cloud VPC and an Amazon VPC. Pick ranges that will not clash, keep servers off the internet, give admins a safe way in and the servers a controlled way out, and log the traffic.',
+    tools: [['Azure Network Watcher', 'IP flow verify, next hop and NSG diagnostics: why a packet was allowed or blocked.', 'Troubleshooting "it cannot connect".'], ['Google Cloud Connectivity Tests', 'Traces a path between two endpoints through firewall rules and routes.', 'Proving a firewall change before you make it.'], ['AWS Reachability Analyzer', 'Checks whether one resource can reach another, and which rule blocks it.', 'Security group and route table puzzles.'], ['Flow logs everywhere', 'VNet, VPC and VPC flow logs record accepted and rejected connections.', 'Investigations and audits.']] },
+  compute: { h1: 'Compute: servers that are patched, private and backed up', sub: 'Create one server three ways: an Azure virtual machine, a Compute Engine VM and an EC2 instance. Right-size it, keep it off the internet, give it its own identity, encrypt it, patch it and back it up. The start values include real console defaults.',
+    tools: [['Azure Update Manager', 'Assesses missing patches every day and installs them in maintenance windows.', 'Patching Windows and Linux at scale.'], ['VM Manager (OS Config)', 'Google Cloud patch jobs, inventory and OS policies.', 'Compute Engine fleets.'], ['AWS Systems Manager', 'Session Manager, Patch Manager, Run Command and Inventory in one place.', 'Running servers without SSH or RDP.'], ['Azure Backup, Backup and DR, AWS Backup', 'Policies that back up servers on a schedule and keep copies for a set time.', 'Restores you have tested.']] },
+  secrets: { h1: 'Secrets: passwords and keys out of code and config', sub: 'Store an app\'s database password three ways: Azure Key Vault, Google Cloud Secret Manager and AWS Secrets Manager. Decide who can read it, how it is rotated, how deletes are recovered and how reads are logged.',
+    tools: [['Managed identities and service accounts', 'Let apps sign in without any secret at all, then read the secrets they need.', 'Removing the first secret.'], ['Key Vault references', 'App Service and Functions read secrets straight from Key Vault.', 'Azure web apps.'], ['Secret Manager and Secrets Manager rotation', 'Pub/Sub notifications or Lambda functions that change the password and store the new one.', 'Regular rotation without outages.'], ['Secret scanning', 'GitHub, Azure DevOps and others block pushes that contain keys.', 'Catching leaks before they ship.']] },
   build: { h1: 'Build it: the places resources live', sub: 'Create the containers everything else goes in: an Azure resource group, a Google Cloud project and an AWS account. Name them, tag them, guard them and decide who gets in. Each screen starts on values a busy admin might leave, and some are unsafe or wrong for the brief: spot them, create it, then test what you built.',
     tools: [['Bicep or ARM templates', 'Azure\'s own infrastructure as code: the same resource group, tags, locks and policy assignments every time.', 'Repeatable environments and code review.'], ['Terraform', 'One tool and language for Azure, Google Cloud and AWS.', 'Teams that run more than one cloud.'], ['AWS CloudFormation and Control Tower', 'Templates, plus an account factory that vends new accounts with guardrails already on.', 'Many AWS accounts with the same baseline.'], ['Azure landing zones and Google Cloud setup', 'Microsoft\'s landing zone designs and the Google Cloud console\'s guided foundation setup.', 'Building the hierarchy, policies and logging before the first workload.']] },
   storage: { h1: 'Storage: private, recoverable, in the right place', sub: 'Create an Azure storage account, a Cloud Storage bucket and an Amazon S3 bucket for the same job: Finance\'s signed contracts. The screens follow each console\'s own wizard and setting names. Start values include real defaults and some unsafe choices: fix them against the brief, then run the tests.',
@@ -44,7 +50,7 @@ const GROUP_TEXT = {
 };
 const CON_DOT = { az: 'az', gcp: 'gcp', aws: 'aws', entra: 'entra' };
 function conView(g) {
-  const p = curP(); const P = CON[p]; const secs = P.secs; const i = secOf(p); const sec = secs[i][0]; const f = cForm(p); const iss = conIssues(p); const T = GROUP_TEXT[g];
+  const p = curP(); const P = CON[p]; const secs = P.secs; const i = secOf(p); const sec = secs[i][0]; const f = cForm(p); const iss = conIssues(p); const T = Object.assign({}, GROUP_TEXT[g]); if (trk()) T.sub = 'The ' + CLOUDS[trk()].name + ' screen follows the ' + CLOUDS[trk()].portal + '\'s own pages and setting names. Start values include real defaults and some unsafe choices: fix them against the brief, create it, then test what you built.';
   const cnt = {}; Object.values(iss).forEach(x => { cnt[x.sec] = cnt[x.sec] || { bad: 0, warn: 0 }; cnt[x.sec][x.lvl]++; });
   const ph = S.con.phase[p] || 'form'; let body;
   if (ph === 'creating' && !conTimer) S.con.phase[p] = 'form';
@@ -57,7 +63,7 @@ function conView(g) {
       <div class="row"><button class="b" data-a="cShow">Show me</button><button class="b" data-a="cCheck">${S.con.checked ? 'Hide checks' : 'Check my settings'}</button><button class="b" data-a="cSolve">Fill all for the brief</button><button class="b ghost" data-a="cReset">Reset</button></div></div>`;
   return `<div class="page">${missionBar()}
     <div class="bhead"><div><h1>${esc(T.h1)}</h1><p class="sub">${esc(T.sub)}</p></div></div>
-    <div class="seg conpick" role="group" aria-label="Screen">${CON_GROUPS[g].map(x => `<button class="${p === x ? 'on' : ''}" data-a="cProv" data-p="${x}"><span class="pdot ${CON_DOT[CON[x].cloud]}"></span> ${esc(CON[x].label)}${S.done['con:' + x] ? ' ✓' : ''}</button>`).join('')}</div>
+    <div class="seg conpick" role="group" aria-label="Screen">${groupProds(g).map(x => `<button class="${p === x ? 'on' : ''}" data-a="cProv" data-p="${x}"><span class="pdot ${CON_DOT[CON[x].cloud]}"></span> ${esc(CON[x].label)}${S.done['con:' + x] ? ' ✓' : ''}</button>`).join('')}</div>
     <div class="status info" style="margin-top:12px"><b>The brief:</b> ${esc(loc(P.brief))}</div>
     <div class="con"><div class="conbar"><b>${esc(P.title)}</b><span class="crumb">${esc(P.crumb)}</span><span class="pill info sim">Simulation: not connected</span></div>${body}</div>
     <section class="block" style="margin-top:22px"><h2>Other ways to do it</h2><p class="sub">The console is the best way to learn. At scale, teams also use these.</p>
@@ -67,6 +73,9 @@ function conView(g) {
 VIEWS.build = () => conView('build');
 VIEWS.storage = () => conView('storage');
 VIEWS.identity = () => conView('identity');
+VIEWS.network = () => conView('network');
+VIEWS.compute = () => conView('compute');
+VIEWS.secrets = () => conView('secrets');
 function conDone(p) {
   const f = cForm(p); const iss = conIssues(p); const P = CON[p]; const act = S.con.act[p]; const warns = Object.values(iss);
   return `<div class="conform"><div class="bhead"><div><h2>${CON_GROUPS.identity.includes(p) ? 'Saved' : 'Created'}</h2><span class="muted">${esc(P.label)}: ${warns.length ? warns.length + ' warning' + (warns.length > 1 ? 's' : '') + ' left' : 'all checks pass'}</span></div><span class="pill ${warns.length ? 'warn' : 'ok'}">${warns.length ? 'Works, with risks' : 'Ready for production'}</span></div>
