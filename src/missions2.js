@@ -1,5 +1,5 @@
 // ---- missions2.js ----
-// One hundred more missions, so each cloud track has fifty: networking, servers, secrets, identity, access and CLI work for Azure, Google Cloud and AWS.
+// One hundred more missions for the three tracks: networking, servers, secrets, identity, access and CLI work, each written for one cloud.
 MISSIONS.push(
   // ======================= AZURE: NETWORK =======================
   { id: 'm-aznet-first', track: 'az', level: 'Basic', go: ['network'], con: 'az-net', clouds: ['az'], client: 'Accountancy practice, {where}, 40 staff', title: 'Your first virtual network',
@@ -540,11 +540,3 @@ MISSIONS.push(
     hint: 'CLI lab, AWS: "Lock out public access", "Tag the bucket for Finance" and "Store a secret with your own KMS key".', learn: 'Keep the commands you ran with the ticket. Auditors trust a change record that shows exactly what was done.',
     checks: [['cli', 'a4', 'Block Public Access'], ['cli', 'a7', 'Tags'], ['cli', 'a12', 'Secret stored']] }
 );
-
-// List missions by area, then level, so each track reads as a path: build, storage, network, compute, secrets, identity, access, CLI.
-(() => {
-  const ord = M_AREAS.map(a => a[0]); const lv = ['Basic', 'Intermediate', 'Advanced'];
-  const keyed = MISSIONS.map((m, i) => [m, i]);
-  keyed.sort((a, b) => (ord.indexOf(a[0].go[0]) - ord.indexOf(b[0].go[0])) || (lv.indexOf(a[0].level) - lv.indexOf(b[0].level)) || (a[1] - b[1]));
-  MISSIONS.splice(0, MISSIONS.length, ...keyed.map(x => x[0]));
-})();

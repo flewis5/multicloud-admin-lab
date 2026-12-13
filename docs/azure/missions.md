@@ -1,8 +1,15 @@
-# 8/24 Elite Multi-Cloud Admin Lab: the Azure missions
+# 8/24 Elite Cloud Admin Lab: the Azure missions
 
-Names follow the UK version of the lab (UK South, London and eu-west-2, contoso.co.uk). Switch the lab to the US for East US, us-east1 and us-east-1 names.
+Names follow the UK version of the lab (UK South, contoso.co.uk). Switch the lab to the US for East US names.
 
-Fifty briefs for the Azure administrator track. [All tracks](missions.md).
+60 client briefs for the Azure track. Start a mission in the Missions tab, work in the tab it names, and the checklist ticks itself. Hints and worked solutions are in the lab. [Back to the Azure track](README.md).
+
+| Level | Missions |
+|---|---|
+| Basic | 19 |
+| Intermediate | 19 |
+| Advanced | 14 |
+| Expert | 8 |
 
 ## Basic (19)
 
@@ -19,9 +26,9 @@ Fifty briefs for the Azure administrator track. [All tracks](missions.md).
 | 9 | Right-size the report server | Compute | Recruitment agency, London, 70 staff |
 | 10 | Your first key vault | Secrets | Charity, Manchester, 80 staff |
 | 11 | Developers out of the production vault | Secrets | Software house, London, 110 staff |
-| 12 | A safe first day | Identity & SSO | Finance team, London |
-| 13 | Keep what the manager needs | Identity & SSO | Sales team, London |
-| 14 | A profile dynamic groups can use | Identity & SSO | Finance team, London |
+| 12 | A safe first day | Identity & PIM | Finance team, London |
+| 13 | Keep what the manager needs | Identity & PIM | Sales team, London |
+| 14 | A profile dynamic groups can use | Identity & PIM | Finance team, London |
 | 15 | The guest who could grant access | Access | Law firm, London |
 | 16 | Even Owners slip | Access | Housing association, Manchester |
 | 17 | A public container on a private account | Access | Travel company, Manchester |
@@ -179,7 +186,7 @@ The brief:
 
 ### A safe first day
 
-_Basic, Identity & SSO. Finance team, London._
+_Basic, Identity & PIM. Finance team, London._
 
 Priya starts on Monday. Last time a new starter had no mailbox for three days, and the time before that someone was copied into the admin group by accident.
 
@@ -193,7 +200,7 @@ The brief:
 
 ### Keep what the manager needs
 
-_Basic, Identity & SSO. Sales team, London._
+_Basic, Identity & PIM. Sales team, London._
 
 A leaver's account was deleted on their last day, and six weeks later their manager needed a customer's emails. This time, keep the data and keep a record.
 
@@ -206,7 +213,7 @@ The brief:
 
 ### A profile dynamic groups can use
 
-_Basic, Identity & SSO. Finance team, London._
+_Basic, Identity & PIM. Finance team, London._
 
 Finance's dynamic group adds anyone whose department is Finance. Priya's account was created with only a name, so on day one she has no Finance apps, and her access review will have nobody to ask.
 
@@ -283,7 +290,7 @@ The brief:
 
 > Locks can sit on a subscription, a resource group or a single resource, and they apply to everything below them.
 
-## Intermediate (18)
+## Intermediate (19)
 
 | # | Mission | Where | Client |
 |---|---|---|---|
@@ -296,15 +303,16 @@ The brief:
 | 7 | Patch Tuesday without heroics | Compute | Manufacturer, Manchester, 650 staff |
 | 8 | Access policies or Azure RBAC? | Secrets | Hotel group, London, 900 staff |
 | 9 | Who read the password? | Secrets | Credit union, Manchester, 140 staff |
-| 10 | No exclusions "for now" | Identity & SSO | Finance team, Manchester |
-| 11 | A hostile leaver | Identity & SSO | Platform team |
-| 12 | Passwordless from day one | Identity & SSO | Opticians, Manchester, 200 staff |
-| 13 | Read the files, not the keys | Access | Accountancy firm, Manchester |
-| 14 | Developers out of production | Access | Online retailer, London |
-| 15 | A secure storage account in two commands | CLI lab | Logistics firm, Manchester |
-| 16 | Why can Priya not open the contracts? | CLI lab | Finance team, London |
-| 17 | RDP from Bastion only, as code | CLI lab | Insurance broker, London |
-| 18 | A vault and one reader, from the command line | CLI lab | Software house, Manchester |
+| 10 | No exclusions "for now" | Identity & PIM | Finance team, Manchester |
+| 11 | A hostile leaver | Identity & PIM | Platform team |
+| 12 | No standing Owners | Identity & PIM | Insurance broker, London |
+| 13 | Passwordless from day one | Identity & PIM | Opticians, Manchester, 200 staff |
+| 14 | Read the files, not the keys | Access | Accountancy firm, Manchester |
+| 15 | Developers out of production | Access | Online retailer, London |
+| 16 | A secure storage account in two commands | CLI lab | Logistics firm, Manchester |
+| 17 | Why can Priya not open the contracts? | CLI lab | Finance team, London |
+| 18 | RDP from Bastion only, as code | CLI lab | Insurance broker, London |
+| 19 | A vault and one reader, from the command line | CLI lab | Software house, Manchester |
 
 ### Guardrails before go-live
 
@@ -430,7 +438,7 @@ The brief:
 
 ### No exclusions "for now"
 
-_Intermediate, Identity & SSO. Finance team, Manchester._
+_Intermediate, Identity & PIM. Finance team, Manchester._
 
 To "help her settle in", someone excluded the new starter from the MFA policy and made her a User Administrator so she could reset her own team's passwords.
 
@@ -444,22 +452,37 @@ The brief:
 
 ### A hostile leaver
 
-_Intermediate, Identity & SSO. Platform team._
+_Intermediate, Identity & PIM. Platform team._
 
-Sam had admin access to all three clouds and left angry at 15:00. HR wants confirmation by 16:00 that every way back in is closed.
+Sam had Owner on the production subscription and left angry at 15:00. HR wants confirmation by 16:00 that every way back in is closed.
 
 The brief:
 
 - He cannot sign in
 - Open sessions are ended
 - Secrets he knew are changed
-- AWS and Google Cloud confirmed
+- Direct role assignments and his apps found
 
 > Blocking sign-in stops new sign-ins; revoking sessions ends the ones already open. You need both.
 
+### No standing Owners
+
+_Intermediate, Identity & PIM. Insurance broker, London._
+
+The auditors found four engineers with permanent Owner on production. The CIO wants Owner switched off until someone needs it, and a reason recorded every time.
+
+The brief:
+
+- Eligible, not active
+- MFA at every activation
+- A reason and a ticket number each time
+- Activations of four hours or less
+
+> Eligible assignments turn standing access into access on request, and PIM records who activated, when and why.
+
 ### Passwordless from day one
 
-_Intermediate, Identity & SSO. Opticians, Manchester, 200 staff._
+_Intermediate, Identity & PIM. Opticians, Manchester, 200 staff._
 
 New starters still get Welcome123! by text, and their first job is a helpdesk call to set up MFA. The IT manager wants the first sign-in to set up strong authentication with no password to share.
 
@@ -545,7 +568,7 @@ The brief:
 
 > Assign roles at the vault, not the resource group, so the app reads only its own vault's secrets.
 
-## Advanced (13)
+## Advanced (14)
 
 | # | Mission | Where | Client |
 |---|---|---|---|
@@ -558,10 +581,11 @@ The brief:
 | 7 | Ready for ransomware | Compute | Law firm, London, 220 staff |
 | 8 | One VM, and an SLA to match | Compute | Payroll bureau, London, 150 staff |
 | 9 | An attacker with admin rights | Secrets | Wealth manager, London, 160 staff |
-| 10 | An app that could delete its own resource group | Access | Online retailer, London |
-| 11 | User Access Administrator, given away | Access | Gym chain, London |
-| 12 | Public link, the safe way | CLI lab | Dental group, London |
-| 13 | Rebuild production from a script | CLI lab | Pharmacy chain, London |
+| 10 | A second pair of eyes at 02:00 | Identity & PIM | Building society, London |
+| 11 | An app that could delete its own resource group | Access | Online retailer, London |
+| 12 | User Access Administrator, given away | Access | Gym chain, London |
+| 13 | Public link, the safe way | CLI lab | Dental group, London |
+| 14 | Rebuild production from a script | CLI lab | Pharmacy chain, London |
 
 ### Least privilege, and costs that land
 
@@ -695,6 +719,21 @@ The brief:
 
 > The retention period (7 to 90 days) is set when the vault is created and cannot be changed later, and purge protection cannot be turned off. Decide both before the first deployment.
 
+### A second pair of eyes at 02:00
+
+_Advanced, Identity & PIM. Building society, London._
+
+PIM is on, but the only approver is the head of IT, assignments never end, and when MFA broke last month nobody could get in at all.
+
+The brief:
+
+- A group of named approvers
+- Eligible and active assignments both end
+- The security team told of every activation
+- Two break-glass accounts outside PIM
+
+> Approval only works if somebody answers at 02:00: name a group, not one person. Break-glass accounts are the way back in when PIM, MFA or Conditional Access fails.
+
 ### An app that could delete its own resource group
 
 _Advanced, Access. Online retailer, London._
@@ -749,4 +788,132 @@ The brief:
 - Delete lock
 
 > A script is the first step to infrastructure as code. Bicep or Terraform go further: they describe the end state and show what will change before it does.
+
+## Expert (8)
+
+| # | Mission | Where | Client |
+|---|---|---|---|
+| 1 | Guardrails that hold | Build it + Access | Housing association, Manchester |
+| 2 | Capstone: the Finance archive, end to end | Build it + Storage + Network + Compute | Finance director, London |
+| 3 | No public endpoint at all | Storage + Network | Law firm, London, 220 staff |
+| 4 | A server nobody can reach from the internet | Network + Compute | Accountancy practice, London |
+| 5 | No secrets in config files | Secrets + CLI lab | Logistics firm, Manchester |
+| 6 | Owner on request, gone when they leave | Identity & PIM | Building society, London |
+| 7 | The leaver who kept a key | Identity & PIM + Storage | Dental group, London |
+| 8 | Guardrails and elevation, from the command line | CLI lab | Platform team |
+
+### Guardrails that hold
+
+_Expert, Build it + Access. Housing association, Manchester._
+
+The resource group for the new rent system goes live tomorrow. Every guardrail must be on, the access estate must hold nothing dangerous, and a lock must stop even an Owner deleting it.
+
+The brief:
+
+- Every landing check passes
+- Nothing red in the access estate
+- A delete lock on rg-finance-archive-prod
+
+> Policy, locks and budgets catch what roles cannot. A lock stops even an Owner, until someone with the right role removes the lock itself.
+
+### Capstone: the Finance archive, end to end
+
+_Expert, Build it + Storage + Network + Compute. Finance director, London._
+
+Everything you have learnt in one build: the resource group, the storage account for the contracts, the network and the reporting server. The auditors will read every check.
+
+The brief:
+
+- Every landing check passes
+- Every security check on the storage account
+- Every network check
+- Every server check
+
+> This is the job: four screens, forty decisions, and every one of them on the record.
+
+### No public endpoint at all
+
+_Expert, Storage + Network. Law firm, London, 220 staff._
+
+The insurer wants the contracts storage account to have no public endpoint whatsoever. Staff in the office will reach it over the VPN, and the servers through a private endpoint.
+
+The brief:
+
+- Public network access disabled
+- A private endpoint for the account
+- A private endpoint subnet and the private path to storage
+- Nothing red on either screen
+
+> With public access disabled, only private endpoints reach the account. The private DNS zone privatelink.blob.core.windows.net is what makes the usual name resolve to the private address.
+
+### A server nobody can reach from the internet
+
+_Expert, Network + Compute. Accountancy practice, London._
+
+A reporting server for Finance, built from scratch on a new network. The penetration testers start on Monday and expect to find nothing listening on the internet.
+
+The brief:
+
+- Every server check passes
+- Admins come in through Bastion
+- A controlled way out for updates
+- Inbound traffic filtered
+
+> Nothing public: no public IP, no open port, Bastion for people and a NAT gateway for the server's own traffic out.
+
+### No secrets in config files
+
+_Expert, Secrets + CLI lab. Logistics firm, Manchester._
+
+The finance app keeps its database password in a config file on the server. Move it into Key Vault, and give the app's managed identity read access to the secrets in that vault and nothing else.
+
+The brief:
+
+- A vault that passes every check
+- The app reads secrets with its managed identity, on the vault only
+
+> A managed identity gets its token from Entra ID with no secret of its own, and Key Vault Secrets User lets it read values and nothing more.
+
+### Owner on request, gone when they leave
+
+_Expert, Identity & PIM. Building society, London._
+
+Raj is eligible for Owner and leaves on Friday. Make eligibility follow a group and demand a fresh phishing-resistant sign-in, then close Raj's leaver ticket so nothing of his survives.
+
+The brief:
+
+- Eligibility through the Azure-Platform-Admins group
+- A fresh phishing-resistant sign-in to activate
+- Leaver: out of the groups, eligible assignments removed
+- Leaver: nothing red left
+
+> When eligibility comes from a group, the leaver process removes it with everything else. An authentication context makes PIM demand a fresh strong sign-in, not one from this morning.
+
+### The leaver who kept a key
+
+_Expert, Identity & PIM + Storage. Dental group, London._
+
+Sam left with a copy of a storage account key in his notes. Close his account properly, and make sure no key and no anonymous link opens the contracts any more.
+
+The brief:
+
+- Every leaver check passes
+- Account keys turned off
+- Anonymous access off
+
+> Identity controls do nothing about a key someone copied. Turning off Shared Key makes every copied key useless at once.
+
+### Guardrails and elevation, from the command line
+
+_Expert, CLI lab. Platform team._
+
+The platform team is moving to scripts. Prove the three hardest steps: an audit-only location policy, a PIM eligible assignment, and a vault role for the app.
+
+The brief:
+
+- Allowed locations in audit-only mode
+- Azure-Platform-Admins eligible for Owner for a year
+- Key Vault Secrets User for the app
+
+> Anything the portal does, Azure Resource Manager does: az covers most of it, and az rest covers the rest.
 

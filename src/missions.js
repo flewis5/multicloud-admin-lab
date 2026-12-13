@@ -1,15 +1,19 @@
 // ---- missions.js ----
-// Fifty client missions. Checks: conOk p, conRules p, conf p key 'a|b', conHas p key v, conNot p key v, conMin p key n, conMax p key n, conLen p key n, conFld p key (no issue on that field),
-// can cloud who act scope true|false, accRisk cloud 'bad'|'any', accSet cloud key true|false, accNo cloud who role, cli taskId. The last item of each check is its text.
+// Client missions. Checks: conOk p, conRules p, conf p key 'a|b', conHas p key v, conNot p key v, conMin p key n, conMax p key n, conLen p key n, conFld p key (no issue on that field),
+// conMade p (the screen was created or saved), can cloud who act scope true|false, accRisk cloud 'bad'|'any', accSet cloud key true|false, accNo cloud who role, accB cloud who role scope (that exact assignment exists), cli taskId. The last item of each check is its text.
+// A mission uses one screen (con) or several (cons, with setup.cons and sol.cons keyed by screen). A lesson is a mission with steps.
+const mCons = m => m.cons || (m.con ? [m.con] : []);
 function missionState(m, which) {
-  const s = m.setup || {};
-  const conForm = o => Object.assign(o && o.base === 'rec' ? conRec(m.con) : conDefaults(m.con), JSON.parse(JSON.stringify((o && o.set) || {})));
-  const st = { con: m.con ? { [m.con]: conForm(s.con) } : {}, acc: null, cli: {} };
+  const s = m.setup || {}; const cons = mCons(m);
+  const conForm = (p, o) => Object.assign(o && o.base === 'rec' ? conRec(p) : conDefaults(p), JSON.parse(JSON.stringify((o && o.set) || {})));
+  const sc = s.cons || (m.con ? { [m.con]: s.con } : {});
+  const st = { con: Object.fromEntries(cons.map(p => [p, conForm(p, sc[p])])), made: {}, acc: null, cli: {} };
   if (m.acc) st.acc = { [m.acc]: { b: JSON.parse(JSON.stringify(s.b || ACC[m.acc].start)), set: Object.assign({}, ACC[m.acc].setDef, s.set) } };
   (m.cli || []).forEach(id => { st.cli[id] = false; });
   if (which === 'sol') {
-    const o = m.sol || {};
-    if (m.con && o.con) st.con[m.con] = conForm(o.con);
+    const o = m.sol || {}; const oc = o.cons || (m.con ? { [m.con]: o.con } : {});
+    cons.forEach(p => { if (oc[p]) st.con[p] = conForm(p, oc[p]); });
+    m.checks.filter(k => k[0] === 'conMade').forEach(k => { st.made[k[1]] = true; });
     if (m.acc) { if (o.b) st.acc[m.acc].b = JSON.parse(JSON.stringify(o.b)); if (o.set) Object.assign(st.acc[m.acc].set, o.set); }
     (m.cli || []).forEach(id => { st.cli[id] = true; });
   }
@@ -29,10 +33,12 @@ function missionEval(m, st, C) {
       case 'conMax': ok = +f[k[2]] <= k[3]; break;
       case 'conLen': ok = (f[k[2]] || []).length >= k[3]; break;
       case 'conFld': ok = !conIssuesFor(k[1], f)[k[2]]; break;
+      case 'conMade': ok = !!(st.made && st.made[k[1]]); break;
       case 'can': ok = !!A && accEval(k[1], A.b, A.set, k[2], k[3], k[4]).ok === k[5]; break;
       case 'accRisk': ok = !!A && !accRisks(k[1], A.b, A.set).some(r => k[2] === 'any' || r[0] === 'bad'); break;
       case 'accSet': ok = !!A && !!A.set[k[2]] === k[3]; break;
       case 'accNo': ok = !!A && !A.b.some(x => x.w === k[2] && x.r === k[3]); break;
+      case 'accB': ok = !!A && A.b.some(x => x.w === k[2] && x.r === k[3] && x.at === k[4]); break;
       case 'cli': ok = !!(st.cli && st.cli[k[1]]); break;
     }
     return { ok, text: k[k.length - 1] };
@@ -67,9 +73,9 @@ const MISSIONS = [
     hint: 'New project page: ID fin-archive-prod-{short}, the Finance > Production folder and the company billing account.', learn: 'Project IDs are permanent and never reusable, even after deletion. The friendly name can change any time.',
     checks: [['conFld', 'gcp-lz', 'pid', 'A valid ID to the standard'], ['conf', 'gcp-lz', 'parent', 'fin', 'In the Finance folder'], ['conf', 'gcp-lz', 'billing', 'corp', 'Company billing account']] },
   { id: 'm-gcp-labels', level: 'Basic', go: ['build'], con: 'gcp-lz', clouds: ['gcp'], client: 'Retail chain, {where}, 900 staff', title: 'Labels billing can read',
-    story: 'Finance copied their Azure tags straight across: CostCentre with capital letters. The Google Cloud billing report shows the whole archive as unallocated.',
+    story: 'Finance copied their cost codes straight from a spreadsheet: CostCentre with capital letters. The Google Cloud billing report shows the whole archive as unallocated.',
     setup: { con: { base: 'rec', set: { labels: ['Bad', 'env'] } } }, sol: { con: { base: 'rec' } }, reqs: ['No labels with capital letters', 'costcentre, env and owner labels'],
-    hint: 'Labels page: untick the CostCentre one and tick the lowercase costcentre, env and owner labels.', learn: 'Label keys and values are lowercase letters, numbers, underscores and hyphens. Azure tags are not case sensitive; Google Cloud labels and AWS tags are.',
+    hint: 'Labels page: untick the CostCentre one and tick the lowercase costcentre, env and owner labels.', learn: 'Label keys and values are lowercase letters, numbers, underscores and hyphens, and a capital letter is refused outright. Agree the label keys once, in lowercase, and enforce them.',
     checks: [['conNot', 'gcp-lz', 'labels', 'Bad', 'No capital letters'], ['conHas', 'gcp-lz', 'labels', 'cc', 'costcentre label'], ['conFld', 'gcp-lz', 'labels', 'All three labels']] },
   { id: 'm-gcp-guard', level: 'Advanced', go: ['build'], con: 'gcp-lz', clouds: ['gcp'], client: 'Fintech start-up, {where}, 120 staff', title: 'Secure by default, on an older organisation',
     story: 'The company\'s Google Cloud organisation was created in 2021, before secure-by-default policies existed. A penetration test found a service account key in a public repository. The new Finance project must not repeat any of it.',
@@ -154,57 +160,92 @@ const MISSIONS = [
     hint: 'Object Lock is on the encryption page here; the lifecycle rule should use Glacier Instant Retrieval or Standard-IA.', learn: 'Object Lock in compliance mode cannot be shortened or removed, even by the root user, until the retention date.',
     checks: [['conf', 'aws-s3', 'lock', 'true', 'Object Lock on'], ['conf', 'aws-s3', 'ver', 'on', 'Versioning on'], ['conf', 'aws-s3', 'life', 'gir|ia', 'Instant-access cheaper class'], ['conOk', 'aws-s3', 'No problems left']] },
 
-  // ================= IDENTITY AND SSO =================
+  // ================= IDENTITY AND PRIVILEGED ACCESS =================
+  // Azure: Microsoft Entra ID and Privileged Identity Management
   { id: 'm-join', level: 'Basic', go: ['identity'], con: 'entra-user', clouds: ['entra'], client: 'Finance team, {where}', title: 'A safe first day',
     story: 'Priya starts on Monday. Last time a new starter had no mailbox for three days, and the time before that someone was copied into the admin group by accident.',
     setup: { con: { base: 'def' } }, sol: { con: { base: 'rec' } }, reqs: ['No shared starter password', 'A licence she can actually receive', 'The right groups, without admin rights'],
-    hint: 'Basics: auto-generate. Properties: usage location. Assignments: Finance-Users, the licence group and Finance-Cloud-Readers.', learn: 'Copying another user copies their mistakes. Give the groups for the role.',
-    checks: [['conf', 'entra-user', 'pw', 'auto', 'Auto-generated password'], ['conf', 'entra-user', 'usage', '{usage}', 'Usage location set'], ['conHas', 'entra-user', 'groups', 'lic', 'In the licence group'], ['conNot', 'entra-user', 'groups', 'cadm', 'Not a cloud admin']] },
+    hint: 'Basics: auto-generate. Properties: usage location. Assignments: Finance-Users, the licence group and Finance-Azure-Readers.', learn: 'Copying another user copies their mistakes. Give the groups for the role.',
+    checks: [['conf', 'entra-user', 'pw', 'auto', 'Auto-generated password'], ['conf', 'entra-user', 'usage', '{usage}', 'Usage location set'], ['conHas', 'entra-user', 'groups', 'lic', 'In the licence group'], ['conNot', 'entra-user', 'groups', 'cadm', 'Not an Azure admin']] },
   { id: 'm-join-mfa', level: 'Intermediate', go: ['identity'], con: 'entra-user', clouds: ['entra'], client: 'Finance team, {city2}', title: 'No exclusions "for now"',
     story: 'To "help her settle in", someone excluded the new starter from the MFA policy and made her a User Administrator so she could reset her own team\'s passwords.',
     setup: { con: { base: 'rec', set: { ca: 'excl', tap: false, role: 'ua' } } }, sol: { con: { base: 'rec' } }, reqs: ['Covered by the MFA policy from day one', 'A way to register MFA on her first morning', 'No directory roles'],
     hint: 'Authentication page: covered by the policy, plus a Temporary Access Pass. Assignments: no roles.', learn: 'A Temporary Access Pass lets someone sign in once and register strong methods, without ever knowing a password.',
     checks: [['conf', 'entra-user', 'ca', 'incl', 'Covered by MFA'], ['conf', 'entra-user', 'tap', 'true', 'Temporary Access Pass'], ['conf', 'entra-user', 'role', 'none', 'No admin role']] },
-  { id: 'm-leave', track: 'az', level: 'Intermediate', go: ['identity'], con: 'leaver', clouds: ['entra', 'aws', 'gcp'], client: 'Platform team', title: 'A hostile leaver',
-    story: 'Sam had admin access to all three clouds and left angry at 15:00. HR wants confirmation by 16:00 that every way back in is closed.',
-    setup: { con: { base: 'def' } }, sol: { con: { base: 'rec' } }, reqs: ['He cannot sign in', 'Open sessions are ended', 'Secrets he knew are changed', 'AWS and Google Cloud confirmed'],
-    hint: 'Account: block sign-in. Sessions: revoke. Cloud access: groups, roles, SCIM check and secrets.', learn: 'Blocking sign-in stops new sign-ins; revoking sessions ends the ones already open. You need both.',
-    checks: [['conf', 'leaver', 'block', 'off', 'Sign-in blocked'], ['conf', 'leaver', 'revoke', 'true', 'Sessions revoked'], ['conf', 'leaver', 'secrets', 'true', 'Secrets rotated'], ['conf', 'leaver', 'scim', 'true', 'Other clouds checked']] },
+  { id: 'm-leave', track: 'az', level: 'Intermediate', go: ['identity'], con: 'leaver', clouds: ['entra'], client: 'Platform team', title: 'A hostile leaver',
+    story: 'Sam had Owner on the production subscription and left angry at 15:00. HR wants confirmation by 16:00 that every way back in is closed.',
+    setup: { con: { base: 'def' } }, sol: { con: { base: 'rec' } }, reqs: ['He cannot sign in', 'Open sessions are ended', 'Secrets he knew are changed', 'Direct role assignments and his apps found'],
+    hint: 'Account: block sign-in. Sessions: revoke. Azure access: groups, roles, direct assignments and secrets.', learn: 'Blocking sign-in stops new sign-ins; revoking sessions ends the ones already open. You need both.',
+    checks: [['conf', 'leaver', 'block', 'off', 'Sign-in blocked'], ['conf', 'leaver', 'revoke', 'true', 'Sessions revoked'], ['conf', 'leaver', 'secrets', 'true', 'Secrets rotated'], ['conf', 'leaver', 'direct', 'true', 'Direct assignments and apps checked']] },
   { id: 'm-leave-data', level: 'Basic', go: ['identity'], con: 'leaver', clouds: ['entra'], client: 'Sales team, {where}', title: 'Keep what the manager needs',
     story: 'A leaver\'s account was deleted on their last day, and six weeks later their manager needed a customer\'s emails. This time, keep the data and keep a record.',
     setup: { con: { base: 'rec', set: { mail: 'delete', log: false } } }, sol: { con: { base: 'rec' } }, reqs: ['Mailbox kept for the manager', 'Every step recorded in the ticket'],
     hint: 'Data and records page.', learn: 'Deleted users can be restored for 30 days, then the mailbox and OneDrive go with them.',
     checks: [['conf', 'leaver', 'mail', 'shared', 'Shared mailbox'], ['conf', 'leaver', 'log', 'true', 'Recorded']] },
-  { id: 'm-sso-aws', level: 'Intermediate', go: ['identity'], con: 'sso-aws', clouds: ['entra', 'aws'], client: 'Software company, {city2}, 180 staff', title: 'One sign-in for AWS',
-    story: 'Engineers have separate AWS passwords and nobody removes them when people leave. The CTO wants Entra ID to sign everyone in, and users created and removed automatically.',
-    setup: { con: { base: 'def' } }, sol: { con: { base: 'rec' } }, reqs: ['The IAM Identity Center gallery app', 'Entra as AWS\'s identity source, trusted both ways', 'Automatic provisioning'],
-    hint: 'App, SAML exchange and Provisioning pages.', learn: 'SAML signs people in; SCIM creates, updates and disables them. You need both.',
-    checks: [['conf', 'sso-aws', 'app', 'idc', 'The right app'], ['conf', 'sso-aws', 'idsrc', 'ext', 'External identity provider'], ['conf', 'sso-aws', 'idp', 'true', 'Entra metadata in AWS'], ['conf', 'sso-aws', 'awsscim', 'true', 'AWS provisioning on'], ['conf', 'sso-aws', 'mode', 'auto', 'Entra provisioning automatic']] },
-  { id: 'm-sso-aws-nested', level: 'Advanced', go: ['identity'], con: 'sso-aws', clouds: ['entra', 'aws'], client: 'Software company, {city2}', title: '"User not found" for every new engineer',
-    story: 'After go-live, new engineers get "user not found" in AWS, while the whole company, including the cleaners\' accounts, appears in Identity Center.',
-    setup: { con: { base: 'rec', set: { grp: 'nested', scope: 'all' } } }, sol: { con: { base: 'rec' } }, reqs: ['Team groups assigned directly', 'Only assigned users synced'],
-    hint: 'Users and groups page, and the scope on the provisioning page.', learn: 'Provisioning to IAM Identity Center does not unpack nested groups: only direct members of assigned groups arrive.',
-    checks: [['conf', 'sso-aws', 'grp', 'direct', 'Groups assigned directly'], ['conf', 'sso-aws', 'scope', 'assigned', 'Only assigned users']] },
-  { id: 'm-sso-aws-ops', level: 'Advanced', go: ['identity'], con: 'sso-aws', clouds: ['entra', 'aws'], client: 'Managed service provider, {where}', title: 'Nothing expires by surprise',
-    story: 'At another client, the SAML certificate expired on a Monday morning and nobody could get into AWS. Here, everyone is still an administrator everywhere, with 12-hour sessions.',
-    setup: { con: { base: 'rec', set: { cert: false, tok: false, sess: 12, ps: ['adminall', 'ro'] } } }, sol: { con: { base: 'rec' } }, reqs: ['Certificate and token renewals tracked', 'Sessions of 4 hours or less', 'No AdministratorAccess for everyone'],
-    hint: 'Renewals page, plus the permission sets page.', learn: 'Entra emails 60, 30 and 7 days before the certificate expires; AWS reminds you about the SCIM token from 90 days. Make sure a team mailbox gets them.',
-    checks: [['conf', 'sso-aws', 'cert', 'true', 'Certificate renewal tracked'], ['conf', 'sso-aws', 'tok', 'true', 'Token renewal tracked'], ['conMax', 'sso-aws', 'sess', 4, 'Sessions of 4 hours or less'], ['conNot', 'sso-aws', 'ps', 'adminall', 'No admin for everyone']] },
-  { id: 'm-sso-gcp', level: 'Intermediate', go: ['identity'], con: 'sso-gcp', clouds: ['entra', 'gcp'], client: 'Data analytics firm, {where}, 140 staff', title: 'Google Cloud sign-in through Entra',
-    story: 'Analysts juggle a second set of Google passwords. The head of IT wants Entra ID for everything, with accounts created and suspended automatically.',
-    setup: { con: { base: 'def' } }, sol: { con: { base: 'rec' } }, reqs: ['Automatic provisioning to Cloud Identity', 'A complete SSO profile', 'Provisioning never redirected to Entra'],
-    hint: 'Provisioning app, SSO profile and certificate, and the Automation OU override.', learn: 'The gallery app is added twice: one copy provisions, the other signs people in.',
-    checks: [['conf', 'sso-gcp', 'provapp', 'true', 'Provisioning app'], ['conf', 'sso-gcp', 'profile', 'true', 'SSO profile'], ['conf', 'sso-gcp', 'cert', 'true', 'Certificate uploaded'], ['conf', 'sso-gcp', 'assign', 'ovr', 'Automation OU set to None']] },
-  { id: 'm-sso-gcp-test', level: 'Advanced', go: ['identity'], con: 'sso-gcp', clouds: ['entra', 'gcp'], client: 'Data analytics firm, {where}', title: 'A test that proves something',
-    story: 'The engineer said "SSO tested and working" after signing in as a super admin. On launch day nobody could sign in, and the super admins still have only a password.',
-    setup: { con: { base: 'rec', set: { tester: 'super', nameid: 'mail', twosv: false } } }, sol: { con: { base: 'rec' } }, reqs: ['Tested with a normal user', 'Provisioning and SSO use the same name', 'The accounts that bypass SSO have 2-step verification'],
-    hint: 'Testing page, and the Name ID on the SSO page.', learn: 'Super admins always use Google credentials, never SSO: test with a normal user in a pilot OU.',
-    checks: [['conf', 'sso-gcp', 'tester', 'user', 'Tested with a normal user'], ['conOk', 'sso-gcp', 'Names match and nothing is broken'], ['conf', 'sso-gcp', 'twosv', 'true', '2-step verification']] },
-  { id: 'm-sso-gcp-scope', level: 'Basic', go: ['identity'], con: 'sso-gcp', clouds: ['entra', 'gcp'], client: 'Data analytics firm, {where}', title: 'Only the people who need it',
-    story: 'Every one of the 900 users in the tenant now has a Cloud Identity account, and provisioning is authorised with the IT manager\'s own account, who leaves next month.',
-    setup: { con: { base: 'rec', set: { scope: 'all', puser: 'me' } } }, sol: { con: { base: 'rec' } }, reqs: ['Only assigned users and groups', 'A dedicated provisioning user'],
-    hint: 'Provisioning app page.', learn: 'Provisioning runs as whoever authorised it: use an account that does not leave.',
-    checks: [['conf', 'sso-gcp', 'scope', 'assigned', 'Only assigned users'], ['conf', 'sso-gcp', 'puser', 'svc', 'Dedicated provisioning user']] },
+  { id: 'm-pim-az', track: 'az', level: 'Intermediate', go: ['identity'], con: 'az-pim', clouds: ['az'], client: 'Insurance broker, {where}', title: 'No standing Owners',
+    story: 'The auditors found four engineers with permanent Owner on production. The CIO wants Owner switched off until someone needs it, and a reason recorded every time.',
+    setup: { con: { base: 'def' } }, sol: { con: { base: 'rec' } }, reqs: ['Eligible, not active', 'MFA at every activation', 'A reason and a ticket number each time', 'Activations of four hours or less'],
+    hint: 'Assignments: eligible. Activation: an MFA option, justification, ticket information and a short maximum.', learn: 'Eligible assignments turn standing access into access on request, and PIM records who activated, when and why.',
+    checks: [['conf', 'az-pim', 'type', 'eligible', 'Eligible assignment'], ['conf', 'az-pim', 'mfa', 'mfa|ctx', 'MFA on activation'], ['conf', 'az-pim', 'just', 'true', 'Justification required'], ['conf', 'az-pim', 'ticket', 'true', 'Ticket required'], ['conMax', 'az-pim', 'max', 4, 'Four hours at most']] },
+  { id: 'm-pim-az-appr', track: 'az', level: 'Advanced', go: ['identity'], con: 'az-pim', clouds: ['az'], client: 'Building society, {where}', title: 'A second pair of eyes at 02:00',
+    story: 'PIM is on, but the only approver is the head of IT, assignments never end, and when MFA broke last month nobody could get in at all.',
+    setup: { con: { base: 'rec', set: { approvers: 'one', elig: 'perm', actv: 'perm', bg: false, notify: false } } }, sol: { con: { base: 'rec' } }, reqs: ['A group of named approvers', 'Eligible and active assignments both end', 'The security team told of every activation', 'Two break-glass accounts outside PIM'],
+    hint: 'Approval: Platform-Leads. Assignment duration: expire both. Notifications: the security team. Assignments: emergency access.', learn: 'Approval only works if somebody answers at 02:00: name a group, not one person. Break-glass accounts are the way back in when PIM, MFA or Conditional Access fails.',
+    checks: [['conf', 'az-pim', 'approvers', 'leads', 'Platform-Leads approve'], ['conf', 'az-pim', 'elig', 'exp', 'Eligible assignments end'], ['conf', 'az-pim', 'actv', 'exp', 'Active assignments end'], ['conf', 'az-pim', 'notify', 'true', 'Security team told'], ['conf', 'az-pim', 'bg', 'true', 'Break-glass accounts kept']] },
+
+  // Google Cloud: Cloud Identity and Privileged Access Manager
+  { id: 'm-gcp-join', track: 'gcp', level: 'Basic', go: ['identity'], con: 'gcp-user', clouds: ['gcp'], client: 'Finance team, {where}', title: 'A safe first day',
+    story: 'Priya starts on Monday. The last starter got the shared password Welcome123! and was copied into the platform admins group by accident.',
+    setup: { con: { base: 'def' } }, sol: { con: { base: 'rec' } }, reqs: ['Her own account on {dom}', 'No shared starter password', 'Read access to the archive through a group', 'No admin rights'],
+    hint: 'User information: her full email and a generated password. Groups: finance-team and gcp-finance-readers only.', learn: 'Copying another user copies their mistakes. Give the groups for the role.',
+    checks: [['conFld', 'gcp-user', 'email', 'The right email'], ['conf', 'gcp-user', 'pw', 'auto', 'Generated password'], ['conHas', 'gcp-user', 'groups', 'read', 'In gcp-finance-readers'], ['conNot', 'gcp-user', 'groups', 'adm', 'Not a platform admin']] },
+  { id: 'm-gcp-join-keys', track: 'gcp', level: 'Intermediate', go: ['identity'], con: 'gcp-user', clouds: ['gcp'], client: 'Payroll bureau, {city2}', title: 'Keys that cannot be phished',
+    story: 'Two Finance accounts were taken over last year with codes sent by text message. New starters should land in the right unit, use a security key, and get access only through groups.',
+    setup: { con: { base: 'rec', set: { ou: '/', tsv: 'allow', meth: 'any', iam: 'user' } } }, sol: { con: { base: 'rec' } }, reqs: ['In the /Finance unit', '2-Step Verification enforced', 'Security keys only', 'No roles granted to her directly'],
+    hint: 'Organisational unit: /Finance. Security: enforced, only security key. Access: nothing for her directly.', learn: 'Settings follow the organisational unit, and a security key cannot be phished the way a code can.',
+    checks: [['conf', 'gcp-user', 'ou', '/Finance', 'In /Finance'], ['conf', 'gcp-user', 'tsv', 'enf', '2-Step Verification enforced'], ['conf', 'gcp-user', 'meth', 'key', 'Security key only'], ['conf', 'gcp-user', 'iam', 'group', 'Access through the group']] },
+  { id: 'm-gcp-leave', track: 'gcp', level: 'Intermediate', go: ['identity'], con: 'gcp-leaver', clouds: ['gcp'], client: 'Platform team', title: 'A hostile leaver',
+    story: 'Sam had admin access to the production projects and left angry at 15:00. HR wants confirmation by 16:00 that every way back in is closed.',
+    setup: { con: { base: 'def' } }, sol: { con: { base: 'rec' } }, reqs: ['He cannot sign in', 'gcloud on his laptop is cut off', 'His roles are gone, not just hidden', 'Keys he made are deleted'],
+    hint: 'Account: suspend. Sign-in and apps: revoke his tokens. Google Cloud access: remove his roles, delete his keys.', learn: 'Suspending keeps his data but leaves his IAM bindings in place: remove them, so restoring the account by mistake brings nothing back.',
+    checks: [['conf', 'gcp-leaver', 'susp', 'susp', 'Suspended'], ['conf', 'gcp-leaver', 'apps', 'true', 'Tokens revoked'], ['conf', 'gcp-leaver', 'iam', 'remove', 'Roles removed'], ['conf', 'gcp-leaver', 'keys', 'true', 'Keys deleted']] },
+  { id: 'm-gcp-pam', track: 'gcp', level: 'Intermediate', go: ['identity'], con: 'gcp-pam', clouds: ['gcp'], client: 'Insurance broker, {where}', title: 'No standing Owner',
+    story: 'The auditors found four engineers with permanent Owner on the production project. Replace it with access on request: a reason each time, a short grant, and one group to keep up to date.',
+    setup: { con: { base: 'def' } }, sol: { con: { base: 'rec' } }, reqs: ['The standing Owner bindings go', 'A reason with every request', 'Grants of four hours or less', 'Requesters managed as a group'],
+    hint: 'Entitlement details: remove standing access, and a short maximum. Requesters: the on-call group, with justification.', learn: 'Privileged Access Manager grants roles for a while, then removes them itself. A request nobody answers expires after 24 hours.',
+    checks: [['conf', 'gcp-pam', 'standing', 'remove', 'No standing Owner'], ['conf', 'gcp-pam', 'just', 'true', 'Justification required'], ['conMax', 'gcp-pam', 'dur', 4, 'Four hours at most'], ['conf', 'gcp-pam', 'reqs', 'grp', 'A requester group']] },
+  { id: 'm-gcp-pam-appr', track: 'gcp', level: 'Advanced', go: ['identity'], con: 'gcp-pam', clouds: ['gcp'], client: 'Pharmaceutical company, {city2}', title: 'Approval and least privilege',
+    story: 'The entitlement grants Owner on the whole Finance folder, and engineers approve each other. The security lead wants a team lead to approve, only the roles a server fix needs, and only on the production project.',
+    setup: { con: { base: 'rec', set: { scope: 'folder', roles: 'owner', approvers: 'oncall', ajust: false } } }, sol: { con: { base: 'rec' } }, reqs: ['Granted on the project only', 'Narrow roles, not Owner', 'Team leads approve, with a reason'],
+    hint: 'Entitlement details: the project and the two compute roles. Approvals: the leads group, with approver justification.', learn: 'A grant inherits downwards like any IAM role: create the entitlement as low in the hierarchy as the job allows.',
+    checks: [['conf', 'gcp-pam', 'scope', 'proj', 'On the project'], ['conf', 'gcp-pam', 'roles', 'least', 'Narrow roles'], ['conf', 'gcp-pam', 'appr', 'one', 'Approval required'], ['conf', 'gcp-pam', 'approvers', 'leads', 'Leads approve'], ['conf', 'gcp-pam', 'ajust', 'true', 'Approvers give a reason']] },
+
+  // AWS: IAM Identity Center and temporary elevated access
+  { id: 'm-aws-join', track: 'aws', level: 'Basic', go: ['identity'], con: 'aws-user', clouds: ['aws'], client: 'Finance team, {where}', title: 'A safe first day',
+    story: 'Priya starts on Monday. The last starter was sent a one-time password by text, copied into the admin group, and never asked for MFA.',
+    setup: { con: { base: 'def' } }, sol: { con: { base: 'rec' } }, reqs: ['An invitation to her work email', 'Finance-Readers only', 'MFA, with a device registered at first sign-in'],
+    hint: 'User details: her email and the email invitation. Groups: Finance-Readers only. MFA settings: on, and register a device at sign in.', learn: 'New Identity Center instances ask for MFA by default; older ones may not. Check yours.',
+    checks: [['conFld', 'aws-user', 'email', 'Her work email'], ['conf', 'aws-user', 'pw', 'email', 'Email invitation'], ['conNot', 'aws-user', 'groups', 'adm', 'Not an admin'], ['conf', 'aws-user', 'mfa', 'ctx|always', 'MFA on'], ['conf', 'aws-user', 'nodev', 'reg', 'Device at first sign-in']] },
+  { id: 'm-aws-leave', track: 'aws', level: 'Intermediate', go: ['identity'], con: 'aws-leaver', clouds: ['aws'], client: 'Platform team', title: 'A hostile leaver',
+    story: 'Sam had AdministratorAccess on the production accounts and left angry at 15:00, with his console open at home. HR wants confirmation by 16:00 that every way back in is closed.',
+    setup: { con: { base: 'def' } }, sol: { con: { base: 'rec' } }, reqs: ['He cannot sign in', 'His open sessions stop working', 'Access keys he made are deleted'],
+    hint: 'User: disable. Sessions: delete them, and add his user ID to the deny policy. Keys: delete his access keys.', learn: 'Disabling stops new sign-ins; it does not end role sessions already issued. The prepared deny policy does.',
+    checks: [['conf', 'aws-leaver', 'disable', 'off', 'Disabled'], ['conf', 'aws-leaver', 'sess', 'true', 'Portal sessions deleted'], ['conf', 'aws-leaver', 'deny', 'true', 'Deny policy updated'], ['conf', 'aws-leaver', 'iam', 'true', 'Access keys deleted']] },
+  { id: 'm-aws-leave-keys', track: 'aws', level: 'Advanced', go: ['identity'], con: 'aws-leaver', clouds: ['aws'], client: 'Investment manager, {where}', title: 'Every door, not just the front one',
+    story: 'A leaver was disabled within minutes, but a month later someone enabled the account by mistake and he was an admin again. The new process must leave nothing behind.',
+    setup: { con: { base: 'rec', set: { groups: 'keep', team: false, secrets: false, log: false } } }, sol: { con: { base: 'rec' } }, reqs: ['Out of every group', 'No elevation left open', 'Shared secrets rotated', 'Each step on the record'],
+    hint: 'Groups and assignments: remove them, and revoke his TEAM requests. Keys and secrets: rotate and record.', learn: 'A disabled user still holds his groups. Remove them, so a mistake later brings nothing back.',
+    checks: [['conf', 'aws-leaver', 'groups', 'remove', 'Out of every group'], ['conf', 'aws-leaver', 'team', 'true', 'No elevation open'], ['conf', 'aws-leaver', 'secrets', 'true', 'Secrets rotated'], ['conf', 'aws-leaver', 'log', 'true', 'Recorded']] },
+  { id: 'm-aws-jit', track: 'aws', level: 'Intermediate', go: ['identity'], con: 'aws-jit', clouds: ['aws'], client: 'Insurance broker, {where}', title: 'Admin on production, only when needed',
+    story: 'The auditors found AdministratorAccess assigned permanently on production. TEAM is installed: use it so only the on-call team can ask, for a short window, with a reason and a ticket.',
+    setup: { con: { base: 'def' } }, sol: { con: { base: 'rec' } }, reqs: ['No permanent admin assignment', 'Only the on-call group may ask', 'Windows of eight hours or less', 'A reason and a ticket number'],
+    hint: 'Eligibility policy: remove the standing assignment, pick the on-call group and a short maximum. Settings: both mandatory fields.', learn: 'IAM Identity Center has no built-in just-in-time switch: TEAM, or a partner solution, adds and removes the assignment for you.',
+    checks: [['conf', 'aws-jit', 'standing', 'remove', 'No standing admin'], ['conf', 'aws-jit', 'who', 'grp', 'On-call group only'], ['conMax', 'aws-jit', 'max', 8, 'Eight hours at most'], ['conHas', 'aws-jit', 'mand', 'just', 'Justification required'], ['conHas', 'aws-jit', 'mand', 'ticket', 'Ticket required']] },
+  { id: 'm-aws-jit-appr', track: 'aws', level: 'Advanced', go: ['identity'], con: 'aws-jit', clouds: ['aws'], client: 'Healthcare provider, {city2}', title: 'Elevation that ends when it says',
+    story: 'Engineers ask for AdministratorAccess, approve each other, and keep working for hours after their window closes. Fix all three.',
+    setup: { con: { base: 'rec', set: { ps: 'admin', approvers: 'oncall', sess: 12 } } }, sol: { con: { base: 'rec' } }, reqs: ['A narrow operator permission set', 'Leads approve', 'Credentials last two hours or less'],
+    hint: 'Eligibility policy: ProdOperator. Approver policy: the leads. Settings: a short session duration.', learn: 'TEAM removes the assignment on time, but credentials already issued live for the permission set\'s session duration.',
+    checks: [['conf', 'aws-jit', 'ps', 'ops', 'ProdOperator'], ['conf', 'aws-jit', 'appr', 'yes', 'Approval required'], ['conf', 'aws-jit', 'approvers', 'leads', 'Leads approve'], ['conMax', 'aws-jit', 'sess', 2, 'Short sessions']] },
 
   // ================= ACCESS =================
   { id: 'm-acc-az-guest', level: 'Basic', go: ['access'], acc: 'az', target: 'rgfin', clouds: ['az'], client: 'Law firm, {where}', title: 'The guest who could grant access',

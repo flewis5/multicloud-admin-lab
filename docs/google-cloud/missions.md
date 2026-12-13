@@ -1,8 +1,15 @@
-# 8/24 Elite Multi-Cloud Admin Lab: the Google Cloud missions
+# 8/24 Elite Cloud Admin Lab: the Google Cloud missions
 
-Names follow the UK version of the lab (UK South, London and eu-west-2, contoso.co.uk). Switch the lab to the US for East US, us-east1 and us-east-1 names.
+Names follow the UK version of the lab (London, europe-west2, contoso.co.uk). Switch the lab to the US for us-east1 names.
 
-Fifty briefs for the Google Cloud administrator track. [All tracks](missions.md).
+60 client briefs for the Google Cloud track. Start a mission in the Missions tab, work in the tab it names, and the checklist ticks itself. Hints and worked solutions are in the lab. [Back to the Google Cloud track](README.md).
+
+| Level | Missions |
+|---|---|
+| Basic | 19 |
+| Intermediate | 19 |
+| Advanced | 14 |
+| Expert | 8 |
 
 ## Basic (19)
 
@@ -20,9 +27,9 @@ Fifty briefs for the Google Cloud administrator track. [All tracks](missions.md)
 | 10 | Not the default service account | Compute | Publisher, London, 140 staff |
 | 11 | Your first secret in Secret Manager | Secrets | Recruitment agency, London, 70 staff |
 | 12 | Developers cannot read production passwords | Secrets | Gaming studio, Manchester, 90 staff |
-| 13 | Only the people who need it | Identity & SSO | Data analytics firm, London |
-| 14 | A service account with a clear job | Identity & SSO | Estate agents, Manchester, 90 staff |
-| 15 | No key files in the repository | Identity & SSO | Marketing agency, London, 60 staff |
+| 13 | A safe first day | Identity & PIM | Finance team, London |
+| 14 | A service account with a clear job | Identity & PIM | Estate agents, Manchester, 90 staff |
+| 15 | No key files in the repository | Identity & PIM | Marketing agency, London, 60 staff |
 | 16 | Goodbye, Editor | Access | Fintech start-up, London |
 | 17 | Key Admin is not a developer role | Access | Software house, London |
 | 18 | Finance can read, nothing is lost | CLI lab | Recruitment firm, Manchester |
@@ -46,14 +53,14 @@ The brief:
 
 _Basic, Build it. Retail chain, London, 900 staff._
 
-Finance copied their Azure tags straight across: CostCentre with capital letters. The Google Cloud billing report shows the whole archive as unallocated.
+Finance copied their cost codes straight from a spreadsheet: CostCentre with capital letters. The Google Cloud billing report shows the whole archive as unallocated.
 
 The brief:
 
 - No labels with capital letters
 - costcentre, env and owner labels
 
-> Label keys and values are lowercase letters, numbers, underscores and hyphens. Azure tags are not case sensitive; Google Cloud labels and AWS tags are.
+> Label keys and values are lowercase letters, numbers, underscores and hyphens, and a capital letter is refused outright. Agree the label keys once, in lowercase, and enforce them.
 
 ### Off the free trial
 
@@ -188,22 +195,24 @@ The brief:
 
 > Grant Secret Accessor on the individual secret, not the project. Owner on the project can read every secret too, so keep Owner rare.
 
-### Only the people who need it
+### A safe first day
 
-_Basic, Identity & SSO. Data analytics firm, London._
+_Basic, Identity & PIM. Finance team, London._
 
-Every one of the 900 users in the tenant now has a Cloud Identity account, and provisioning is authorised with the IT manager's own account, who leaves next month.
+Priya starts on Monday. The last starter got the shared password Welcome123! and was copied into the platform admins group by accident.
 
 The brief:
 
-- Only assigned users and groups
-- A dedicated provisioning user
+- Her own account on contoso.co.uk
+- No shared starter password
+- Read access to the archive through a group
+- No admin rights
 
-> Provisioning runs as whoever authorised it: use an account that does not leave.
+> Copying another user copies their mistakes. Give the groups for the role.
 
 ### A service account with a clear job
 
-_Basic, Identity & SSO. Estate agents, Manchester, 90 staff._
+_Basic, Identity & PIM. Estate agents, Manchester, 90 staff._
 
 A nightly job exports reports to a bucket. It needs its own service account, named and described so that in a year someone still knows what it is for, with access to that one bucket.
 
@@ -217,7 +226,7 @@ The brief:
 
 ### No key files in the repository
 
-_Basic, Identity & SSO. Marketing agency, London, 60 staff._
+_Basic, Identity & PIM. Marketing agency, London, 60 staff._
 
 The deploy workflow signs in with a JSON key stored in GitHub secrets. Last year a contractor copied it into a public repository.
 
@@ -280,7 +289,7 @@ The brief:
 
 > gcloud projects get-iam-policy shows every binding on a project. Filter it with --flatten and --filter to find one person.
 
-## Intermediate (17)
+## Intermediate (19)
 
 | # | Mission | Where | Client |
 |---|---|---|---|
@@ -294,13 +303,15 @@ The brief:
 | 8 | Boot integrity for the batch server | Compute | Bank, London, 3,000 staff |
 | 9 | A reminder to rotate | Secrets | Logistics firm, Manchester, 500 staff |
 | 10 | Reads on the record | Secrets | Insurance broker, London, 180 staff |
-| 11 | Google Cloud sign-in through Entra | Identity & SSO | Data analytics firm, London, 140 staff |
-| 12 | Who can act as the job? | Identity & SSO | University department, London, 400 staff |
-| 13 | Editor for an export job | Identity & SSO | Manufacturer, Manchester, 650 staff |
-| 14 | The dashboard viewers can read contracts | Access | Pharmaceutical lab, London |
-| 15 | allUsers on the archive | Access | Museum, Manchester |
-| 16 | A protected project from the command line | CLI lab | Fintech start-up, London |
-| 17 | The database password, kept in London | CLI lab | Payments company, London |
+| 11 | Keys that cannot be phished | Identity & PIM | Payroll bureau, Manchester |
+| 12 | A hostile leaver | Identity & PIM | Platform team |
+| 13 | No standing Owner | Identity & PIM | Insurance broker, London |
+| 14 | Who can act as the job? | Identity & PIM | University department, London, 400 staff |
+| 15 | Editor for an export job | Identity & PIM | Manufacturer, Manchester, 650 staff |
+| 16 | The dashboard viewers can read contracts | Access | Pharmaceutical lab, London |
+| 17 | allUsers on the archive | Access | Museum, Manchester |
+| 18 | A protected project from the command line | CLI lab | Fintech start-up, London |
+| 19 | The database password, kept in London | CLI lab | Payments company, London |
 
 ### In the right folder
 
@@ -432,23 +443,54 @@ The brief:
 
 > Data Access audit logs are off by default for most services, BigQuery being the exception. Turn on DATA_READ for Secret Manager to log every access.
 
-### Google Cloud sign-in through Entra
+### Keys that cannot be phished
 
-_Intermediate, Identity & SSO. Data analytics firm, London, 140 staff._
+_Intermediate, Identity & PIM. Payroll bureau, Manchester._
 
-Analysts juggle a second set of Google passwords. The head of IT wants Entra ID for everything, with accounts created and suspended automatically.
+Two Finance accounts were taken over last year with codes sent by text message. New starters should land in the right unit, use a security key, and get access only through groups.
 
 The brief:
 
-- Automatic provisioning to Cloud Identity
-- A complete SSO profile
-- Provisioning never redirected to Entra
+- In the /Finance unit
+- 2-Step Verification enforced
+- Security keys only
+- No roles granted to her directly
 
-> The gallery app is added twice: one copy provisions, the other signs people in.
+> Settings follow the organisational unit, and a security key cannot be phished the way a code can.
+
+### A hostile leaver
+
+_Intermediate, Identity & PIM. Platform team._
+
+Sam had admin access to the production projects and left angry at 15:00. HR wants confirmation by 16:00 that every way back in is closed.
+
+The brief:
+
+- He cannot sign in
+- gcloud on his laptop is cut off
+- His roles are gone, not just hidden
+- Keys he made are deleted
+
+> Suspending keeps his data but leaves his IAM bindings in place: remove them, so restoring the account by mistake brings nothing back.
+
+### No standing Owner
+
+_Intermediate, Identity & PIM. Insurance broker, London._
+
+The auditors found four engineers with permanent Owner on the production project. Replace it with access on request: a reason each time, a short grant, and one group to keep up to date.
+
+The brief:
+
+- The standing Owner bindings go
+- A reason with every request
+- Grants of four hours or less
+- Requesters managed as a group
+
+> Privileged Access Manager grants roles for a while, then removes them itself. A request nobody answers expires after 24 hours.
 
 ### Who can act as the job?
 
-_Intermediate, Identity & SSO. University department, London, 400 staff._
+_Intermediate, Identity & PIM. University department, London, 400 staff._
 
 Developers have Service Account User on the export job's account, so they can run anything as it. Someone then added the whole domain "to save time".
 
@@ -462,7 +504,7 @@ The brief:
 
 ### Editor for an export job
 
-_Intermediate, Identity & SSO. Manufacturer, Manchester, 650 staff._
+_Intermediate, Identity & PIM. Manufacturer, Manchester, 650 staff._
 
 The export job only ever writes files to one bucket, but its service account has Editor on the project.
 
@@ -536,8 +578,8 @@ The brief:
 | 5 | A network the regulator will sign off | Network | Payments company, London, 250 staff |
 | 6 | Assume the app gets owned | Compute | E-commerce firm, London, 280 staff |
 | 7 | Residency, rollback and least privilege | Secrets | Payments company, London, 250 staff |
-| 8 | A test that proves something | Identity & SSO | Data analytics firm, London |
-| 9 | Keyless, and staying that way | Identity & SSO | Fintech start-up, London, 120 staff |
+| 8 | Approval and least privilege | Identity & PIM | Pharmaceutical company, Manchester |
+| 9 | Keyless, and staying that way | Identity & PIM | Fintech start-up, London, 120 staff |
 | 10 | No more key files, for anyone | Access | Fintech start-up, London |
 | 11 | Edit, but never delete | Access | Retail chain, London |
 | 12 | Everything granted at the organisation | Access | Retail group, London |
@@ -649,23 +691,23 @@ The brief:
 
 > IAM Conditions can narrow access further, for example to a secret name prefix or until an expiry date.
 
-### A test that proves something
+### Approval and least privilege
 
-_Advanced, Identity & SSO. Data analytics firm, London._
+_Advanced, Identity & PIM. Pharmaceutical company, Manchester._
 
-The engineer said "SSO tested and working" after signing in as a super admin. On launch day nobody could sign in, and the super admins still have only a password.
+The entitlement grants Owner on the whole Finance folder, and engineers approve each other. The security lead wants a team lead to approve, only the roles a server fix needs, and only on the production project.
 
 The brief:
 
-- Tested with a normal user
-- Provisioning and SSO use the same name
-- The accounts that bypass SSO have 2-step verification
+- Granted on the project only
+- Narrow roles, not Owner
+- Team leads approve, with a reason
 
-> Super admins always use Google credentials, never SSO: test with a normal user in a pilot OU.
+> A grant inherits downwards like any IAM role: create the entitlement as low in the hierarchy as the job allows.
 
 ### Keyless, and staying that way
 
-_Advanced, Identity & SSO. Fintech start-up, London, 120 staff._
+_Advanced, Identity & PIM. Fintech start-up, London, 120 staff._
 
 The service account was set up in a hurry: Editor, a JSON key, developers acting as it and no description. Security wants it narrow, keyless, documented, and kept that way.
 
@@ -746,4 +788,128 @@ The brief:
 - Deleted contract restored
 
 > Signed URLs can be signed by impersonating a service account, so no key file ever exists. Soft-deleted objects keep their generation number, which is how you pick the version to restore.
+
+## Expert (8)
+
+| # | Mission | Where | Client |
+|---|---|---|---|
+| 1 | Guardrails first, then the bucket | Build it + Storage | Architects, London |
+| 2 | Guardrails that hold | Build it + Access | Retail chain, London |
+| 3 | Capstone: the Finance archive, end to end | Build it + Storage + Network + Compute | Finance director, London |
+| 4 | A VM nobody can reach from the internet | Network + Compute | Accountancy practice, London |
+| 5 | A secret only the export job can read | Secrets + Identity & PIM | Payroll bureau, Manchester |
+| 6 | Not one service account key | Identity & PIM + Build it | Fintech start-up, Manchester |
+| 7 | Elevation that leaves with the leaver | Identity & PIM | Insurance broker, London |
+| 8 | Elevation, leavers and recovery, from the command line | CLI lab | Platform team |
+
+### Guardrails first, then the bucket
+
+_Expert, Build it + Storage. Architects, London._
+
+Last time a bucket was made in the wrong country with ACLs nobody understood. This time put the organisation policies on the project first, then build a bucket that passes every check.
+
+The brief:
+
+- Resource locations restricted
+- Uniform bucket-level access enforced for the project
+- A bucket that passes every check
+
+> A policy turns a good habit into the only option: the next bucket cannot be made in the wrong place, whoever makes it.
+
+### Guardrails that hold
+
+_Expert, Build it + Access. Retail chain, London._
+
+The production project goes live tomorrow. Every guardrail must be on, the access estate must hold nothing dangerous, and only the platform engineers may delete anything in the Finance folder.
+
+The brief:
+
+- Every landing check passes
+- Nothing red in the access estate
+- The deny policy on the Finance folder
+
+> An IAM deny policy overrides any allow: it is the backstop for the role someone grants by mistake next year.
+
+### Capstone: the Finance archive, end to end
+
+_Expert, Build it + Storage + Network + Compute. Finance director, London._
+
+Everything you have learnt in one build: the project, the bucket for the contracts, the network and the batch server. The auditors will read every check.
+
+The brief:
+
+- Every project check passes
+- Every bucket check
+- Every network check
+- Every server check
+
+> This is the job: four screens, dozens of decisions, and every one of them on the record.
+
+### A VM nobody can reach from the internet
+
+_Expert, Network + Compute. Accountancy practice, London._
+
+A batch server for Finance on a new network. The penetration testers start on Monday and expect to find nothing listening on the internet, yet the VM must still reach Cloud Storage and its updates.
+
+The brief:
+
+- Every server check passes
+- SSH only through IAP
+- Cloud NAT and Private Google Access
+
+> No external IP, SSH through IAP, Private Google Access for Google APIs and Cloud NAT for everything else.
+
+### A secret only the export job can read
+
+_Expert, Secrets + Identity & PIM. Payroll bureau, Manchester._
+
+The export job's database password must live in Secret Manager, stay in the country, rotate on a schedule, and be readable by the job's own keyless service account and nobody else.
+
+The brief:
+
+- A secret that passes every check
+- A service account that passes every check
+
+> Secret Accessor on one secret for one service account: the job reads exactly one value, and so does nobody else.
+
+### Not one service account key
+
+_Expert, Identity & PIM + Build it. Fintech start-up, Manchester._
+
+A key for the export job was found in a public repository. Rebuild the service account so the job needs no key at all, then make sure nobody in the project can ever create one again.
+
+The brief:
+
+- A service account that passes every check
+- The organisation policy against service account keys
+
+> Workload Identity Federation swaps the pipeline's own short-lived token for a Google one. With no key, there is nothing to leak.
+
+### Elevation that leaves with the leaver
+
+_Expert, Identity & PIM. Insurance broker, London._
+
+Raj could request production admin, and leaves today. Make the entitlement follow a group, so the leaver process removes it, then close every door Raj had.
+
+The brief:
+
+- Requesters managed as a group
+- Nothing red on the entitlement
+- Every leaver check passes, including his grants
+
+> Just-in-time access is only as good as the list of who may ask. Keep it in a group that the joiner and leaver process maintains.
+
+### Elevation, leavers and recovery, from the command line
+
+_Expert, CLI lab. Platform team._
+
+The platform team is moving to scripts. Prove three hard ones: create the break-fix entitlement from reviewed YAML, find every role a leaver still holds, and restore a deleted contract.
+
+The brief:
+
+- The entitlement created
+- Every binding for the leaver found
+- The deleted contract restored
+
+> Entitlements as code, searches across the whole organisation, and soft delete as the undo button.
 

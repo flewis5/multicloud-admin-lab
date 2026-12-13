@@ -1,10 +1,17 @@
-# 8/24 Elite Multi-Cloud Admin Lab: the AWS missions
+# 8/24 Elite Cloud Admin Lab: the AWS missions
 
-Names follow the UK version of the lab (UK South, London and eu-west-2, contoso.co.uk). Switch the lab to the US for East US, us-east1 and us-east-1 names.
+Names follow the UK version of the lab (Europe (London), eu-west-2, contoso.co.uk). Switch the lab to the US for us-east-1 names.
 
-Fifty briefs for the AWS administrator track. [All tracks](missions.md).
+60 client briefs for the AWS track. Start a mission in the Missions tab, work in the tab it names, and the checklist ticks itself. Hints and worked solutions are in the lab. [Back to the AWS track](README.md).
 
-## Basic (18)
+| Level | Missions |
+|---|---|
+| Basic | 19 |
+| Intermediate | 19 |
+| Advanced | 14 |
+| Expert | 8 |
+
+## Basic (19)
 
 | # | Mission | Where | Client |
 |---|---|---|---|
@@ -19,13 +26,14 @@ Fifty briefs for the AWS administrator track. [All tracks](missions.md).
 | 9 | Right-size the instance | Compute | Architecture practice, Manchester, 45 staff |
 | 10 | Your first secret in Secrets Manager | Secrets | Dental group, London, 60 staff |
 | 11 | Developers out of production secrets | Secrets | Software house, Manchester, 110 staff |
-| 12 | A role, not an access key | Identity & SSO | Recruitment agency, London, 70 staff |
-| 13 | S3 full access for one upload | Identity & SSO | Estate agents, Manchester, 90 staff |
-| 14 | Developers are not admins in production | Access | Software company, Manchester |
-| 15 | Every bucket, or just the archive? | Access | Charity, Manchester |
-| 16 | No new IAM users, even for admins | Access | Retail chain, London |
-| 17 | Check first, then build | CLI lab | Translation agency, London |
-| 18 | Sign in with SSO, then check who you are | CLI lab | Accountancy practice, London |
+| 12 | A safe first day | Identity & PIM | Finance team, London |
+| 13 | A role, not an access key | Identity & PIM | Recruitment agency, London, 70 staff |
+| 14 | S3 full access for one upload | Identity & PIM | Estate agents, Manchester, 90 staff |
+| 15 | Developers are not admins in production | Access | Software company, Manchester |
+| 16 | Every bucket, or just the archive? | Access | Charity, Manchester |
+| 17 | No new IAM users, even for admins | Access | Retail chain, London |
+| 18 | Check first, then build | CLI lab | Translation agency, London |
+| 19 | Sign in with SSO, then check who you are | CLI lab | Accountancy practice, London |
 
 ### A new AWS account in the right place
 
@@ -178,9 +186,23 @@ The brief:
 
 > Grant secretsmanager:GetSecretValue on the secret's ARN to the role that needs it. SecretsManagerReadWrite covers every secret in the account.
 
+### A safe first day
+
+_Basic, Identity & PIM. Finance team, London._
+
+Priya starts on Monday. The last starter was sent a one-time password by text, copied into the admin group, and never asked for MFA.
+
+The brief:
+
+- An invitation to her work email
+- Finance-Readers only
+- MFA, with a device registered at first sign-in
+
+> New Identity Center instances ask for MFA by default; older ones may not. Check yours.
+
 ### A role, not an access key
 
-_Basic, Identity & SSO. Recruitment agency, London, 70 staff._
+_Basic, Identity & PIM. Recruitment agency, London, 70 staff._
 
 The export server signs in to AWS with an IAM user's access key saved in a config file. Replace it with a role the server picks up automatically.
 
@@ -194,7 +216,7 @@ The brief:
 
 ### S3 full access for one upload
 
-_Basic, Identity & SSO. Estate agents, Manchester, 90 staff._
+_Basic, Identity & PIM. Estate agents, Manchester, 90 staff._
 
 The export job uploads one file a night to one bucket, and its role has AmazonS3FullAccess.
 
@@ -269,7 +291,7 @@ The brief:
 
 > aws sso login caches short-lived credentials for the profile. When they expire, you sign in again: there is no key to leak.
 
-## Intermediate (18)
+## Intermediate (19)
 
 | # | Mission | Where | Client |
 |---|---|---|---|
@@ -285,12 +307,13 @@ The brief:
 | 10 | The wrong instance terminated | Compute | Hotel group, London, 900 staff |
 | 11 | The Finance key, and a policy on the secret | Secrets | Wealth manager, London, 160 staff |
 | 12 | Principal star on a secret | Secrets | Logistics firm, Manchester, 500 staff |
-| 13 | One sign-in for AWS | Identity & SSO | Software company, Manchester, 180 staff |
-| 14 | Who can assume it? | Identity & SSO | Media agency, London, 130 staff |
-| 15 | A cap that sticks | Identity & SSO | Manufacturer, Manchester, 650 staff |
-| 16 | Auditors see settings, not data | Access | Insurance broker, London |
-| 17 | Power users in production | Access | Online retailer, London |
-| 18 | Harden EC2 from the command line | CLI lab | Fintech start-up, London |
+| 13 | A hostile leaver | Identity & PIM | Platform team |
+| 14 | Admin on production, only when needed | Identity & PIM | Insurance broker, London |
+| 15 | Who can assume it? | Identity & PIM | Media agency, London, 130 staff |
+| 16 | A cap that sticks | Identity & PIM | Manufacturer, Manchester, 650 staff |
+| 17 | Auditors see settings, not data | Access | Insurance broker, London |
+| 18 | Power users in production | Access | Online retailer, London |
+| 19 | Harden EC2 from the command line | CLI lab | Fintech start-up, London |
 
 ### No more IAM users
 
@@ -448,23 +471,38 @@ The brief:
 
 > Use --block-public-policy when you put a resource policy: Secrets Manager then rejects any policy that gives broad access.
 
-### One sign-in for AWS
+### A hostile leaver
 
-_Intermediate, Identity & SSO. Software company, Manchester, 180 staff._
+_Intermediate, Identity & PIM. Platform team._
 
-Engineers have separate AWS passwords and nobody removes them when people leave. The CTO wants Entra ID to sign everyone in, and users created and removed automatically.
+Sam had AdministratorAccess on the production accounts and left angry at 15:00, with his console open at home. HR wants confirmation by 16:00 that every way back in is closed.
 
 The brief:
 
-- The IAM Identity Center gallery app
-- Entra as AWS's identity source, trusted both ways
-- Automatic provisioning
+- He cannot sign in
+- His open sessions stop working
+- Access keys he made are deleted
 
-> SAML signs people in; SCIM creates, updates and disables them. You need both.
+> Disabling stops new sign-ins; it does not end role sessions already issued. The prepared deny policy does.
+
+### Admin on production, only when needed
+
+_Intermediate, Identity & PIM. Insurance broker, London._
+
+The auditors found AdministratorAccess assigned permanently on production. TEAM is installed: use it so only the on-call team can ask, for a short window, with a reason and a ticket.
+
+The brief:
+
+- No permanent admin assignment
+- Only the on-call group may ask
+- Windows of eight hours or less
+- A reason and a ticket number
+
+> IAM Identity Center has no built-in just-in-time switch: TEAM, or a partner solution, adds and removes the assignment for you.
 
 ### Who can assume it?
 
-_Intermediate, Identity & SSO. Media agency, London, 130 staff._
+_Intermediate, Identity & PIM. Media agency, London, 130 staff._
 
 To get a cross-account test working, someone set the role's trust policy to "AWS": "*". The role is only for the export server.
 
@@ -477,7 +515,7 @@ The brief:
 
 ### A cap that sticks
 
-_Intermediate, Identity & SSO. Manufacturer, Manchester, 650 staff._
+_Intermediate, Identity & PIM. Manufacturer, Manchester, 650 staff._
 
 Teams can now create their own roles. Security wants every role capped, so nobody can quietly grow its permissions, and unused access reviewed every quarter.
 
@@ -539,9 +577,9 @@ The brief:
 | 5 | A VPC the office can reach | Network | Engineering consultancy, London, 450 staff |
 | 6 | Hardened from the first boot | Compute | Bank, London, 3,000 staff |
 | 7 | Rotate, record and restrict | Secrets | Payroll bureau, London, 150 staff |
-| 8 | "User not found" for every new engineer | Identity & SSO | Software company, Manchester |
-| 9 | Nothing expires by surprise | Identity & SSO | Managed service provider, London |
-| 10 | The export job, done properly | Identity & SSO | Healthcare provider, London, 2,000 staff |
+| 8 | Every door, not just the front one | Identity & PIM | Investment manager, London |
+| 9 | Elevation that ends when it says | Identity & PIM | Healthcare provider, Manchester |
+| 10 | The export job, done properly | Identity & PIM | Healthcare provider, London, 2,000 staff |
 | 11 | Guardrails that beat administrators | Access | Healthcare provider, London |
 | 12 | Only the platform team deletes the archive | Access | Bank, London |
 | 13 | After the incident | CLI lab | Payroll bureau, Manchester |
@@ -649,36 +687,38 @@ The brief:
 
 > Apps should read the secret at runtime with GetSecretValue (or the caching client), so rotation never needs a redeploy.
 
-### "User not found" for every new engineer
+### Every door, not just the front one
 
-_Advanced, Identity & SSO. Software company, Manchester._
+_Advanced, Identity & PIM. Investment manager, London._
 
-After go-live, new engineers get "user not found" in AWS, while the whole company, including the cleaners' accounts, appears in Identity Center.
-
-The brief:
-
-- Team groups assigned directly
-- Only assigned users synced
-
-> Provisioning to IAM Identity Center does not unpack nested groups: only direct members of assigned groups arrive.
-
-### Nothing expires by surprise
-
-_Advanced, Identity & SSO. Managed service provider, London._
-
-At another client, the SAML certificate expired on a Monday morning and nobody could get into AWS. Here, everyone is still an administrator everywhere, with 12-hour sessions.
+A leaver was disabled within minutes, but a month later someone enabled the account by mistake and he was an admin again. The new process must leave nothing behind.
 
 The brief:
 
-- Certificate and token renewals tracked
-- Sessions of 4 hours or less
-- No AdministratorAccess for everyone
+- Out of every group
+- No elevation left open
+- Shared secrets rotated
+- Each step on the record
 
-> Entra emails 60, 30 and 7 days before the certificate expires; AWS reminds you about the SCIM token from 90 days. Make sure a team mailbox gets them.
+> A disabled user still holds his groups. Remove them, so a mistake later brings nothing back.
+
+### Elevation that ends when it says
+
+_Advanced, Identity & PIM. Healthcare provider, Manchester._
+
+Engineers ask for AdministratorAccess, approve each other, and keep working for hours after their window closes. Fix all three.
+
+The brief:
+
+- A narrow operator permission set
+- Leads approve
+- Credentials last two hours or less
+
+> TEAM removes the assignment on time, but credentials already issued live for the permission set's session duration.
 
 ### The export job, done properly
 
-_Advanced, Identity & SSO. Healthcare provider, London, 2,000 staff._
+_Advanced, Identity & PIM. Healthcare provider, London, 2,000 staff._
 
 The export job was set up years ago with an IAM user, an access key and S3 full access. Rebuild its identity the way the standard says.
 
@@ -744,4 +784,129 @@ The brief:
 - Password moved to Secrets Manager with the Finance key
 
 > Keep the commands you ran with the ticket. Auditors trust a change record that shows exactly what was done.
+
+## Expert (8)
+
+| # | Mission | Where | Client |
+|---|---|---|---|
+| 1 | An account, then the bucket | Build it + Storage | Charity, Manchester |
+| 2 | Guardrails that hold | Build it + Access | Healthcare provider, Manchester |
+| 3 | Capstone: the Finance archive, end to end | Build it + Storage + Network + Compute | Finance director, London |
+| 4 | A server with no door to the internet | Network + Compute | Accountancy practice, London |
+| 5 | A secret only the export job can read | Secrets + Identity & PIM | Payroll bureau, London |
+| 6 | No access keys anywhere | Identity & PIM + Build it | Insurance broker, Manchester |
+| 7 | Elevation that leaves with the leaver | Identity & PIM | Investment manager, London |
+| 8 | Leavers, standing access and incidents, from the command line | CLI lab | Platform team |
+
+### An account, then the bucket
+
+_Expert, Build it + Storage. Charity, Manchester._
+
+Finance gets a new production account and the contracts bucket in it. The trustees want both to pass every check before anything is uploaded.
+
+The brief:
+
+- Every landing check passes
+- Every bucket check passes
+
+> Guardrails at the account and the organisation make each bucket safer before anyone configures it.
+
+### Guardrails that hold
+
+_Expert, Build it + Access. Healthcare provider, Manchester._
+
+The production account goes live tomorrow. Every guardrail must be on, the access estate must hold nothing dangerous, and only the platform admins may delete the contracts bucket.
+
+The brief:
+
+- Every landing check passes
+- Nothing red in the access estate
+- The SCP against IAM users and keys
+- The bucket policy against deletes
+
+> An SCP limits what any principal in the account can do, and a bucket policy protects the data whoever asks.
+
+### Capstone: the Finance archive, end to end
+
+_Expert, Build it + Storage + Network + Compute. Finance director, London._
+
+Everything you have learnt in one build: the account, the bucket for the contracts, the VPC and the reporting server. The auditors will read every check.
+
+The brief:
+
+- Every account check passes
+- Every bucket check
+- Every network check
+- Every server check
+
+> This is the job: four screens, dozens of decisions, and every one of them on the record.
+
+### A server with no door to the internet
+
+_Expert, Network + Compute. Accountancy practice, London._
+
+A reporting server for Finance in a new VPC. The penetration testers start on Monday and expect to find nothing listening on the internet, yet the server must still reach its updates and S3.
+
+The brief:
+
+- Every server check passes
+- Private subnets and no open security group
+- A NAT gateway and an S3 gateway endpoint
+
+> Private subnets, Session Manager instead of SSH or RDP, NAT for updates and a gateway endpoint for S3.
+
+### A secret only the export job can read
+
+_Expert, Secrets + Identity & PIM. Payroll bureau, London._
+
+The export job's database password must live in Secrets Manager, encrypted with Finance's key, rotated every month, and readable by the job's own role and nobody else.
+
+The brief:
+
+- A secret that passes every check
+- A role that passes every check
+
+> A resource policy on the secret, a key policy on the KMS key and a narrow role: three locks that must all open.
+
+### No access keys anywhere
+
+_Expert, Identity & PIM + Build it. Insurance broker, Manchester._
+
+An access key for the export job was found on a laptop. Rebuild the job on a role, capped by a boundary, and make sure people reach the account through Identity Center, with root locked away.
+
+The brief:
+
+- A role that passes every check
+- People sign in through IAM Identity Center
+- Root access centralised
+
+> Roles give temporary credentials that rotate themselves. With Identity Center for people and roles for workloads, there are no long-lived keys left to leak.
+
+### Elevation that leaves with the leaver
+
+_Expert, Identity & PIM. Investment manager, London._
+
+Raj could request admin on production through TEAM, and leaves today. Finish the move away from standing admin, then close every door Raj had, including any request still open.
+
+The brief:
+
+- No standing admin assignment
+- Nothing red in TEAM
+- Every leaver check passes, including his TEAM requests
+
+> Removing the standing assignment is the step that makes just-in-time real. The leaver process then has one less thing to find.
+
+### Leavers, standing access and incidents, from the command line
+
+_Expert, CLI lab. Platform team._
+
+The platform team is moving to scripts. Prove three hard ones: list everything a leaver can still open, remove a standing admin assignment, and find who deleted a bucket.
+
+The brief:
+
+- The leaver's assignments listed
+- The standing assignment removed
+- The DeleteBucket event found
+
+> Identity Center assignments from the management account, and CloudTrail for what happened.
 

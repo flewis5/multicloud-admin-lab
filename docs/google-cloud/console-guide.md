@@ -1,0 +1,223 @@
+# 8/24 Elite Cloud Admin Lab: Google Cloud console guide
+
+Names follow the UK version of the lab (London, europe-west2, contoso.co.uk). Switch the lab to the US for us-east1 names.
+
+Every screen in the Google Cloud track, setting by setting: what the lab expects for the brief, and why. The lab starts each screen on values a busy admin might leave, some of them unsafe; this is the finished answer. [Back to the Google Cloud track](README.md).
+
+## Build it
+
+Create the place everything else goes in: a project in the right folder. Name it, label it, guard it and decide who gets in.
+
+### Google Cloud project
+
+_Google Cloud console: IAM & Admin > Manage resources > Create project._
+
+**The brief:** Create the Google Cloud project for the Finance archive, under the Finance production folder, on the company billing account, labelled for cost reporting. Keep resources in the UK, protect the project from deletion, alert on spend over £500 a month, and do not allow service account keys.
+
+| Page | Setting | Set it to | Why |
+|---|---|---|---|
+| New project | Project name | Finance Archive Prod | A friendly name, 4 to 30 characters. You can change it later. |
+| New project | Project ID | fin-archive-prod-uk | The ID is permanent, globally unique and can never be reused, even after the project is deleted. It appears in resource names, so keep it meaningful and free of secrets. |
+| New project | Location (parent) | contoso.co.uk > Finance > Production (folder) | The parent decides which organisation policies and IAM roles flow down. Finance's folder already grants Finance's groups and carries its guardrails. |
+| New project | Billing account | Contoso company billing account (invoiced) | A personal trial ends, and its costs never reach the company invoice or cost reports. |
+| Labels | Labels | env: prod; owner: finance; costcentre: FIN01 | Labels feed billing reports. Keys and values must be lowercase letters, numbers, underscores and hyphens: up to 64 labels per resource. |
+| Organisation policies | Resource locations (gcp.resourceLocations) | Allow: in:europe-west2-locations | An organisation policy constraint that refuses to create location-based resources outside the allowed value group. |
+| Organisation policies | Service account keys | Ticked: Enforce iam.disableServiceAccountKeyCreation | Service account keys are long-lived passwords that leak and, by default, never expire. Organisations created since May 2024 enforce this by default; older ones often do not. Use attached service accounts or workload identity federation instead. |
+| Organisation policies | Bucket access model | Ticked: Enforce storage.uniformBucketLevelAccess | Forces every bucket in the project to use IAM only, with no object ACLs that quietly share single files. |
+| Protection and cost | Deletion protection | Ticked: Place a lien that blocks resourcemanager.projects.delete | A lien blocks deletion until an Organisation Administrator or project owner removes it. |
+| Protection and cost | Budget | Ticked: Budget of £500 a month, alerts at 50%, 90% and 100% | Billing budgets send alerts. They do not cap spending unless you wire them to automation. |
+
+The tests after you create it: Someone runs gcloud projects delete; A developer creates a bucket in another region; A developer downloads a service account key; Month-end billing report.
+
+Other ways to do it: **Terraform**, The usual way to write Google Cloud infrastructure as code, with Google's own provider. **Infrastructure Manager**, Google Cloud's managed service for running Terraform deployments. **Guided foundation setup**, A flow in the Google Cloud console that builds folders, groups, policies and logging for a new organisation. **Cloud Asset Inventory**, Lists every resource and IAM policy in the organisation, with five weeks of history.
+
+## Storage
+
+Create a Cloud Storage bucket for Finance's signed contracts: private, recoverable and in the right location.
+
+### Cloud Storage bucket
+
+_Google Cloud console: Cloud Storage > Buckets > Create._
+
+**The brief:** Create the bucket for Finance's signed contracts. Keep the data in the UK (europe-west2), never let it be public, control access with IAM only, keep deleted files recoverable for 14 days, roll back overwrites, and cut costs because the files are rarely read after the first month. Only Finance may read it: not every Viewer on the project.
+
+| Page | Setting | Set it to | Why |
+|---|---|---|---|
+| Get started | Bucket name | contoso-fin-archive-prod-uk | Globally unique and public, 3 to 63 lowercase characters. It can never be renamed. |
+| Get started | Labels | env: prod; owner: finance; costcentre: FIN01 |  |
+| Location | Location | Region: europe-west2 (London) | A regional bucket keeps data in one region, stored redundantly across its zones. Dual-regions and multi-regions copy it further and cost more. With no choice made, buckets default to the US multi-region. |
+| Storage class | Default storage class | Autoclass: moves each object by how it is used | Colder classes cost less to store but charge to read, with minimum storage periods. Autoclass moves objects between classes automatically. |
+| Access control | Prevent public access | Ticked: Enforce public access prevention on this bucket | Blocks allUsers and allAuthenticatedUsers from ever being granted access, however someone tries. |
+| Access control | Access control | Uniform: IAM only (recommended) | With uniform access, one IAM policy controls the whole bucket. Object ACLs can quietly share single files. |
+| Access control | Default project bindings | Ticked: After creation, remove the projectViewer convenience binding (Storage Legacy Object Reader) | New buckets give the project's basic roles legacy roles through convenience values: every project Viewer can read objects. Fine for a sandbox, not for contracts. |
+| Data protection | Soft delete retention (days) | 14 | Deleted objects stay restorable for this long. 7 days is the default; 0 turns it off. |
+| Data protection | Object versioning | Ticked: Keep noncurrent versions when objects are overwritten |  |
+| Data protection | Encryption | Google-managed encryption key | Always encrypted at rest. A customer-managed key lets security control and revoke it. |
+
+The tests after you create it: Someone grants allUsers the Storage Object Viewer role; An auditor needs one contract for 3 days; A script deletes last month's contracts; A Viewer from another team opens the bucket.
+
+Other ways to do it: **gcloud storage**, Uploads, copies and setting changes from the command line. **Storage Transfer Service**, Moves large amounts of data into Cloud Storage, including from on-premises file systems. **Organisation policies**, Enforce public access prevention and uniform bucket-level access in every project. **Security Command Center**, Finds risky settings, such as a public bucket, across the organisation.
+
+## Network
+
+Build the VPC network the servers live in. Pick ranges that will not clash, keep servers off the internet, give admins a safe way in and the servers a controlled way out, and log the traffic.
+
+### VPC network
+
+_Google Cloud console: VPC network > VPC networks > Create VPC network._
+
+**The brief:** Build the VPC for Finance's batch servers in London. Use custom subnets only, so ranges never clash: subnet-finance in europe-west2, 10.30.1.0/24. No VM gets an external IP, admins connect with SSH through Identity-Aware Proxy, servers reach Cloud Storage privately and the internet only through Cloud NAT, and flow logs are on.
+
+| Page | Setting | Set it to | Why |
+|---|---|---|---|
+| Name and mode | Name | vpc-finance-prod | Lowercase letters, numbers and hyphens. The name cannot be changed later. |
+| Name and mode | Subnet creation mode | Custom: only the subnets you create | Automatic mode creates a subnet in every region from 10.128.0.0/9. Those ranges clash as soon as you connect two automatic networks, or your office. |
+| Subnets | Subnet region | London |  |
+| Subnets | Private Google Access | Ticked: On | VMs without external IPs reach Google APIs such as Cloud Storage only when their subnet has Private Google Access on. |
+| Subnets | Flow logs | Ticked: On | Flow logs sample the connections to and from each VM: the first place to look in an investigation. |
+| Firewall rules | Firewall rules | allow-iap-ssh: tcp:22 from 35.235.240.0/20; allow-internal: all protocols from 10.30.0.0/16 | Every VPC has implied rules at the lowest priority: deny all ingress, allow all egress. You add allow rules for what is needed. IAP connects from 35.235.240.0/20. |
+| Firewall rules | Who can open IAP tunnels | Platform-Admins have IAP-secured Tunnel User | IAP-secured Tunnel User (roles/iap.tunnelResourceAccessor) lets someone open a tunnel and nothing else. Owner is far more than SSH needs. |
+| Routing and NAT | Cloud NAT | Ticked: Cloud NAT on Cloud Router cr-finance in europe-west2 | Cloud NAT lets VMs without external IPs start connections to the internet, for updates, while nothing on the internet can start a connection to them. |
+| Routing and NAT | Guardrail | Ticked: Organisation policy constraints/compute.vmExternalIpAccess: no VM may have an external IP | Settings can be changed by anyone with the right role. A policy makes the rule stick. |
+
+The tests after you create it: An internet scan looks for open SSH; An admin runs gcloud compute ssh --tunnel-through-iap; A VM runs apt update; The batch job reads from Cloud Storage.
+
+Other ways to do it: **Connectivity Tests**, Traces a path between two endpoints through firewall rules and routes. **VPC Flow Logs**, Record a sample of the traffic to and from each VM. **Firewall Insights**, Shows rules that are never hit, and rules hidden behind others. **Shared VPC**, One host project owns the network; service projects use its subnets.
+
+## Compute
+
+Create a Compute Engine VM. Right-size it, keep it off the internet, give it its own service account, encrypt it, patch it and back it up.
+
+### Compute Engine VM
+
+_Google Cloud console: Compute Engine > VM instances > Create an instance._
+
+**The brief:** Create the Finance batch server in London on Ubuntu 24.04 LTS: 4 vCPUs and 16 GB is plenty. No external IP, Shielded VM with Secure Boot on, SSH through OS Login with project-wide keys blocked, and its own service account with only the roles it needs, not the Compute Engine default one. Snapshot the disk daily and keep 14 days, turn on deletion protection, and label it for Finance.
+
+| Page | Setting | Set it to | Why |
+|---|---|---|---|
+| Machine configuration | Name | vm-finance-batch-01 | Lowercase letters, numbers and hyphens, up to 63 characters, starting with a letter. |
+| Machine configuration | Region | London |  |
+| Machine configuration | Machine type | n2-standard-4: 4 vCPU, 16 GB | Start with what the job needs. Compute Engine's rightsizing recommendations will tell you if it is too big. |
+| OS and storage | Boot disk image | Ubuntu 24.04 LTS | Ubuntu 18.04 left standard support in 2023. An image without security updates is a liability from day one. |
+| Networking | External IPv4 address | None | Without an external IP, nothing on the internet can start a connection to the VM. Admins use IAP; updates go out through Cloud NAT. |
+| Security | Shielded VM | Ticked: Turn on Secure Boot (vTPM and integrity monitoring are already on) | vTPM and integrity monitoring are on by default. Secure Boot is off by default, because some custom kernels and drivers are not signed. |
+| Security | Identity and API access | sa-finance-batch: its own service account, with only its roles | The default service account is shared by every VM in the project, and in organisations created before May 2024 it usually has the Editor role. Give each workload its own service account. |
+| Security | OS Login | Ticked: Metadata enable-oslogin = TRUE: SSH access comes from IAM roles | With OS Login, access ends when the person loses the IAM role. Keys pasted into metadata stay until someone deletes them. |
+| Security | SSH keys | Ticked: Block project-wide SSH keys |  |
+| Data protection | Backups | Snapshot schedule: daily, keep 14 days | A snapshot schedule is a resource policy attached to the disk. Snapshots are incremental, so daily ones cost little. |
+| Data protection | Deletion protection | Ticked: Enable deletion protection |  |
+| Data protection | Labels | env: prod; owner: finance; costcentre: FIN01 |  |
+
+The tests after you create it: An internet scan looks for open SSH; An attacker runs code on the VM; An engineer with SSH access leaves; The disk is corrupted.
+
+Other ways to do it: **VM Manager**, Patch jobs, inventory and OS policies for Compute Engine. **Backup and DR Service**, Backs up VMs on a schedule and keeps copies for a set time. **OS Login**, Ties SSH access to IAM roles and the person's own account. **Ops Agent**, Sends logs and metrics from VMs to Cloud Logging and Cloud Monitoring.
+
+## Secrets
+
+Store an app's database password in Secret Manager. Decide who can read it, how it is rotated, how deletes are recovered and how reads are logged.
+
+### Secret Manager secret
+
+_Google Cloud console: Security > Secret Manager > Create secret._
+
+**The brief:** Store the Finance app's database password in Secret Manager. Copies stay in London. Only the app's service account can read it, and the platform team manages it. Send a rotation reminder every 90 days to the Pub/Sub topic fin-secret-rotate, disable old versions instead of destroying them until the new password is proven, log every read, and label it for Finance.
+
+| Page | Setting | Set it to | Why |
+|---|---|---|---|
+| Secret details | Name | fin-db-password | Letters, numbers, hyphens and underscores. Name it for what it holds and who owns it. |
+| Replication policy | Replication policy | User-managed: London (europe-west2) only | Automatic replication stores copies in regions Google chooses. User-managed replication keeps them in the locations you list. |
+| Rotation | Rotation period | Ticked: Every 90 days, notify the Pub/Sub topic fin-secret-rotate | Secret Manager does not change the password itself. On schedule it sends a SECRET_ROTATE message to Pub/Sub, and your function adds the new version. |
+| Rotation | Old versions | Disable the previous version; destroy it once the new one is proven | A disabled version can be enabled again in seconds. A destroyed version is gone for good. |
+| Permissions | Who has access | sa-finance-app: Secret Manager Secret Accessor on this secret; Platform-Admins: Secret Manager Admin | Secret Accessor reads the value: grant it on the one secret, not the project. Owner and Editor include reading every secret. |
+| Audit logs | Data Access audit logs | Ticked: Secret Manager API: Data Read | Admin Activity logs are always on. Data Access logs, which record reads, are off by default. |
+| Secret details | Labels | env: prod; owner: finance; costcentre: FIN01 |  |
+
+The tests after you create it: The app starts and reads the password; A developer runs gcloud secrets versions access latest; 90 days pass; The new password breaks the app.
+
+Other ways to do it: **Attached service accounts**, Let workloads call Google APIs with no key file. **Secrets in Cloud Run**, Expose a secret version to a service as a file or an environment variable. **Rotation schedules**, Send a SECRET_ROTATE message to Pub/Sub; your function changes the password and adds a version. **Secret scanning**, GitHub and other code hosts can block pushes that contain keys.
+
+## Identity & PIM
+
+Cloud Identity is the front door to Google Cloud. Create a new starter in the Google Admin console, close every door when someone leaves, give workloads service accounts, and make admin roles something people request through Privileged Access Manager.
+
+### New starter
+
+_Google Admin console: Directory > Users > Add new user._
+
+**The brief:** Priya Shah joins Finance on Monday as a Finance Analyst. Everyone signs in to Google Cloud with a Cloud Identity account on contoso.co.uk. Create her account so she can read the Finance archive bucket and nothing else, has no admin rights, and uses 2-Step Verification from her first week.
+
+| Page | Setting | Set it to | Why |
+|---|---|---|---|
+| User information | Primary email | priya.shah@contoso.co.uk | Her Google account, and her name in every IAM policy. Get it right first time. |
+| User information | First and last name | Priya Shah |  |
+| User information | Password | Automatically generate a password, and ask for a change at the next sign-in |  |
+| Organisational unit | Organisational unit | /Finance | Settings such as 2-Step Verification enforcement and how long a session lasts are applied by organisational unit. |
+| Security | 2-Step Verification for /Finance | Enforced, with a new-user enrolment period of one week | Enforcement makes it compulsory. The enrolment period lets a new starter sign in with just her password for a short time while she enrols. |
+| Security | Methods | Only security key, after the enrolment week | Codes by text message or voice call can be phished or intercepted. A security key cannot be phished. |
+| Groups and access | Groups (copied from the last analyst) | finance-team@contoso.co.uk; gcp-finance-readers@contoso.co.uk (Storage Object Viewer on the archive bucket) | Copying another user copies their mistakes. Give the groups for the role. |
+| Groups and access | Google Cloud IAM | Nothing for her directly: the group already has the role | Grant roles to groups, never to people. When she changes team, one group change moves her access. |
+| Groups and access | Admin roles | None |  |
+
+The tests after you create it: Priya signs in on Monday; A phishing email steals her password in week 2; She opens the Google Cloud console.
+
+### Leaver
+
+_Google Admin console and Google Cloud console: Directory > Users > Sam Reid  |  IAM & Admin > IAM._
+
+**The brief:** Sam Reid, a cloud engineer with admin access to the production projects, leaves today on bad terms. Close every way back in within the hour, keep anything his manager still needs, and record what you did.
+
+| Page | Setting | Set it to | Why |
+|---|---|---|---|
+| Account | Account status | Suspended | Suspending blocks sign-in and keeps his data. It also resets his sign-in cookies, which signs him out of browsers and phones. |
+| Account | Password | Ticked: Reset his password | Changing the password also revokes OAuth tokens used by some Google products, and matters if someone restores the account by mistake. |
+| Sign-in and apps | Connected apps and keys | Ticked: Revoke his OAuth tokens, including Google Cloud SDK, plus his app passwords and security keys | gcloud on his laptop holds a refresh token, and each access token it gets lasts up to an hour. Google's own leaver checklist revokes tokens rather than relying on suspension alone. |
+| Google Cloud access | IAM | Remove him from gcp-platform-admins@, and remove every role granted to him directly (Policy Analyzer finds them) | A suspended account still sits in IAM policies. Restore it by mistake and every role comes back with it. |
+| Google Cloud access | Privileged Access Manager | Ticked: Remove him from the requester and approver groups, and revoke any grant of his that is still active |  |
+| Google Cloud access | Keys and secrets he knew | Ticked: Delete any service account keys he created, and rotate the secrets he could read | A service account key does not care that its creator left: it works until it is deleted. |
+| Google Cloud access | Server access | OS Login is enforced, so SSH ends with his account; his old key removed from project metadata | With OS Login, SSH follows his Google account and IAM roles. A key in project metadata keeps working without either. |
+| Data and records | The account itself | Keep it suspended until his manager confirms nothing else is needed, then delete it | Data owned only by a deleted user goes with the account. A deleted user can be restored for 20 days, then it is gone. |
+| Data and records | Record | Ticked: Record each step, with times, in the leaver ticket |  |
+
+The tests after you create it: An hour later Sam opens the Google Cloud app on his phone; gcloud on his own laptop is still signed in; Sam tries the service account key he saved; Next month someone restores his account by mistake.
+
+### PAM entitlement
+
+_Google Cloud console: IAM & Admin > Privileged Access Manager > Entitlements > Create._
+
+**The brief:** The platform engineers hold Owner on the production project fin-archive-prod-uk all the time. Replace it with a Privileged Access Manager entitlement: nobody holds production admin until they ask, with a reason; a team lead approves; the grant ends on its own; and the security team hears about every one. Grant only the roles needed to fix the finance servers.
+
+| Page | Setting | Set it to | Why |
+|---|---|---|---|
+| Entitlement details | Standing access today | Remove the permanent bindings once a test grant works | An entitlement changes nothing while the standing role is still there. |
+| Entitlement details | Create the entitlement on | The project fin-archive-prod-uk | A grant gives its roles on the resource the entitlement belongs to, and everything below it. The finance servers live in one project: grant there. |
+| Entitlement details | Roles in each grant | Compute Instance Admin (v1) and Service Account User | Grant what the fix needs. Owner can also change IAM, so a grant could hand out more access that outlives it. |
+| Entitlement details | Maximum grant duration (hours) | 2 | Requesters pick a duration up to this maximum, which can be anything from 30 minutes to 7 days. When the grant ends, Privileged Access Manager removes the roles itself. |
+| Requesters | Eligible requesters | The group gcp-platform-oncall@contoso.co.uk | An entitlement takes up to 20 requesters, so use a group, kept up to date by the joiner and leaver process. |
+| Requesters | Requester justification | Ticked: Require a justification with each request |  |
+| Approvals | Approval | One approval required | Without approval, a request is only a log entry. With it, an approver must agree first. You cannot approve your own request, and one nobody answers expires after 24 hours. |
+| Approvals | Approvers | gcp-platform-leads@contoso.co.uk: two team leads and the on-call manager |  |
+| Approvals | Approver justification | Ticked: Approvers must give a reason too |  |
+| Notifications | Additional notifications | Ticked: Email security-team@contoso.co.uk when a grant is activated | Requesters and approvers get emails already. Add the security team, so an elevation at 03:00 gets a second look. |
+
+The tests after you create it: At 02:00 a finance VM needs a restart; An engineer's Google session is phished; During a grant, someone tries to add a permanent Owner; The auditor asks who had access during the outage.
+
+### Service account
+
+_Google Cloud console: IAM & Admin > Service accounts > Create service account._
+
+**The brief:** Create the identity for Finance's nightly export job, which runs on Cloud Run and writes files to the bucket fin-exports. A GitHub Actions workflow deploys it. Use a dedicated service account with a clear ID and a description, only the role it needs on that bucket, no service account keys (the workflow uses Workload Identity Federation), and only the platform team allowed to act as it.
+
+| Page | Setting | Set it to | Why |
+|---|---|---|---|
+| Service account details | Service account ID | sa-finance-export | 6 to 30 characters: lowercase letters, numbers and hyphens, starting with a letter. The ID is permanent and becomes the email address. |
+| Service account details | Description | Ticked: Owner, purpose and change ticket in the description |  |
+| Grant this service account access | Role | Storage Object Creator on the bucket fin-exports | Grant the narrowest role at the smallest scope. Object Creator can add new files but cannot read, overwrite or delete them. |
+| Grant users access to this service account | Who can act as it | Platform-Admins: Service Account User | Service Account User lets someone run things as the account; Token Creator lets them mint its tokens. Either is as powerful as the account itself. |
+| Keys | How the deploy workflow signs in | No keys: Workload Identity Federation for the GitHub repository | A key is a password that never expires and can be copied anywhere. Federation swaps GitHub's own short-lived token for a Google one, so there is nothing to leak. |
+| Keys | Guardrail | Ticked: Organisation policy constraints/iam.disableServiceAccountKeyCreation enforced | Enforced by default in organisations created from 3 May 2024. Older organisations should switch it on. |
+
+The tests after you create it: The GitHub workflow deploys a new version; The repository is made public by mistake; A developer runs a job as the service account; The export job runs at 02:00.
+
+Other ways to do it: **Bulk upload in the Admin console**, Add or update many users from a CSV file. **Admin SDK Directory API**, Create, suspend and update users and groups from scripts. **IAM Recommender**, Suggests removing roles that have not been used for 90 days. **Cloud Audit Logs**, Admin Activity logs record every IAM change, and are always on.
+

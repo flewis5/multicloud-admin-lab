@@ -1,18 +1,19 @@
 <#
 .SYNOPSIS
     Creates a new starter in Microsoft Entra ID the way the lab's New starter screen does: usage location set
-    (licences depend on it), department and job title for dynamic groups and SSO, a manager, group memberships,
+    (licences depend on it), department and job title for dynamic groups, a manager, group memberships,
     and a one-time Temporary Access Pass instead of a password to hand over.
 
 .DESCRIPTION
-    Groups do the real work: licences come from a licensing group, and cloud access from groups that are
-    assigned to the AWS IAM Identity Center and Google Cloud apps, so SCIM provisioning creates their
-    accounts there too. Run it with -WhatIf first.
+    Groups do the real work: licences come from a licensing group, and Azure access from groups that hold
+    role assignments, so the starter gets exactly what the group gets and nothing granted to them by name.
+    Admin roles are never added here: make people eligible in Privileged Identity Management instead.
+    Run it with -WhatIf first.
 
 .EXAMPLE
     ./New-Starter.ps1 -GivenName Priya -Surname Shah -Domain contoso.co.uk -UsageLocation GB `
         -Department Finance -JobTitle 'Finance Analyst' -ManagerUpn sam.jones@contoso.co.uk `
-        -Groups 'Licence-M365-E3', 'Finance-Analysts', 'Finance-Cloud-Readers'
+        -Groups 'Licence-M365-E3', 'Finance-Analysts', 'Finance-Azure-Readers'
 
 .NOTES
     Needs the Microsoft.Graph PowerShell module (Install-Module Microsoft.Graph -Scope CurrentUser).
@@ -84,4 +85,4 @@ $tap = New-MgUserAuthenticationTemporaryAccessPassMethod -UserId $new.Id -BodyPa
 Write-Host ''
 Write-Host "Temporary Access Pass (one use, $TapLifetimeMinutes minutes): $($tap.TemporaryAccessPass)"
 Write-Host 'Give it to the starter or their manager through a channel you trust: never by email to the new mailbox.'
-Write-Host 'Cloud accounts appear in AWS and Google Cloud at the next provisioning cycle (about 40 minutes), or use Provision on demand.'
+Write-Host 'Their Azure access arrives with the groups. Role assignments can take a few minutes to apply after the first sign-in.'

@@ -1,8 +1,8 @@
-# 8/24 Elite Multi-Cloud Admin Lab
+# 8/24 Elite Cloud Admin Lab
 
-An interactive lab for the administration side of Microsoft Azure, Google Cloud and AWS, written for IT engineers moving into infrastructure from service desk and 2nd or 3rd line support, from basic to advanced.
+An interactive lab for the administration side of the cloud, written for IT engineers moving into infrastructure from service desk and 2nd or 3rd line support, and for anyone starting from nothing.
 
-**Pick your cloud, then master it.** Choose Azure, Google Cloud or AWS and the whole lab becomes that cloud's administrator track: every screen, mission, fault ticket, CLI task, academy module and interview question is about that cloud only. Specialise first and go deep, rather than knowing a little about all three. You can switch track at any time, your progress in each is kept, and an "All three" view compares the clouds side by side once you know one well.
+**Pick one cloud and master it.** Azure, Google Cloud and AWS each have their own track, complete on its own: a tutorial from no experience to expert, console screens, privileged access, missions, fault tickets, the command line, runbooks, academy modules and interview questions. Nothing in a track mentions or needs the other two clouds, and there are no cross-cloud integrations to set up: Azure uses Microsoft Entra ID, Google Cloud uses Cloud Identity, and AWS uses IAM Identity Center's own directory. Specialise first and go deep, rather than knowing a little about all three. You can switch track at any time, and your progress in each is kept separately.
 
 It is one self-contained web page: open `index.html` in a browser, host it on GitHub Pages, or run it from a USB stick. Nothing connects to a cloud or a tenant.
 
@@ -10,16 +10,33 @@ It is one self-contained web page: open `index.html` in a browser, host it on Gi
 
 ![Pick your track](docs/img/start.png)
 
+## From no experience to expert
+
+The Tutorial tab is the guide through each track. It has five stages, says what you will be able to do at the end of each, and always shows the next thing to do.
+
+| Stage | What you do |
+|---|---|
+| No experience | Twelve plain-English basics, then six guided lessons: your first resource group, project or account, storage, network and server, then access and your first commands. A lesson bar sits on top of the tab you work in, with the step to do now, a tip, and a "Show me this step" button that fills it in for you. |
+| Basic | Do the everyday jobs on your own: build, give the right access, first commands, simple faults. |
+| Intermediate | Choose well, and run the day to day: joiners and leavers, secrets, network rules, ten runbooks. |
+| Advanced | Design and defend: guardrails at the top of the hierarchy, keyless identities, your own keys, privileged access, incidents. |
+| Expert | Builds that span several screens, the hardest command-line jobs, designs that pass an audit, and senior interview questions. |
+
+![The tutorial](docs/img/tutorial.png)
+
+![A guided lesson](docs/img/lesson.png)
+
 ## The three tracks
 
 | | Azure | Google Cloud | AWS |
 |---|---|---|---|
-| Missions (basic, intermediate, advanced) | 50 (19, 18, 13) | 50 (19, 17, 14) | 50 (18, 18, 14) |
-| Simulated console screens | 7 | 7 | 7 |
-| Fault tickets | 10 | 10 | 10 |
-| Checked CLI tasks | 12 with `az` | 12 with `gcloud` | 12 with `aws` |
-| Academy modules | 8 shared + 4 | 8 shared + 4 | 8 shared + 4 |
-| Interview questions | 22 shared + 10 | 22 shared + 10 | 22 shared + 10 |
+| Guided lessons for beginners | 6 | 6 | 6 |
+| Missions (basic, intermediate, advanced, expert) | 60 (19, 19, 14, 8) | 60 (19, 19, 14, 8) | 60 (19, 19, 14, 8) |
+| Simulated console screens | 8 | 9 | 9 |
+| Fault tickets | 14 | 12 | 12 |
+| Checked CLI tasks | 14 with `az` | 14 with `gcloud` | 14 with `aws` |
+| Academy modules | 13 | 13 | 13 |
+| Interview questions | 33 | 33 | 33 |
 
 Each track covers the same day-to-day jobs in its own cloud's terms:
 
@@ -30,24 +47,36 @@ Each track covers the same day-to-day jobs in its own cloud's terms:
 | Network | Virtual network, NSG, Bastion, NAT gateway, private endpoint | VPC, firewall rules, IAP, Cloud NAT, Private Google Access | VPC, subnets, security group, NAT gateway, S3 endpoint |
 | Compute | Virtual machine: Trusted launch, backup, Update Manager | Compute Engine: Shielded VM, service account, OS Login, snapshots | EC2: Session Manager, IMDSv2, EBS encryption, AWS Backup |
 | Secrets | Key Vault: RBAC, purge protection, logs | Secret Manager: replication, rotation, audit logs | Secrets Manager: KMS key, resource policy, rotation |
-| Identity | Entra ID starters and leavers | Entra ID SSO and SCIM, service accounts and federation | Entra ID SSO and SCIM to IAM Identity Center, IAM roles |
+| Joiners and leavers | Microsoft Entra ID: new starter, leaver | Cloud Identity in the Google Admin console: new starter, leaver | IAM Identity Center directory: new starter, leaver |
+| Privileged access | Privileged Identity Management: eligible Owner, activation, approval | Privileged Access Manager: entitlements, grants, approval | Temporary elevated access with TEAM, AWS's open-source solution |
+| Workload identity | Managed identities | Service accounts and Workload Identity Federation | IAM roles |
 | Access | Azure RBAC | Google Cloud IAM | AWS IAM and SCPs |
 
-![The network screen](docs/img/network.png)
+## Privileged access
+
+Every track teaches admin rights on demand rather than standing admin, with a console screen, missions at intermediate, advanced and expert level, fault tickets, an academy module, interview questions and a runbook:
+
+- **Azure:** Privileged Identity Management. Make a group eligible for Owner instead of active, require MFA or an authentication context, a reason and a ticket on activation, add approvers, set expiry on assignments, notify security, and review who is eligible.
+- **Google Cloud:** Privileged Access Manager. An entitlement with a group of requesters, the narrowest roles, a maximum grant time, justification, approvers and notifications, then requesting a grant for a change.
+- **AWS:** IAM Identity Center has no built-in just-in-time switch, so the track uses TEAM (temporary elevated access management), the open-source solution from AWS: eligibility and approver policies, a narrow permission set, short windows and an audit trail.
+
+![Privileged Identity Management](docs/img/identity-pim.png)
+
+![Privileged Access Manager](docs/img/identity-pam.png)
 
 ## What is inside
 
 | Tab | What you do |
 |---|---|
-| Start | Pick your track, then follow your path through the lab, with the building analogy, what you need to practise for real, and the three levels. |
-| Basics | Twelve short steps in plain English, each with an analogy and something to try: shared responsibility, regions and zones, the hierarchy, naming, identities, scope, management versus data access, storage types, the five storage locks, how SSO works hop by hop, guardrails and the admin's week. |
-| Translate | In the "All three" view: one idea, three names, a 32-row phrasebook (subscription, project, account; Reader, Viewer, ReadOnlyAccess) and flashcards. |
-| Build it, Storage, Network, Compute, Secrets, Identity & SSO | Simulated set-up screens using each console's own wizard pages and setting names. They start on real defaults and some unsafe choices: fix them against the brief, create, then test what you built against scenarios such as an internet scan, ransomware, a leaver or a month-end bill. |
+| Start | Pick your track, then follow your path through it, with the building analogy, what you need to practise for real, and the five levels. |
+| Tutorial | Five stages from no experience to expert, with the next thing to do always at the top. |
+| Basics | Twelve short steps in plain English for your cloud, each with an analogy and something to try: shared responsibility, regions and zones, the hierarchy, naming, identities, scope, managing versus reading data, storage types, the five storage locks, signing in and admin on demand, guardrails and the admin's week. |
+| Build it, Storage, Network, Compute, Secrets, Identity & PIM | Simulated set-up screens using the console's own wizard pages and setting names. They start on real defaults and some unsafe choices: fix them against the brief, create, then test what you built against scenarios such as an internet scan, ransomware, a leaver, a phished session or a month-end bill. |
 | Access | Assign roles on your cloud's hierarchy, switch guardrails on, and read a matrix of what each person can really do, with the reason for every answer. |
-| CLI lab | Twelve checked tasks per cloud, from pointing the CLI at the right place to building a private VM or a vault from the command line. |
+| CLI lab | Fourteen checked tasks, from pointing the CLI at the right place to guardrails and privileged access from the command line. |
 | Day to day | Ten runbooks for the requests that fill an infrastructure engineer's week, plus the daily, weekly, monthly and quarterly checks. |
-| Missions | Fifty client briefs per track, checked live as you work, with hints and worked solutions, plus ten fault tickets per track to diagnose. |
-| Academy and Interviews | Short modules with quizzes, and interview questions with model answers, for your track. |
+| Missions | Sixty client briefs, checked live as you work, with hints and worked solutions, plus fault tickets to diagnose: 14 for Azure, 12 each for Google Cloud and AWS. |
+| Academy and Interviews | Thirteen modules with quizzes, and thirty-three interview questions with model answers. |
 
 Regions, domains, money and names follow the country you pick: **UK** (UK South, London, eu-west-2, contoso.co.uk, pounds) or **US** (East US, us-east1, us-east-1, contoso.com, dollars). There is a background colour setting, the page follows your device's light or dark mode, and it works on a phone.
 
@@ -55,11 +84,26 @@ Regions, domains, money and names follow the country you pick: **UK** (UK South,
 
 ![The access checker](docs/img/access.png)
 
-## Single sign-on
+![The CLI lab](docs/img/cli.png)
 
-SSO has its own screens, missions and tickets, and a written guide: [Entra ID into AWS and Google Cloud](docs/sso-entra-aws-google-cloud.md). It covers the gallery apps, the SAML exchange, SCIM provisioning, why nested groups do not reach AWS, matching the Name ID in Google, keeping the provisioning user out of SSO, certificate and token renewals, and closing an AWS session for a leaver the same day.
+## Documents
 
-![Single sign-on to AWS](docs/img/identity-sso.png)
+One folder per cloud, each complete on its own:
+
+| | Azure | Google Cloud | AWS |
+|---|---|---|---|
+| Start here | [README](docs/azure/README.md) | [README](docs/google-cloud/README.md) | [README](docs/aws/README.md) |
+| Tutorial, with the lessons step by step | [tutorial](docs/azure/tutorial.md) | [tutorial](docs/google-cloud/tutorial.md) | [tutorial](docs/aws/tutorial.md) |
+| Every screen, setting by setting | [console guide](docs/azure/console-guide.md) | [console guide](docs/google-cloud/console-guide.md) | [console guide](docs/aws/console-guide.md) |
+| Missions | [missions](docs/azure/missions.md) | [missions](docs/google-cloud/missions.md) | [missions](docs/aws/missions.md) |
+| Fault tickets, with answers | [tickets](docs/azure/fault-tickets.md) | [tickets](docs/google-cloud/fault-tickets.md) | [tickets](docs/aws/fault-tickets.md) |
+| Command line, with model answers | [az](docs/azure/cli.md) | [gcloud](docs/google-cloud/cli.md) | [aws](docs/aws/cli.md) |
+| Day-to-day runbooks | [runbooks](docs/azure/runbooks.md) | [runbooks](docs/google-cloud/runbooks.md) | [runbooks](docs/aws/runbooks.md) |
+| Academy notes | [academy](docs/azure/academy.md) | [academy](docs/google-cloud/academy.md) | [academy](docs/aws/academy.md) |
+| Interview questions | [questions](docs/azure/interview-questions.md) | [questions](docs/google-cloud/interview-questions.md) | [questions](docs/aws/interview-questions.md) |
+| Sources | [sources](docs/azure/sources.md) | [sources](docs/google-cloud/sources.md) | [sources](docs/aws/sources.md) |
+
+[Scripts](scripts/README.md): real `az`, `gcloud`, `aws` and Microsoft Graph PowerShell scripts and policies, one folder per cloud, including read-only leaver checks.
 
 ## Run it
 
@@ -69,32 +113,24 @@ SSO has its own screens, missions and tickets, and a written guide: [Entra ID in
 
 ```
 src/
-  data.js                               countries, naming rules, sources
-  content.js, content2.js               fault tickets, academy modules, interview questions, runbooks
-  conprod.js, conprod2.js, console.js   the 21 simulated set-up screens and the console engine
-  access.js                             roles, scopes and guardrails for the access checker
-  cli.js, cli2.js                       the command parser and the 36 CLI tasks
-  missions.js, missions2.js             the 150 missions and their live checks
-  app.js, tracks.js                     the shell, the track switch and the start page
-  basics.js, translate.js, daily.js     the other views
+  data.js                                     countries, naming rules, sources
+  content.js, content2.js                     fault tickets, academy modules, interview questions, runbooks
+  conprod.js, conprod2.js, conprod3.js        the 26 simulated set-up screens
+  console.js                                  the console engine and each tab's text
+  access.js                                   roles, scopes and guardrails for the access checker
+  cli.js, cli2.js                             the command parser and the 42 CLI tasks
+  missions.js, missions2.js, missions3.js     the 180 missions, the 18 guided lessons and their live checks
+  tutorial.js                                 the tutorial stages and the lesson bar
+  app.js, tracks.js                           the shell, the track switch and the start page
+  basics.js, daily.js                         the basics and the day-to-day views
   styles.css, shell.html
-scripts/   real az, gcloud, aws and Microsoft Graph PowerShell scripts and policies (see scripts/README.md)
-docs/      the SSO guide, runbooks, missions, fault tickets, phrasebook, academy notes, interview questions, sources
+scripts/   one folder per cloud (see scripts/README.md)
+docs/      one folder per cloud (see the table above)
 ```
-
-![The CLI lab](docs/img/cli.png)
-
-## Documents
-
-- [Single sign-on: Entra ID into AWS and Google Cloud](docs/sso-entra-aws-google-cloud.md)
-- Missions by track: [Azure](docs/missions-azure.md), [Google Cloud](docs/missions-google-cloud.md) and [AWS](docs/missions-aws.md) ([overview](docs/missions.md))
-- [Fault tickets, with answers](docs/fault-tickets.md) and [day-to-day runbooks](docs/runbooks.md)
-- [Academy notes](docs/academy.md), [interview questions](docs/interview-questions.md) and [one idea, three names](docs/phrasebook.md)
-- [Scripts](scripts/README.md) and [sources and accuracy](docs/sources.md)
 
 ## Accuracy
 
-Setting names, defaults, limits and command syntax were checked against Microsoft, Google Cloud and AWS documentation on 12 December 2026: see [docs/sources.md](docs/sources.md). The consoles, the access checker and the terminal are simulations: they use real names and real syntax but do not cover every option, and the access checker is a teaching model of each cloud's rules, not the real policy engine. Clouds change often: check the current documentation before you rely on a detail for a client.
+Setting names, defaults, limits and command syntax were checked against Microsoft, Google Cloud and AWS documentation on 13 December 2026: see each track's sources page. The consoles, the access checker and the terminal are simulations: they use real names and real syntax but do not cover every option, and the access checker is a teaching model of each cloud's rules, not the real policy engine. Clouds change often: check the current documentation before you rely on a detail for a client.
 
 ## Licence
 

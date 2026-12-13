@@ -6,7 +6,6 @@ const gcpRegions = C => [[C.gcr, C.gcrN], C.key === 'uk' ? ['us-central1', 'Iowa
 const tagChk = (f, k) => !has(f[k], 'cc') ? ['warn', 'No cost centre tag: Finance cannot see what it costs'] : f[k].length < 3 ? ['warn', 'Add all three tags'] : null;
 const tagRule = (f, k, n) => [n || 'Tagged for Finance', has(f[k], 'cc') && f[k].length >= 3 ? 'ok' : has(f[k], 'cc') ? 'part' : false, plural(f[k].length, n ? 'label' : 'tag')];
 const kvName = v => /^[a-zA-Z][a-zA-Z0-9-]{1,22}[a-zA-Z0-9]$/.test(v || '') && !/--/.test(v);
-CON['sso-aws'].track = 'aws'; CON['sso-gcp'].track = 'gcp';
 
 Object.assign(CON, {
   // ---------- NETWORK: Azure virtual network ----------

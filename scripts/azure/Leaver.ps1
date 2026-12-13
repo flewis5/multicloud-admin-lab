@@ -1,13 +1,14 @@
 <#
 .SYNOPSIS
-    Closes the Entra ID doors for a leaver, in the order the lab's Leaver screen checks them: block sign-in,
-    revoke sessions, disable their devices, remove directory roles and group memberships. Then it lists what
-    is left to do by hand in AWS, Google Cloud and Exchange. Run it with -WhatIf first.
+    Closes the doors for a leaver in Microsoft Entra ID and Azure, in the order the lab's Leaver screen checks
+    them: block sign-in, revoke sessions, disable their devices, remove directory roles and group memberships.
+    Then it lists what is left to check by hand: Azure role assignments made to them by name, eligible roles in
+    Privileged Identity Management, and their mailbox. Run it with -WhatIf first.
 
 .DESCRIPTION
-    Disabling the account stops new sign-ins, and SCIM disables the matching accounts in AWS IAM Identity Center
-    and Cloud Identity at the next cycle. It does not end an AWS role session that is already open: use the
-    prepared deny policy (scripts/aws/scp-revoke-user-sessions.json) and delete the active session.
+    Disabling the account stops new sign-ins, and revoking sessions ends their refresh tokens. An access token
+    already issued can keep working until it expires, usually within about an hour; Continuous Access Evaluation
+    ends it sooner in apps that support it.
 
     Groups that carry licences are kept unless you add -RemoveLicenceGroups, so you can convert the mailbox to
     a shared mailbox first. Dynamic groups and groups synced from on-premises AD are reported, not changed.
@@ -55,7 +56,7 @@ foreach ($eligible in Get-MgRoleManagementDirectoryRoleEligibilitySchedule -Filt
     Write-Warning "Eligible role $($eligible.RoleDefinitionId): remove it in Privileged Identity Management."
 }
 
-# 5. Group memberships: this is what removes their AWS and Google Cloud access through SCIM.
+# 5. Group memberships: this is what removes the Azure access their groups hold.
 foreach ($member in Get-MgUserMemberOf -UserId $user.Id -All) {
     if ($member.AdditionalProperties['@odata.type'] -ne '#microsoft.graph.group') { continue }
     $group = Get-MgGroup -GroupId $member.Id -Property Id, DisplayName, GroupTypes, OnPremisesSyncEnabled, AssignedLicenses
@@ -72,8 +73,9 @@ foreach ($owned in Get-MgUserOwnedObject -UserId $user.Id -All) {
 
 Write-Host ''
 Write-Host 'Still to do by hand:'
-Write-Host '  AWS: copy their User ID from IAM Identity Center > Users, add it to the prepared deny policy (keep it 12 hours),'
-Write-Host '       then Users > the user > Active sessions > Delete session. Check CloudTrail after the disable time.'
-Write-Host '  Google Cloud: check the next provisioning cycle suspended them in Cloud Identity (Admin console > Users).'
+Write-Host "  Azure: find role assignments made to them by name, and remove each one:"
+Write-Host "         az role assignment list --all --assignee $($user.Id) --output table"
+Write-Host '  PIM: Privileged Identity Management > Azure resources: remove any eligible or active assignments of theirs.'
+Write-Host '  Secrets: rotate any shared passwords, keys or app secrets they knew, and check the Key Vault access logs.'
 Write-Host '  Mail: convert the mailbox to a shared mailbox or set forwarding, as your leaver policy says.'
 Write-Host '  Record what you did and when in the ticket.'

@@ -134,9 +134,9 @@ const CLI_TASKS = [
     ref: 'gcloud storage restore gs://contoso-fin-archive-prod-{short}/contracts/contract-0142.pdf#1733912345678901', hint: 'gcloud storage restore takes the object URL with #generation on the end.', learn: 'Restoring needs storage.objects.restore, part of Storage Admin. Soft-deleted objects are billed until the retention period ends.',
     out: (f, p) => 'Restoring ' + p[0] + '...\n  Completed 1' },
   // ---------- AWS CLI ----------
-  { id: 'a1', cloud: 'aws', level: 'Basic', noun: 'IAM Identity Center sign-in', t: 'Sign in with SSO', ask: 'Your SSO profile finance-prod is set up (with aws configure sso). Sign in with it.',
+  { id: 'a1', cloud: 'aws', level: 'Basic', noun: 'IAM Identity Center sign-in', t: 'Sign in through IAM Identity Center', ask: 'Your IAM Identity Center profile finance-prod is set up (with aws configure sso). Sign in with it.',
     path: ['aws', 'sso', 'login'], need: [['--profile', 'finance-prod', 'Name the profile: --profile finance-prod']], ref: 'aws sso login --profile finance-prod',
-    hint: 'aws sso login opens your browser for Entra ID and MFA.', learn: 'No access keys on your laptop: the CLI caches short-lived credentials that expire with the permission set\'s session.', out: () => 'Attempting to automatically open the SSO authorization page in your default browser.\nSuccessfully logged into Start URL: https://d-9067abcd12.awsapps.com/start' },
+    hint: 'aws sso login opens your browser, where you sign in to IAM Identity Center with your password and MFA.', learn: 'No access keys on your laptop: the CLI caches short-lived credentials that expire with the permission set\'s session.', out: () => 'Attempting to automatically open the SSO authorization page in your default browser.\nSuccessfully logged into Start URL: https://d-9067abcd12.awsapps.com/start' },
   { id: 'a2', cloud: 'aws', level: 'Basic', noun: 'your identity', t: 'Check who you are', ask: 'Before changing anything, confirm which account and role the finance-prod profile gives you.',
     path: ['aws', 'sts', 'get-caller-identity'], need: [['--profile', 'finance-prod', 'Use the same profile: --profile finance-prod']], ref: 'aws sts get-caller-identity --profile finance-prod',
     hint: 'The Security Token Service has a command that answers "who am I?".', learn: 'Make it a habit before every change. The ARN shows the permission set as an AWSReservedSSO_ role.',
@@ -174,19 +174,24 @@ const CLI_TASKS = [
 const CLI_CHEAT = {
   az: [['Sign in (MFA required for Azure CLI)', 'az login'], ['Subscriptions', 'az account list -o table\naz account set --subscription <name>'], ['Find a command', 'az find "storage account"\naz storage account create --help'], ['Query and format', 'az storage account list --query "[].{name:name, sku:sku.name}" -o table'], ['Delete with care', 'az group delete --name <rg>   (asks you to confirm)']],
   gcp: [['Sign in', 'gcloud auth login'], ['Pick a project', 'gcloud config set project <project-id>\ngcloud config list'], ['Help', 'gcloud storage buckets create --help'], ['Format output', 'gcloud projects list --format="table(projectId,name)"'], ['Find any binding', 'gcloud asset search-all-iam-policies --scope=organizations/<id> --query="policy:<email>"']],
-  aws: [['Set up SSO once', 'aws configure sso'], ['Sign in', 'aws sso login --profile <name>'], ['Who am I?', 'aws sts get-caller-identity --profile <name>'], ['Help', 'aws s3api create-bucket help'], ['Query and format', 'aws s3api list-buckets --query "Buckets[].Name" --output table']]
+  aws: [['Set up Identity Center sign-in once', 'aws configure sso'], ['Sign in', 'aws sso login --profile <name>'], ['Who am I?', 'aws sts get-caller-identity --profile <name>'], ['Help', 'aws s3api create-bucket help'], ['Query and format', 'aws s3api list-buckets --query "Buckets[].Name" --output table']]
 };
 const cliRef = t => loc(typeof t.ref === 'function' ? t.ref() : t.ref);
 const cliTrackDone = c => CLI_TASKS.filter(t => t.cloud === c).every(t => S.cli.done[t.id]);
+const CLI_BEFORE = {
+  az: ['Check where you are first: az account show.', 'Azure requires MFA for the CLI and PowerShell: sign in interactively, and give automation a managed identity or workload identity instead.', 'Azure Cloud Shell has the CLI installed and signed in as you.'],
+  gcp: ['Check where you are first: gcloud config list.', 'Give automation a service account or Workload Identity Federation, never your own sign-in or a key file.', 'Cloud Shell has gcloud installed and signed in as you.'],
+  aws: ['Check where you are first: aws sts get-caller-identity.', 'Sign in with aws sso login, and give automation an IAM role, never access keys.', 'AWS CloudShell has the CLI installed and signed in as you.']
+};
 VIEWS.cli = () => {
-  if (trk() && (CLI_TASKS.find(x => x.id === S.cli.task) || {}).cloud !== trk()) S.cli.task = CLI_TASKS.find(x => x.cloud === trk()).id;
+  if ((CLI_TASKS.find(x => x.id === S.cli.task) || {}).cloud !== T0()) S.cli.task = CLI_TASKS.find(x => x.cloud === T0()).id;
   const C = CTRY(); const t = CLI_TASKS.find(x => x.id === S.cli.task) || CLI_TASKS[0]; const cmd = S.cli.cmd[t.id] != null ? S.cli.cmd[t.id] : ''; const ran = S.cli.ran[t.id];
-  const res = ran ? cliCheck(t, cmd, C) : null; const TT = CLI_TASKS.filter(x => trClouds().includes(x.cloud)); const nDone = TT.filter(x => S.cli.done[x.id]).length;
+  const res = ran ? cliCheck(t, cmd, C) : null; const TT = CLI_TASKS.filter(x => x.cloud === T0()); const nDone = TT.filter(x => S.cli.done[x.id]).length;
   const prompt = t.cloud === 'az' ? 'PS /home/you>' : t.cloud === 'gcp' ? 'you@cloudshell:~ (fin-archive-prod-' + C.short + ')$' : '[cloudshell-user]$';
   return `<div class="page">${missionBar()}
-    <div class="bhead"><div><h1>CLI lab${trk() ? ': ' + esc(CLOUDS[trk()].cli) : ''}</h1><p class="sub">${trk() ? 'The ' + esc(CLOUDS[trk()].name) + ' jobs from the command line, from your first command to a full build.' : 'The same jobs from the command line: az, gcloud and aws.'} Each task is checked like a reviewer would: right command, right flags, safe values. Nothing runs against a real cloud.</p></div><span class="pill ${nDone === TT.length ? 'ok' : 'info'}">${nDone} of ${TT.length} tasks done</span></div>
+    <div class="bhead"><div><h1>CLI lab: ${esc(CLOUDS[T0()].cli)}</h1><p class="sub">The ${esc(CLOUDS[T0()].name)} jobs from the command line, from your first command to expert. Each task is checked like a reviewer would: right command, right flags, safe values. Nothing runs against a real cloud.</p></div><span class="pill ${nDone === TT.length ? 'ok' : 'info'}">${nDone} of ${TT.length} tasks done</span></div>
     <div class="cligrid">
-      <nav class="panel clitracks" aria-label="Tasks">${trClouds().map(c => `<h3><span class="pdot ${c}"></span> ${CLOUDS[c].name} (${CLOUDS[c].cli})${cliTrackDone(c) ? ' ✓' : ''}</h3>${CLI_TASKS.filter(x => x.cloud === c).map(x => `<button class="${x.id === t.id ? 'on' : ''} ${S.cli.done[x.id] ? 'done' : ''}" data-a="cliTask" data-k="${x.id}">${S.cli.done[x.id] ? '✓ ' : ''}${esc(x.t)}<small>${x.level}</small></button>`).join('')}`).join('')}</nav>
+      <nav class="panel clitracks" aria-label="Tasks">${LEVELS.map(l => { const L = TT.filter(x => x.level === l); return L.length ? `<h3>${l}${L.every(x => S.cli.done[x.id]) ? ' ✓' : ''}</h3>${L.map(x => `<button class="${x.id === t.id ? 'on' : ''} ${S.cli.done[x.id] ? 'done' : ''}" data-a="cliTask" data-k="${x.id}">${S.cli.done[x.id] ? '✓ ' : ''}${esc(x.t)}</button>`).join('')}` : ''; }).join('')}</nav>
       <div class="panel clitask"><div class="bhead"><div><small class="muted">${CLOUDS[t.cloud].name}, ${t.level}</small><h2 style="margin-top:2px">${esc(t.t)}</h2></div>${S.cli.done[t.id] ? '<span class="pill ok">Done</span>' : ''}</div>
         <p class="lede" style="font-size:16px">${esc(loc(t.ask))}</p>
         <div class="term"><div class="termbar"><i></i><i></i><i></i><span>${t.cloud === 'az' ? 'Azure Cloud Shell' : t.cloud === 'gcp' ? 'Google Cloud Shell' : 'AWS CloudShell'} (simulated)</span></div>
@@ -197,7 +202,7 @@ VIEWS.cli = () => {
         ${res && res.ok ? `<div class="status ok" style="margin-top:10px"><b>Correct.</b> ${esc(loc(t.learn))}</div>` : res ? `<div class="status warn" style="margin-top:10px">${res.errs.length} thing${res.errs.length > 1 ? 's' : ''} to fix. The real tool would refuse it, or do something you did not intend.</div>` : ''}
         <p class="small muted" style="margin-top:10px">Ctrl and Enter runs it. Long commands can be split over lines with \\ (bash) or \` (PowerShell).</p></div>
       <aside class="panel cliref"><h3>${CLOUDS[t.cloud].name} cheat sheet</h3>${CLI_CHEAT[t.cloud].map(x => `<p class="small"><b>${esc(x[0])}</b></p><pre class="mini">${esc(x[1])}</pre>`).join('')}
-        <h3>Before you run it for real</h3><ul class="small notes"><li>Check where you are first: az account show, gcloud config list, aws sts get-caller-identity.</li><li>Azure requires MFA for the CLI and PowerShell: sign in interactively, and give automation a managed identity or workload identity instead.</li><li>Use each portal's Cloud Shell: the CLIs are already installed and signed in as you.</li></ul></aside>
+        <h3>Before you run it for real</h3><ul class="small notes">${CLI_BEFORE[t.cloud].map(x => `<li>${esc(x)}</li>`).join('')}</ul></aside>
     </div>
   </div>`;
 };
@@ -207,7 +212,7 @@ Object.assign(ACT, {
     const r = cliCheck(t, S.cli.cmd[t.id], CTRY()); if (r.ok) { if (!S.cli.done[t.id]) toast('Correct: ' + t.t); S.cli.done[t.id] = true; S.cli.fresh = S.cli.fresh || {}; S.cli.fresh[t.id] = true; } render(); },
   cliHint: () => { const k = S.cli.task; S.cli.hint[k] = !S.cli.hint[k]; render(); },
   cliShow: () => { const t = CLI_TASKS.find(x => x.id === S.cli.task); S.cli.cmd[t.id] = cliRef(t); delete S.cli.ran[t.id]; render(); toast('An answer is in the box. Press Run and check to see it work.'); },
-  cliNext: () => { const i = CLI_TASKS.findIndex(x => x.id === S.cli.task); S.cli.task = CLI_TASKS[(i + 1) % CLI_TASKS.length].id; render(); }
+  cliNext: () => { const L = CLI_TASKS.filter(x => x.cloud === T0()); const i = L.findIndex(x => x.id === S.cli.task); S.cli.task = L[(i + 1) % L.length].id; render(); }
 });
 ON_INPUT.push(el => { if (el.id === 'cliIn') { S.cli.cmd[S.cli.task] = el.value; save(); return true; } return false; });
 ON_KEY.push(e => { if (e.target && e.target.id === 'cliIn' && e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); ACT.cliRun(); return true; } return false; });
