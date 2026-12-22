@@ -2,7 +2,7 @@
 
 Names follow the UK version of the lab (UK South, contoso.co.uk). Switch the lab to the US for East US names.
 
-The 38 videos in the Azure track play inside the lab (the Videos tab), drawn from the lab's own data: nothing is downloaded or streamed. Each has chapters, captions, a transcript and an optional voice-over read by your device's text to speech. This page lists them all, with the full transcript of every explainer. Walkthroughs follow the [console guide](console-guide.md); fix-it videos follow the [fault tickets](fault-tickets.md) and the [troubleshooting lab](troubleshooting.md). [Back to the Azure track](README.md).
+The 42 videos in the Azure track play inside the lab (the Videos tab), drawn from the lab's own data: nothing is downloaded or streamed. Each has chapters, captions, a transcript and an optional voice-over read by your device's text to speech. This page lists them all, with the full transcript of every explainer. Walkthroughs follow the [console guide](console-guide.md); fix-it videos follow the [fault tickets](fault-tickets.md) and the [troubleshooting lab](troubleshooting.md). [Back to the Azure track](README.md).
 
 ## Explainers (6)
 
@@ -15,19 +15,23 @@ The 38 videos in the Azure track play inside the lab (the Videos tab), drawn fro
 | Admin on demand with PIM | Identity | Advanced | 1:08 | Introduction, An engineer, PIM, Activation, Approval, Owner on production, Expiry, Audit history, Access reviews, Next |
 | Running a virtual machine properly | Compute | Intermediate | 1:18 | Introduction, Size, Trusted launch, Managed disks, No public IP, Managed identity, Update Manager, Azure Backup, Azure Monitor, Auto-shutdown, Next |
 
-## Walkthroughs (12)
+## Walkthroughs (16)
 
 | Video | Area | Level | Length | Chapters |
 |---|---|---|---|---|
 | Azure resource group | Build it | Basic | 4:43 | The brief, Where it lives, Basics, Tags, Guardrails, Access control (IAM), Review, Put it to the test, Your turn |
 | Policy: allowed locations | Build it | Advanced | 2:42 | The brief, Where it lives, Basics, Parameters, Non-compliance messages, Review, Put it to the test, Your turn |
+| Budget for sub-prod | Build it | Basic | 3:00 | The brief, Where it lives, Create a budget, Set alerts, Review, Put it to the test, Your turn |
 | Azure storage account | Storage | Basic | 5:33 | The brief, Where it lives, Basics, Advanced, Networking, Data protection, Tags, Review, Put it to the test, Your turn |
 | Lifecycle rule for invoices | Storage | Intermediate | 3:43 | The brief, Where it lives, Details, Filter set, Base blobs, Versions, Review, Put it to the test, Your turn |
 | Azure virtual network | Network | Basic | 4:36 | The brief, Where it lives, Basics, IP addresses, Security, Outbound and logs, Review, Put it to the test, Your turn |
 | NSG rule for the web tier | Network | Basic | 3:16 | The brief, Where it lives, Source, Destination and service, Action and priority, Review, Put it to the test, Your turn |
+| Private endpoint for storage | Network | Intermediate | 3:11 | The brief, Where it lives, Basics, Resource, Virtual Network, DNS, Storage account networking, Review, Put it to the test, Your turn |
 | Azure virtual machine | Compute | Basic | 4:14 | The brief, Where it lives, Basics, Disks, Networking, Management, Tags, Review, Put it to the test, Your turn |
 | Alert rule: VM CPU | Compute | Basic | 2:19 | The brief, Where it lives, Condition, Actions, Details, Review, Put it to the test, Your turn |
+| Backup for the Finance server | Compute | Intermediate | 3:46 | The brief, Where it lives, Vault properties, Policy, Retention, Review, Put it to the test, Your turn |
 | Azure Key Vault | Secrets | Basic | 3:54 | The brief, Where it lives, Basics, Access configuration, Networking, Monitoring, Review, Put it to the test, Your turn |
+| Customer-managed key for storage | Secrets | Advanced | 3:02 | The brief, Where it lives, Key vault, Create a key, Rotation policy, Storage account encryption, Review, Put it to the test, Your turn |
 | New starter | Identity | Basic | 3:58 | The brief, Where it lives, Basics, Properties, Assignments, Authentication, Review, Put it to the test, Your turn |
 | Leaver | Identity | Basic | 4:08 | The brief, Where it lives, Account, Sessions and devices, Azure access, Data and records, Review, Put it to the test, Your turn |
 | PIM: Owner on production | Identity | Intermediate | 6:12 | The brief, Where it lives, Assignments, Activation, Approval, Assignment duration, Notifications and reviews, Review, Put it to the test, Your turn |

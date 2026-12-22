@@ -6,7 +6,7 @@ Every screen in the AWS track, setting by setting: what the lab expects for the 
 
 ## Build it
 
-Create the places everything else goes in, and the guardrails above them: an account in the right organisational unit, and service control policies every account inherits.
+Create the places everything else goes in, the guardrails above them and the budgets that watch them: an account in the right organisational unit, service control policies every account inherits, and warnings before the money runs out.
 
 ### AWS account
 
@@ -45,6 +45,28 @@ _AWS Management Console: AWS Organizations > Policies > Service control policies
 | Targets | Attach to | OU: Workloads | An SCP on an OU applies to every account in it, now and later. It never applies to the management account. |
 
 The tests after you create it: An admin in web-dev tries to leave the organisation; An attacker with admin in finance-archive-prod stops the AWS Config recorder; A developer launches instances in Europe (Ireland); A developer deploys the web app in Europe (London).
+
+### Budget for finance-archive-prod
+
+_AWS Management Console: Billing and Cost Management > Budgets > Create budget._
+
+**The brief:** In the management account, set up a budget for the finance-archive-prod account. Finance has approved £2,000 a month; AWS Budgets always works in US dollars, whatever currency you pay in, so the amount is 2,500. Warn the platform team at 80% of actual spend and when the month is forecast to go over, by email to the team mailbox and through the platform-costs SNS topic.
+
+| Page | Setting | Set it to | Why |
+|---|---|---|---|
+| Budget setup | Budget setup | Customize (advanced): Cost budget | A zero spend budget alerts the moment anything costs a cent: right for a free tier or sandbox account, not for production. |
+| Budget setup | Budget name | finance-archive-prod-monthly |  |
+| Set budget amount | Period | Monthly |  |
+| Set budget amount | Budgeting method | Fixed | Auto-adjusting follows your recent spend, so costs that creep up raise the budget with them. |
+| Set budget amount | Enter your budgeted amount ($) | 2500 | Always in US dollars, whatever currency the account pays in. |
+| Set budget amount | Budget scope | Filter specific AWS cost dimensions: Linked account = finance-archive-prod | In the management account, all services means every account in the organisation. |
+| Configure alerts | Alert threshold: % of budgeted amount, Actual | 80 |  |
+| Configure alerts | Second alert | Ticked: Add an alert threshold: 100% of budgeted amount, Forecasted |  |
+| Configure alerts | Email recipients | platform-team@contoso.co.uk | Up to 10 addresses per alert. Use a team mailbox. |
+| Configure alerts | Amazon SNS alerts | Ticked: Also send each alert to the SNS topic platform-costs | One SNS topic per alert. Chat tools and pagers can subscribe to it. |
+| Configure alerts | Topic access policy | Ticked: The topic's access policy lets budgets.amazonaws.com publish to it | AWS Budgets publishes as the service budgets.amazonaws.com. Without a statement allowing it in the topic's access policy, nothing reaches the topic. |
+
+The tests after you create it: Day 8: the forecast says the month will end at 140%; Day 12: a forgotten load test pushes actual spend to 85%; The data team's account runs up a big bill; On-call subscribes the team chat to platform-costs.
 
 Other ways to do it: **AWS CloudFormation**, AWS's own infrastructure as code, with StackSets to deploy to many accounts at once. **AWS Control Tower**, Sets up a landing zone, and an account factory that vends new accounts with guardrails already on. **AWS Organizations**, Organisational units, service control policies and delegated administrators, run from the management account. **AWS Config**, Records each resource's configuration over time and checks it against rules.
 
@@ -101,7 +123,7 @@ Other ways to do it: **aws s3 and aws s3api**, Uploads, copies and setting chang
 
 ## Network
 
-Build the VPC the servers live in, then open only what each tier needs. Pick ranges that will not clash, keep servers off the internet, give admins a safe way in, and write security groups that let in exactly the right traffic.
+Build the VPC the servers live in, then open only what each tier needs: ranges that will not clash, servers off the internet, a safe way in for admins, security groups that let in exactly the right traffic, and endpoints that replace the NAT gateway.
 
 ### Amazon VPC
 
@@ -144,11 +166,28 @@ _AWS Management Console: EC2 > Security groups > Create security group._
 
 The tests after you create it: Bots scan the internet for open SSH; The load balancer's health check runs; Malware on an instance tries to send data out on port 4444; dnf update runs at 02:00.
 
+### VPC endpoints for Session Manager
+
+_AWS Management Console: VPC > Endpoints > Create endpoint._
+
+**The brief:** The web instances in vpc-prod's private subnets have no NAT gateway and no internet access. Admins must still reach them with Session Manager, and dnf must still install updates from the Amazon Linux repositories. The instances already have an instance profile with AmazonSSMManagedInstanceCore and run a current SSM Agent.
+
+| Page | Setting | Set it to | Why |
+|---|---|---|---|
+| Services | Services | com.amazonaws.eu-west-2.ssm (Interface); com.amazonaws.eu-west-2.ssmmessages (Interface); com.amazonaws.eu-west-2.s3 (Gateway) | Session Manager needs ssm and ssmmessages; current agents no longer need ec2messages. The Amazon Linux repositories are in Amazon S3, so dnf needs the S3 gateway endpoint, which is free. |
+| Network settings | VPC | vpc-prod |  |
+| Network settings | DNS name | Ticked: Enable private DNS names for the interface endpoints | With private DNS names, ssm.eu-west-2.amazonaws.com resolves to the endpoint inside the VPC, so the agent needs no changes. The VPC must have DNS hostnames and DNS resolution on. |
+| Network settings | Subnets | A private subnet in each Availability Zone the instances use | Each interface endpoint gets a network interface in each subnet you pick. In one zone only, losing that zone cuts admins off from every instance. |
+| Network settings | Route tables | Ticked: Associate the S3 gateway endpoint with the private subnets' route tables | A gateway endpoint works by adding a route to Amazon S3 in each route table you choose. |
+| Security groups | Security group for the interface endpoints | sg-endpoints: HTTPS (443) in from 10.20.0.0/16 | The endpoints receive HTTPS from the instances. The default group only lets in traffic from members of itself. |
+
+The tests after you create it: An admin starts a Session Manager session to web-01; dnf update runs on web-01 at 02:00; Availability Zone eu-west-2a has an outage; Finance asks what this costs compared with a NAT gateway.
+
 Other ways to do it: **Reachability Analyzer**, Checks whether one resource can reach another, and which rule blocks it. **VPC Flow Logs**, Record accepted and rejected connections for a VPC, subnet or network interface. **Network Access Analyzer**, Finds network paths you did not intend, such as servers reachable from the internet.
 
 ## Compute
 
-Create EC2 instances that are right-sized, off the internet, encrypted, patched and backed up, with an IAM role, then make sure the right person hears when one struggles.
+Create EC2 instances that are right-sized, off the internet, encrypted and patched, with an IAM role. Back them up where no attacker can delete the backups, and make sure the right person hears when one struggles.
 
 ### EC2 instance
 
@@ -192,11 +231,30 @@ _AWS Management Console: CloudWatch > Alarms > Create alarm._
 
 The tests after you create it: Month end: CPU sits at 92% for 40 minutes; The nightly backup pushes CPU to 99% for 3 minutes; At 02:00 a runaway process holds CPU at 100% for an hour; The load passes and CPU drops to 30%.
 
+### Backup plan and Vault Lock
+
+_AWS Management Console: AWS Backup > Backup vaults > vault-fin, then Backup plans > Create backup plan._
+
+**The brief:** Protect the Finance instances tagged backup = daily: a daily backup kept 35 days, a monthly one kept a year, and a copy of each in Europe (Ireland). Backups must survive an attacker who gets admin in the account, so lock vault-fin in compliance mode with a minimum retention of 35 days.
+
+| Page | Setting | Set it to | Why |
+|---|---|---|---|
+| Vault Lock | Vault lock mode for vault-fin | Compliance mode | A governance-mode lock can be removed by anyone with the right IAM permission. A compliance-mode lock cannot be changed or deleted by anyone, AWS included, once its grace time ends. |
+| Vault Lock | Minimum retention period (days) | 35 | Backup and copy jobs with a shorter retention fail. Recovery points already in the vault are not affected. |
+| Vault Lock | Grace time (days) | 3 | During grace time you can still change or remove the lock. It must be at least 3 days; after it ends, the lock is permanent. |
+| Backup rules | Daily rule: total retention period (days) | 35 |  |
+| Backup rules | Monthly rule | Ticked: Add a monthly rule on the first of each month |  |
+| Backup rules | Monthly rule: total retention period (days) | 365 |  |
+| Backup rules | Copy to destination | Ticked: Copy each backup to vault-fin-dr in Europe (Ireland) | Copy jobs follow the destination vault's rules too, so lock that vault as well. |
+| Resource assignment | Resource selection | Tags: backup = daily | Tag-based assignment picks up new instances the moment they are tagged. |
+
+The tests after you create it: An attacker with admin in the account tries to delete the recovery points and the vault; Tonight's backup job runs; Europe (London) has a regional outage; A new Finance instance is launched with the tag backup = daily.
+
 Other ways to do it: **AWS Systems Manager**, Session Manager, Patch Manager, Run Command and Inventory in one place. **AWS Backup**, Backs up instances on a schedule and keeps copies for a set time. **Amazon Inspector**, Scans EC2 instances for software vulnerabilities. **EC2 Image Builder**, Builds and patches server images on a schedule.
 
 ## Secrets
 
-Store an app's database password in Secrets Manager. Decide who can read it, how it is rotated, how deletes are recovered and how reads are logged.
+Keep passwords and keys out of code. Store an app's database password in Secrets Manager, decide who can read it and how it rotates, and encrypt data with a KMS key Finance controls.
 
 ### Secrets Manager secret
 
@@ -215,6 +273,26 @@ _AWS Management Console: Secrets Manager > Secrets > Store a new secret._
 | Configure secret | Tags | env = prod; owner = finance; costcentre = FIN01 |  |
 
 The tests after you create it: The app starts and reads its credentials; A developer tries to read the production password; The password appears in a support ticket; Auditors ask who read it in the last six months.
+
+### Customer managed key for S3
+
+_AWS Management Console: Key Management Service > Customer managed keys > Create key._
+
+**The brief:** Audit wants contoso-fin-archive encrypted with a key Finance controls and rotated at least every year. PlatformAdmins manage the key but must not read the invoices; only the finance-app role uses it. A compromised admin account must not be able to delete the key.
+
+| Page | Setting | Set it to | Why |
+|---|---|---|---|
+| Configure key | Key type | Symmetric |  |
+| Configure key | Regionality | Single-Region key | A multi-Region key can be copied to other Regions with the same key material. This bucket stays in Europe (London). |
+| Add labels | Alias | fin-archive | A friendly name for the key. Names that start with aws/ are reserved for AWS managed keys. |
+| Key administrators | Key administrators | PlatformAdmins (role) | Key administrators can change the key policy, so they could give themselves the use of the key. |
+| Key administrators | Key deletion | Not ticked: Allow key administrators to delete this key | Ticked by default. Untick it, and only a separate break-glass role named in the key policy can schedule deletion. |
+| Key usage permissions | Key users | finance-app (role) | Key users can encrypt and decrypt. Managing a key and using it are separate rights: keep them apart. |
+| Rotation and bucket | Key rotation | Ticked: Automatically rotate this KMS key |  |
+| Rotation and bucket | Rotation period (days) | 365 | Between 90 and 2,560 days; 365 is the default. Old key material is kept, so older objects still decrypt. |
+| Rotation and bucket | Default encryption on contoso-fin-archive | Ticked: Use this key for SSE-KMS default encryption, with an S3 Bucket Key | An S3 Bucket Key cuts the number of requests S3 makes to KMS, and with it the cost. |
+
+The tests after you create it: finance-app reads an invoice; A PlatformAdmins member tries to download the invoices; A compromised admin account schedules the key for deletion; A year passes.
 
 Other ways to do it: **IAM roles**, Give workloads temporary credentials, with no access keys. **Secrets Manager rotation**, A Lambda function changes the password and stores the new version on a schedule. **Amazon RDS and Secrets Manager**, RDS can keep its master password in Secrets Manager and rotate it for you. **Parameter Store**, Systems Manager Parameter Store holds settings and SecureString values, with no rotation of its own.
 

@@ -2,41 +2,42 @@
 
 Names follow the UK version of the lab (Europe (London), eu-west-2, contoso.co.uk). Switch the lab to the US for us-east-1 names.
 
-66 client briefs for the AWS track. Start a mission in the Missions tab, work in the tab it names, and the checklist ticks itself. Hints and worked solutions are in the lab. [Back to the AWS track](README.md).
+70 client briefs for the AWS track. Start a mission in the Missions tab, work in the tab it names, and the checklist ticks itself. Hints and worked solutions are in the lab. [Back to the AWS track](README.md).
 
 | Level | Missions |
 |---|---|
-| Basic | 22 |
-| Intermediate | 20 |
-| Advanced | 16 |
+| Basic | 23 |
+| Intermediate | 22 |
+| Advanced | 17 |
 | Expert | 8 |
 
-## Basic (22)
+## Basic (23)
 
 | # | Mission | Where | Client |
 |---|---|---|---|
 | 1 | A new AWS account in the right place | Build it | Charity, Manchester, 80 staff |
 | 2 | Production is not a sandbox | Build it | Gym chain, London, 400 staff |
-| 3 | Your first S3 bucket | Storage | Translation agency, London, 25 staff |
-| 4 | Tag the bucket, cut the bill | Storage | Publisher, London, 140 staff |
-| 5 | Your first VPC | Network | Accountancy practice, London, 40 staff |
-| 6 | A security group that lets the world in | Network | Online retailer, London, 200 staff |
-| 7 | Only the load balancer gets in | Network | Online retailer, London |
-| 8 | Your first EC2 instance | Compute | Charity, Manchester, 80 staff |
-| 9 | No key pairs, no open ports | Compute | Construction firm, London, 250 staff |
-| 10 | Right-size the instance | Compute | Architecture practice, Manchester, 45 staff |
-| 11 | Wake the right person, not everyone | Compute | Accountancy practice, London |
-| 12 | Your first secret in Secrets Manager | Secrets | Dental group, London, 60 staff |
-| 13 | Developers out of production secrets | Secrets | Software house, Manchester, 110 staff |
-| 14 | A safe first day | Identity & PIM | Finance team, London |
-| 15 | A role, not an access key | Identity & PIM | Recruitment agency, London, 70 staff |
-| 16 | S3 full access for one upload | Identity & PIM | Estate agents, Manchester, 90 staff |
-| 17 | Developers are not admins in production | Access | Software company, Manchester |
-| 18 | Every bucket, or just the archive? | Access | Charity, Manchester |
-| 19 | No new IAM users, even for admins | Access | Retail chain, London |
-| 20 | Check first, then build | CLI lab | Translation agency, London |
-| 21 | Sign in with SSO, then check who you are | CLI lab | Accountancy practice, London |
-| 22 | First tickets of the shift | Troubleshooting lab | Finance team, London |
+| 3 | Know before the money runs out | Build it | Housing charity, London |
+| 4 | Your first S3 bucket | Storage | Translation agency, London, 25 staff |
+| 5 | Tag the bucket, cut the bill | Storage | Publisher, London, 140 staff |
+| 6 | Your first VPC | Network | Accountancy practice, London, 40 staff |
+| 7 | A security group that lets the world in | Network | Online retailer, London, 200 staff |
+| 8 | Only the load balancer gets in | Network | Online retailer, London |
+| 9 | Your first EC2 instance | Compute | Charity, Manchester, 80 staff |
+| 10 | No key pairs, no open ports | Compute | Construction firm, London, 250 staff |
+| 11 | Right-size the instance | Compute | Architecture practice, Manchester, 45 staff |
+| 12 | Wake the right person, not everyone | Compute | Accountancy practice, London |
+| 13 | Your first secret in Secrets Manager | Secrets | Dental group, London, 60 staff |
+| 14 | Developers out of production secrets | Secrets | Software house, Manchester, 110 staff |
+| 15 | A safe first day | Identity & PIM | Finance team, London |
+| 16 | A role, not an access key | Identity & PIM | Recruitment agency, London, 70 staff |
+| 17 | S3 full access for one upload | Identity & PIM | Estate agents, Manchester, 90 staff |
+| 18 | Developers are not admins in production | Access | Software company, Manchester |
+| 19 | Every bucket, or just the archive? | Access | Charity, Manchester |
+| 20 | No new IAM users, even for admins | Access | Retail chain, London |
+| 21 | Check first, then build | CLI lab | Translation agency, London |
+| 22 | Sign in with SSO, then check who you are | CLI lab | Accountancy practice, London |
+| 23 | First tickets of the shift | Troubleshooting lab | Finance team, London |
 
 ### A new AWS account in the right place
 
@@ -64,6 +65,21 @@ The brief:
 - A budget with alerts
 
 > Moving an account to another OU changes which SCPs apply straight away. Check what the new OU denies before you move anything that is running.
+
+### Know before the money runs out
+
+_Basic, Build it. Housing charity, London._
+
+A colleague set up a zero spend budget for production, it has emailed every day since, and everyone has filtered it out. Replace it with a budget for finance-archive-prod that people will read.
+
+The brief:
+
+- A cost budget, not zero spend
+- Only finance-archive-prod
+- Warnings at 80% actual and 100% forecasted
+- Email and the platform-costs topic, which Budgets can publish to
+
+> An alert nobody reads is no alert. Send fewer, earlier, better-aimed warnings.
 
 ### Your first S3 bucket
 
@@ -337,7 +353,7 @@ The brief:
 
 > AccessDenied messages say which kind of policy decided. Read that part first.
 
-## Intermediate (20)
+## Intermediate (22)
 
 | # | Mission | Where | Client |
 |---|---|---|---|
@@ -350,17 +366,19 @@ The brief:
 | 7 | Survive an Availability Zone outage | Network | Travel company, Manchester, 350 staff |
 | 8 | The NAT gateway bill | Network | Media agency, London, 130 staff |
 | 9 | Prove what talked to what | Network | Healthcare provider, London, 2,000 staff |
-| 10 | IMDSv2 only | Compute | Fintech start-up, London, 120 staff |
-| 11 | The wrong instance terminated | Compute | Hotel group, London, 900 staff |
-| 12 | The Finance key, and a policy on the secret | Secrets | Wealth manager, London, 160 staff |
-| 13 | Principal star on a secret | Secrets | Logistics firm, Manchester, 500 staff |
-| 14 | A hostile leaver | Identity & PIM | Platform team |
-| 15 | Admin on production, only when needed | Identity & PIM | Insurance broker, London |
-| 16 | Who can assume it? | Identity & PIM | Media agency, London, 130 staff |
-| 17 | A cap that sticks | Identity & PIM | Manufacturer, Manchester, 650 staff |
-| 18 | Auditors see settings, not data | Access | Insurance broker, London |
-| 19 | Power users in production | Access | Online retailer, London |
-| 20 | Harden EC2 from the command line | CLI lab | Fintech start-up, London |
+| 10 | Admin and updates without internet | Network | Online retailer, London |
+| 11 | IMDSv2 only | Compute | Fintech start-up, London, 120 staff |
+| 12 | The wrong instance terminated | Compute | Hotel group, London, 900 staff |
+| 13 | Backups that survive ransomware | Compute | Accountancy practice, Manchester |
+| 14 | The Finance key, and a policy on the secret | Secrets | Wealth manager, London, 160 staff |
+| 15 | Principal star on a secret | Secrets | Logistics firm, Manchester, 500 staff |
+| 16 | A hostile leaver | Identity & PIM | Platform team |
+| 17 | Admin on production, only when needed | Identity & PIM | Insurance broker, London |
+| 18 | Who can assume it? | Identity & PIM | Media agency, London, 130 staff |
+| 19 | A cap that sticks | Identity & PIM | Manufacturer, Manchester, 650 staff |
+| 20 | Auditors see settings, not data | Access | Insurance broker, London |
+| 21 | Power users in production | Access | Online retailer, London |
+| 22 | Harden EC2 from the command line | CLI lab | Fintech start-up, London |
 
 ### No more IAM users
 
@@ -481,6 +499,21 @@ The brief:
 
 > VPC Flow Logs record accepted and rejected connections. Send them to CloudWatch Logs or S3, and query them with CloudWatch Logs Insights or Athena.
 
+### Admin and updates without internet
+
+_Intermediate, Network. Online retailer, London._
+
+To save money, the NAT gateway in vpc-prod is being removed tonight. Make sure admins can still open sessions on the web instances, and that patching still works, before it goes.
+
+The brief:
+
+- ssm and ssmmessages endpoints with private DNS names
+- The S3 gateway endpoint, routed
+- A security group that lets the instances in
+- Endpoints in every zone
+
+> Session Manager needs no inbound port at all, only outbound HTTPS to its endpoints. Amazon Linux updates come from Amazon S3.
+
 ### IMDSv2 only
 
 _Intermediate, Compute. Fintech start-up, London, 120 staff._
@@ -506,6 +539,21 @@ The brief:
 - Daily backups on a plan
 
 > Termination protection blocks the terminate call until someone turns it off. AWS Backup plans pick resources by tag, so new servers are covered automatically.
+
+### Backups that survive ransomware
+
+_Intermediate, Compute. Accountancy practice, Manchester._
+
+The cyber insurer's questionnaire asks: could an attacker with admin rights in the account delete your backups? For the Finance instances, make the honest answer no.
+
+The brief:
+
+- vault-fin locked in compliance mode, 35-day minimum
+- 35 days of daily and a year of monthly backups
+- A copy in Europe (Ireland)
+- New Finance instances included by tag
+
+> Compliance-mode Vault Lock is the one setting nobody can undo after its grace time, not even AWS. Make every rule fit inside it.
 
 ### The Finance key, and a policy on the secret
 
@@ -628,7 +676,7 @@ The brief:
 
 > Both settings have account-level defaults per Region. Set them in every Region you use, and let AWS Config flag anything that drifts.
 
-## Advanced (16)
+## Advanced (17)
 
 | # | Mission | Where | Client |
 |---|---|---|---|
@@ -640,14 +688,15 @@ The brief:
 | 6 | A VPC the office can reach | Network | Engineering consultancy, London, 450 staff |
 | 7 | Hardened from the first boot | Compute | Bank, London, 3,000 staff |
 | 8 | Rotate, record and restrict | Secrets | Payroll bureau, London, 150 staff |
-| 9 | Every door, not just the front one | Identity & PIM | Investment manager, London |
-| 10 | Elevation that ends when it says | Identity & PIM | Healthcare provider, Manchester |
-| 11 | The export job, done properly | Identity & PIM | Healthcare provider, London, 2,000 staff |
-| 12 | Guardrails that beat administrators | Access | Healthcare provider, London |
-| 13 | Only the platform team deletes the archive | Access | Bank, London |
-| 14 | After the incident | CLI lab | Payroll bureau, Manchester |
-| 15 | Close the findings before the audit | CLI lab | Payroll bureau, London |
-| 16 | Locked out by our own controls | Troubleshooting lab | Platform team, Manchester |
+| 9 | A key Finance controls | Secrets | Insurance group, Manchester |
+| 10 | Every door, not just the front one | Identity & PIM | Investment manager, London |
+| 11 | Elevation that ends when it says | Identity & PIM | Healthcare provider, Manchester |
+| 12 | The export job, done properly | Identity & PIM | Healthcare provider, London, 2,000 staff |
+| 13 | Guardrails that beat administrators | Access | Healthcare provider, London |
+| 14 | Only the platform team deletes the archive | Access | Bank, London |
+| 15 | After the incident | CLI lab | Payroll bureau, Manchester |
+| 16 | Close the findings before the audit | CLI lab | Payroll bureau, London |
+| 17 | Locked out by our own controls | Troubleshooting lab | Platform team, Manchester |
 
 ### Keep everything in eu-west-2
 
@@ -765,6 +814,21 @@ The brief:
 - Every secret check passes
 
 > Apps should read the secret at runtime with GetSecretValue (or the caching client), so rotation never needs a redeploy.
+
+### A key Finance controls
+
+_Advanced, Secrets. Insurance group, Manchester._
+
+The auditors want proof that Finance controls the key protecting the invoice archive, that it rotates every year, and that the people who manage it cannot read the invoices.
+
+The brief:
+
+- PlatformAdmins manage, finance-app uses
+- Admins cannot delete the key
+- Yearly rotation
+- The bucket's default encryption
+
+> Separate managing a key from using it, and keep deletion behind break-glass.
 
 ### Every door, not just the front one
 

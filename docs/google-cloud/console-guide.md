@@ -6,7 +6,7 @@ Every screen in the Google Cloud track, setting by setting: what the lab expects
 
 ## Build it
 
-Create the places everything else goes in, and the guardrails above them: a project in the right folder, and organisation policies every project inherits.
+Create the places everything else goes in, the guardrails above them and the budgets that watch them: a project in the right folder, organisation policies every project inherits, and warnings before the money runs out.
 
 ### Google Cloud project
 
@@ -44,6 +44,27 @@ _Google Cloud console: IAM & Admin > Organisation policies > Resource Location R
 | Rules | Custom values | in:europe-west2-locations | Value groups such as in:europe-west2-locations cover a set of locations and stay up to date as Google adds them. |
 
 The tests after you create it: A developer creates a bucket in asia-southeast1 (Singapore); A new project is created in the Workloads folder; The data team tries a model in asia-southeast1 in the Sandbox folder; Finance creates a VM in London.
+
+### Budget for the Finance projects
+
+_Google Cloud console: Billing > Budgets & alerts > Create budget._
+
+**The brief:** Finance has approved £2,000 a month for its two projects, fin-archive-prod and fin-batch-prod. Warn the platform team, not just the billing admins, before the money runs out, including when the month is forecast to go over. Budgets never stop spending, so also send updates to the budget-alerts Pub/Sub topic, where the platform team's function scales down the batch VMs.
+
+| Page | Setting | Set it to | Why |
+|---|---|---|---|
+| Scope | Name | fin-prod-monthly |  |
+| Scope | Time range | Monthly |  |
+| Scope | Projects | fin-archive-prod and fin-batch-prod | All projects means everything on the billing account, every team's spend, not just Finance's. |
+| Scope | Credits | Ticked: Include discounts, promotions and other credits in the cost | With credits included, the budget tracks what you will actually pay. |
+| Amount | Budget type | Specified amount | Last month's spend follows whatever you spent, so a month of waste becomes next month's normal. |
+| Amount | Target amount | 2000 |  |
+| Actions | Threshold rules | 50% of budget, actual; 90% of budget, actual; 100% of budget, actual; 100% of budget, forecasted | Each rule sends an alert when the actual or forecasted cost passes that share of the budget. |
+| Actions | Billing admins and users | Ticked: Email alerts to billing admins and users | By default, budget emails go only to Billing Account Administrators and Billing Account Users, often people in Finance. |
+| Actions | Monitoring email channels | Ticked: Link Monitoring email notification channels to this budget: platform-team@contoso.co.uk | Up to five Cloud Monitoring email channels can get the alerts as well. Use group addresses. |
+| Actions | Pub/Sub | Ticked: Connect a Pub/Sub topic to this budget: budget-alerts | Cloud Billing publishes the budget's status to the topic several times a day, threshold or not, so code can act on it. |
+
+The tests after you create it: Day 8: the forecast says the month will end at 140%; A batch job loops and keeps spending past 100%; The data team's project runs up a big bill on the same billing account; Last month a mistake doubled the bill.
 
 Other ways to do it: **Terraform**, The usual way to write Google Cloud infrastructure as code, with Google's own provider. **Infrastructure Manager**, Google Cloud's managed service for running Terraform deployments. **Guided foundation setup**, A flow in the Google Cloud console that builds folders, groups, policies and logging for a new organisation. **Cloud Asset Inventory**, Lists every resource and IAM policy in the organisation, with five weeks of history.
 
@@ -98,7 +119,7 @@ Other ways to do it: **gcloud storage**, Uploads, copies and setting changes fro
 
 ## Network
 
-Build the VPC network the servers live in, then open only what each tier needs. Pick ranges that will not clash, keep servers off the internet, give admins a safe way in, and write firewall rules that let in exactly the right traffic.
+Build the VPC network the servers live in, then open only what each tier needs: ranges that will not clash, servers off the internet, a safe way in for admins, firewall rules that let in exactly the right traffic, and private paths to Google APIs.
 
 ### VPC network
 
@@ -143,11 +164,28 @@ _Google Cloud console: VPC network > Firewall > Create a firewall rule._
 
 The tests after you create it: A scanner on the internet tries the web VMs on 443 and 22; The load balancer's health checks run; Someone probes a database VM in the same network; Security asks what this rule let in yesterday.
 
+### Private endpoint for Google APIs
+
+_Google Cloud console: Network services > Private Service Connect > Connected endpoints > Connect endpoint._
+
+**The brief:** The batch VMs in snet-batch (vpc-prod) have no external IP addresses and upload to Cloud Storage. The security team wants that traffic sent to an internal address in vpc-prod, so their egress firewall rules can allow one address instead of Google's public ranges. Create a Private Service Connect endpoint for Google APIs, make the usual storage.googleapis.com name use it, and make sure the VMs can reach it.
+
+| Page | Setting | Set it to | Why |
+|---|---|---|---|
+| Target | Target | All Google APIs (all-apis) | VPC-SC reaches only the APIs that VPC Service Controls supports. Choose it when you use service perimeters; otherwise All Google APIs. |
+| Endpoint | Endpoint name | finapis | One to 20 lowercase letters or numbers, starting with a letter. It becomes part of the DNS names, such as storage-finapis.p.googleapis.com. |
+| Endpoint | Network | vpc-prod | Endpoints for Google APIs cannot be reached through VPC Network Peering: each network that needs one gets its own. |
+| Endpoint | IP address | 10.255.255.254 (outside every subnet range) | The endpoint uses a reserved global internal IP address, which must not be in any subnet range of the network. |
+| DNS and access | Private Google Access on snet-batch | Ticked: Turn on Private Google Access on snet-batch | VMs without external IP addresses can use an endpoint for Google APIs only from a subnet with Private Google Access on. |
+| DNS and access | How apps find the endpoint | Create a private Cloud DNS zone for googleapis.com that sends the usual names to the endpoint | Creating the endpoint adds names such as storage-finapis.p.googleapis.com, but storage.googleapis.com still resolves to public addresses until a private zone says otherwise. |
+
+The tests after you create it: The nightly batch uploads to Cloud Storage; The security team adds egress rules: tcp:443 to the endpoint only, everything else denied; A new VM without an external IP joins snet-batch.
+
 Other ways to do it: **Connectivity Tests**, Traces a path between two endpoints through firewall rules and routes. **VPC Flow Logs**, Record a sample of the traffic to and from each VM. **Firewall Insights**, Shows rules that are never hit, and rules hidden behind others. **Shared VPC**, One host project owns the network; service projects use its subnets.
 
 ## Compute
 
-Create Compute Engine VMs that are right-sized, off the internet, encrypted, patched and backed up, with their own service account, then make sure the right person hears when one struggles.
+Create Compute Engine VMs that are right-sized, off the internet, encrypted and patched, with their own service account. Back them up where no attacker can delete the backups, and make sure the right person hears when one struggles.
 
 ### Compute Engine VM
 
@@ -192,11 +230,29 @@ _Google Cloud console: Monitoring > Alerting > Create policy._
 
 The tests after you create it: Month end: CPU sits at 92% for 40 minutes; The nightly export pushes CPU to 99% for 3 minutes; At 02:00 a stuck job holds CPU at 100% for an hour; The load passes and CPU drops to 30%.
 
+### Backup vault and plan for the batch VM
+
+_Google Cloud console: Backup and DR > Backup vaults > Create backup vault, then Backup plans > Create backup plan._
+
+**The brief:** Protect vm-batch-01 in London with Backup and DR Service: a daily backup kept 30 days and a monthly one kept a year. Backups must survive an attacker who gets Owner on the project, so nobody can delete a backup in its first 30 days, and nobody can weaken that rule later. Only workloads in your own organisation may use the vault.
+
+| Page | Setting | Set it to | Why |
+|---|---|---|---|
+| Backup vault | Choose where to store your data | europe-west2 (London) | Backup data is kept in this location. A Compute Engine VM can only be backed up to a vault in its own region. |
+| Backup vault | Prevent backup deletion: minimum enforced retention (days) | 30 | Until a backup is this old, nobody can change or delete it, Owner included. Every backup rule must keep backups at least this long. |
+| Backup vault | Lock | Ticked: Lock the enforced retention, effective today | Once locked, the minimum cannot be reduced or removed. Unlocked, someone with the right role can lower it for backups taken from then on. |
+| Backup vault | Define access to your backup vault | Restrict access to current organisation | Which workloads may store their backups in the vault. If you choose nothing, the vault is restricted to the current organisation. |
+| Backup plan | Daily rule: delete backups after (days) | 30 |  |
+| Backup plan | Monthly rule | Ticked: Add a monthly rule: the last day of the month |  |
+| Backup plan | Monthly rule: delete backups after (days) | 365 |  |
+
+The tests after you create it: The first backup of vm-batch-01 runs; An attacker with Owner on the project tries to delete every backup; A project in another organisation is pointed at the vault; Audit asks for vm-batch-01 as it was eight months ago.
+
 Other ways to do it: **VM Manager**, Patch jobs, inventory and OS policies for Compute Engine. **Backup and DR Service**, Backs up VMs on a schedule and keeps copies for a set time. **OS Login**, Ties SSH access to IAM roles and the person's own account. **Ops Agent**, Sends logs and metrics from VMs to Cloud Logging and Cloud Monitoring.
 
 ## Secrets
 
-Store an app's database password in Secret Manager. Decide who can read it, how it is rotated, how deletes are recovered and how reads are logged.
+Keep passwords and keys out of code. Store an app's database password in Secret Manager, decide who can read it and how it rotates, and encrypt data with a Cloud KMS key Finance controls.
 
 ### Secret Manager secret
 
@@ -215,6 +271,26 @@ _Google Cloud console: Security > Secret Manager > Create secret._
 | Secret details | Labels | env: prod; owner: finance; costcentre: FIN01 |  |
 
 The tests after you create it: The app starts and reads the password; A developer runs gcloud secrets versions access latest; 90 days pass; The new password breaks the app.
+
+### Customer-managed key for a bucket
+
+_Google Cloud console: Security > Key Management > Create key ring, then Create key._
+
+**The brief:** Audit wants contoso-fin-archive-prod, a bucket in London, encrypted with a key Finance controls and rotated every 90 days. Create the key ring and key, let the bucket's Cloud Storage service agent use the key, and make it the bucket's default key.
+
+| Page | Setting | Set it to | Why |
+|---|---|---|---|
+| Key ring | Key ring location | europe-west2 (London) | A Cloud Storage key must be in the same location as the bucket. Key rings cannot be moved, renamed or deleted. |
+| Key ring | Key ring name | kr-fin-prod |  |
+| Key | Key name | cmek-fin-archive |  |
+| Key | Protection level | Software | HSM keys live in hardware security modules and cost more. Software keys suit most data. |
+| Key | Purpose | Symmetric encrypt/decrypt |  |
+| Key | Key rotation period | 90 days | Each rotation makes a new primary version. Objects keep the version they were written with, so old versions must stay enabled. |
+| Key | Duration of "scheduled for destruction" state (days) | 30 | A destroyed version waits this long before it is gone, so a mistake can be undone. You can only set this when you create the key. |
+| Permissions | Who can use the key | Cloud KMS CryptoKey Encrypter/Decrypter for the Cloud Storage service agent | Cloud Storage encrypts as its service agent, service-PROJECT_NUMBER@gs-project-accounts.iam.gserviceaccount.com. Cloud KMS Admin manages keys but cannot encrypt with them. |
+| Bucket | Default key on contoso-fin-archive-prod | Ticked: Set the key as the bucket's default encryption key |  |
+
+The tests after you create it: Finance uploads an invoice; 90 days pass; Someone destroys the key's primary version by mistake; An admin tries to delete the key ring to tidy up.
 
 Other ways to do it: **Attached service accounts**, Let workloads call Google APIs with no key file. **Secrets in Cloud Run**, Expose a secret version to a service as a file or an environment variable. **Rotation schedules**, Send a SECRET_ROTATE message to Pub/Sub; your function changes the password and adds a version. **Secret scanning**, GitHub and other code hosts can block pushes that contain keys.
 

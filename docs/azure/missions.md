@@ -2,41 +2,42 @@
 
 Names follow the UK version of the lab (UK South, contoso.co.uk). Switch the lab to the US for East US names.
 
-66 client briefs for the Azure track. Start a mission in the Missions tab, work in the tab it names, and the checklist ticks itself. Hints and worked solutions are in the lab. [Back to the Azure track](README.md).
+70 client briefs for the Azure track. Start a mission in the Missions tab, work in the tab it names, and the checklist ticks itself. Hints and worked solutions are in the lab. [Back to the Azure track](README.md).
 
 | Level | Missions |
 |---|---|
-| Basic | 22 |
-| Intermediate | 20 |
-| Advanced | 16 |
+| Basic | 23 |
+| Intermediate | 22 |
+| Advanced | 17 |
 | Expert | 8 |
 
-## Basic (22)
+## Basic (23)
 
 | # | Mission | Where | Client |
 |---|---|---|---|
 | 1 | Your first resource group | Build it | Accountancy practice, London, 40 staff |
 | 2 | Production, not the sandbox | Build it | Marketing agency, Manchester, 60 staff |
-| 3 | A storage account that deploys first time | Storage | Estate agents, Manchester, 35 staff |
-| 4 | Close the public door | Storage | Dental group, London, 150 staff |
-| 5 | Cool for files nobody opens | Storage | Architecture practice, London, 45 staff |
-| 6 | Your first virtual network | Network | Accountancy practice, London, 40 staff |
-| 7 | A range that does not clash | Network | Estate agents, Manchester, 90 staff |
-| 8 | Only the gateway gets in | Network | Online retailer, London |
-| 9 | Your first Azure VM | Compute | Dental group, Manchester, 60 staff |
-| 10 | Right-size the report server | Compute | Recruitment agency, London, 70 staff |
-| 11 | Wake the right person, not everyone | Compute | Accountancy practice, London |
-| 12 | Your first key vault | Secrets | Charity, Manchester, 80 staff |
-| 13 | Developers out of the production vault | Secrets | Software house, London, 110 staff |
-| 14 | A safe first day | Identity & PIM | Finance team, London |
-| 15 | Keep what the manager needs | Identity & PIM | Sales team, London |
-| 16 | A profile dynamic groups can use | Identity & PIM | Finance team, London |
-| 17 | The guest who could grant access | Access | Law firm, London |
-| 18 | Even Owners slip | Access | Housing association, Manchester |
-| 19 | A public container on a private account | Access | Travel company, Manchester |
-| 20 | Your first az commands | CLI lab | Accountancy practice, London |
-| 21 | Check, then lock | CLI lab | School trust, Manchester |
-| 22 | First tickets of the shift | Troubleshooting lab | Finance team, London |
+| 3 | Know before the money runs out | Build it | Housing charity, London |
+| 4 | A storage account that deploys first time | Storage | Estate agents, Manchester, 35 staff |
+| 5 | Close the public door | Storage | Dental group, London, 150 staff |
+| 6 | Cool for files nobody opens | Storage | Architecture practice, London, 45 staff |
+| 7 | Your first virtual network | Network | Accountancy practice, London, 40 staff |
+| 8 | A range that does not clash | Network | Estate agents, Manchester, 90 staff |
+| 9 | Only the gateway gets in | Network | Online retailer, London |
+| 10 | Your first Azure VM | Compute | Dental group, Manchester, 60 staff |
+| 11 | Right-size the report server | Compute | Recruitment agency, London, 70 staff |
+| 12 | Wake the right person, not everyone | Compute | Accountancy practice, London |
+| 13 | Your first key vault | Secrets | Charity, Manchester, 80 staff |
+| 14 | Developers out of the production vault | Secrets | Software house, London, 110 staff |
+| 15 | A safe first day | Identity & PIM | Finance team, London |
+| 16 | Keep what the manager needs | Identity & PIM | Sales team, London |
+| 17 | A profile dynamic groups can use | Identity & PIM | Finance team, London |
+| 18 | The guest who could grant access | Access | Law firm, London |
+| 19 | Even Owners slip | Access | Housing association, Manchester |
+| 20 | A public container on a private account | Access | Travel company, Manchester |
+| 21 | Your first az commands | CLI lab | Accountancy practice, London |
+| 22 | Check, then lock | CLI lab | School trust, Manchester |
+| 23 | First tickets of the shift | Troubleshooting lab | Finance team, London |
 
 ### Your first resource group
 
@@ -64,6 +65,21 @@ The brief:
 - An alert before the bill surprises anyone
 
 > Subscriptions are boundaries for policy, access and billing. Resources can be moved between them, but it is far easier to build in the right one.
+
+### Know before the money runs out
+
+_Basic, Build it. Housing charity, London._
+
+Last quarter a forgotten test environment doubled the bill, and nobody noticed for six weeks. Finance has approved £2,000 a month for sub-prod: set up the warnings.
+
+The brief:
+
+- Counts everything in sub-prod
+- A warning at 80% of actual spend
+- A warning when the month is forecast to go over
+- Alerts to a team mailbox
+
+> Budgets only warn. Make the warnings early, based on the forecast, and sent to people who can act.
 
 ### A storage account that deploys first time
 
@@ -336,7 +352,7 @@ The brief:
 
 > Read the log that recorded the failure before you change anything: it usually names the role or the rule.
 
-## Intermediate (20)
+## Intermediate (22)
 
 | # | Mission | Where | Client |
 |---|---|---|---|
@@ -346,20 +362,22 @@ The brief:
 | 4 | Seven years, as cheaply as possible | Storage | Finance team, London |
 | 5 | RDP is open to the internet | Network | Construction firm, London, 250 staff |
 | 6 | Windows Update cannot get out | Network | Logistics firm, Manchester, 500 staff |
-| 7 | Backup that works with Trusted launch | Compute | Housing association, Manchester, 300 staff |
-| 8 | Patch Tuesday without heroics | Compute | Manufacturer, Manchester, 650 staff |
-| 9 | Access policies or Azure RBAC? | Secrets | Hotel group, London, 900 staff |
-| 10 | Who read the password? | Secrets | Credit union, Manchester, 140 staff |
-| 11 | No exclusions "for now" | Identity & PIM | Finance team, Manchester |
-| 12 | A hostile leaver | Identity & PIM | Platform team |
-| 13 | No standing Owners | Identity & PIM | Insurance broker, London |
-| 14 | Passwordless from day one | Identity & PIM | Opticians, Manchester, 200 staff |
-| 15 | Read the files, not the keys | Access | Accountancy firm, Manchester |
-| 16 | Developers out of production | Access | Online retailer, London |
-| 17 | A secure storage account in two commands | CLI lab | Logistics firm, Manchester |
-| 18 | Why can Priya not open the contracts? | CLI lab | Finance team, London |
-| 19 | RDP from Bastion only, as code | CLI lab | Insurance broker, London |
-| 20 | A vault and one reader, from the command line | CLI lab | Software house, Manchester |
+| 7 | No public door to the invoices | Network | Online retailer, London |
+| 8 | Backup that works with Trusted launch | Compute | Housing association, Manchester, 300 staff |
+| 9 | Patch Tuesday without heroics | Compute | Manufacturer, Manchester, 650 staff |
+| 10 | Backups that survive ransomware | Compute | Accountancy practice, Manchester |
+| 11 | Access policies or Azure RBAC? | Secrets | Hotel group, London, 900 staff |
+| 12 | Who read the password? | Secrets | Credit union, Manchester, 140 staff |
+| 13 | No exclusions "for now" | Identity & PIM | Finance team, Manchester |
+| 14 | A hostile leaver | Identity & PIM | Platform team |
+| 15 | No standing Owners | Identity & PIM | Insurance broker, London |
+| 16 | Passwordless from day one | Identity & PIM | Opticians, Manchester, 200 staff |
+| 17 | Read the files, not the keys | Access | Accountancy firm, Manchester |
+| 18 | Developers out of production | Access | Online retailer, London |
+| 19 | A secure storage account in two commands | CLI lab | Logistics firm, Manchester |
+| 20 | Why can Priya not open the contracts? | CLI lab | Finance team, London |
+| 21 | RDP from Bastion only, as code | CLI lab | Insurance broker, London |
+| 22 | A vault and one reader, from the command line | CLI lab | Software house, Manchester |
 
 ### Guardrails before go-live
 
@@ -445,6 +463,20 @@ The brief:
 
 > Virtual networks created after 31 March 2026 default to private subnets. Plan an explicit way out, such as a NAT gateway or a firewall.
 
+### No public door to the invoices
+
+_Intermediate, Network. Online retailer, London._
+
+A penetration test found stfinarchprod01 answering on the internet. The app only ever reads it from vnet-prod, so give it a private address and shut the public door.
+
+The brief:
+
+- An endpoint for the blob service in vnet-prod
+- The usual name resolves to the private address
+- Public network access disabled
+
+> A private endpoint only helps when DNS sends the app to it. Check the name resolves privately before you close the public door.
+
 ### Backup that works with Trusted launch
 
 _Intermediate, Compute. Housing association, Manchester, 300 staff._
@@ -471,6 +503,21 @@ The brief:
 - Temp disk and caches encrypted
 
 > With periodic assessment on, Update Manager checks for missing updates every 24 hours and installs them in the maintenance windows you set.
+
+### Backups that survive ransomware
+
+_Intermediate, Compute. Accountancy practice, Manchester._
+
+The cyber insurer's questionnaire asks: could an attacker with your backup admin's password delete your backups? For the Finance server, make the honest answer no.
+
+The brief:
+
+- A restore point every 4 hours
+- A year of month-end points
+- Backups no admin can delete early
+- Restorable in UK West at any time
+
+> Backups are the attacker's first target. Locked immutability, always-on soft delete and a second approver make them worth having.
 
 ### Access policies or Azure RBAC?
 
@@ -630,7 +677,7 @@ The brief:
 
 > Assign roles at the vault, not the resource group, so the app reads only its own vault's secrets.
 
-## Advanced (16)
+## Advanced (17)
 
 | # | Mission | Where | Client |
 |---|---|---|---|
@@ -644,12 +691,13 @@ The brief:
 | 8 | Ready for ransomware | Compute | Law firm, London, 220 staff |
 | 9 | One VM, and an SLA to match | Compute | Payroll bureau, London, 150 staff |
 | 10 | An attacker with admin rights | Secrets | Wealth manager, London, 160 staff |
-| 11 | A second pair of eyes at 02:00 | Identity & PIM | Building society, London |
-| 12 | An app that could delete its own resource group | Access | Online retailer, London |
-| 13 | User Access Administrator, given away | Access | Gym chain, London |
-| 14 | Public link, the safe way | CLI lab | Dental group, London |
-| 15 | Rebuild production from a script | CLI lab | Pharmacy chain, London |
-| 16 | After the platform changes | Troubleshooting lab | Invoicing platform, Manchester |
+| 11 | A key Finance controls | Secrets | Insurance group, Manchester |
+| 12 | A second pair of eyes at 02:00 | Identity & PIM | Building society, London |
+| 13 | An app that could delete its own resource group | Access | Online retailer, London |
+| 14 | User Access Administrator, given away | Access | Gym chain, London |
+| 15 | Public link, the safe way | CLI lab | Dental group, London |
+| 16 | Rebuild production from a script | CLI lab | Pharmacy chain, London |
+| 17 | After the platform changes | Troubleshooting lab | Invoicing platform, Manchester |
 
 ### Least privilege, and costs that land
 
@@ -797,6 +845,21 @@ The brief:
 - Every vault check passes
 
 > The retention period (7 to 90 days) is set when the vault is created and cannot be changed later, and purge protection cannot be turned off. Decide both before the first deployment.
+
+### A key Finance controls
+
+_Advanced, Secrets. Insurance group, Manchester._
+
+The auditors want proof that Finance, not Microsoft, controls the key protecting the invoice archive, that it rotates every year, and that nobody can purge it by mistake.
+
+The brief:
+
+- Purge protection on the vault
+- An RSA key that rotates at least yearly
+- The storage account picks up new versions
+- Only the encryption role for its identity
+
+> Customer-managed keys move the risk to you: if the key is lost, so is the data. Purge protection and least privilege are not optional.
 
 ### A second pair of eyes at 02:00
 

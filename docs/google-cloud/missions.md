@@ -2,41 +2,42 @@
 
 Names follow the UK version of the lab (London, europe-west2, contoso.co.uk). Switch the lab to the US for us-east1 names.
 
-66 client briefs for the Google Cloud track. Start a mission in the Missions tab, work in the tab it names, and the checklist ticks itself. Hints and worked solutions are in the lab. [Back to the Google Cloud track](README.md).
+70 client briefs for the Google Cloud track. Start a mission in the Missions tab, work in the tab it names, and the checklist ticks itself. Hints and worked solutions are in the lab. [Back to the Google Cloud track](README.md).
 
 | Level | Missions |
 |---|---|
-| Basic | 22 |
-| Intermediate | 20 |
-| Advanced | 16 |
+| Basic | 23 |
+| Intermediate | 22 |
+| Advanced | 17 |
 | Expert | 8 |
 
-## Basic (22)
+## Basic (23)
 
 | # | Mission | Where | Client |
 |---|---|---|---|
 | 1 | A project ID you will live with | Build it | Marketing agency, Manchester, 60 staff |
 | 2 | Labels billing can read | Build it | Retail chain, London, 900 staff |
 | 3 | Off the free trial | Build it | Sports club, Manchester, 30 staff |
-| 4 | A bucket that stays in the UK | Storage | Architects, London, 45 staff |
-| 5 | Pay less for old files | Storage | Media archive, Manchester, 30 staff |
-| 6 | Multi-region is not the answer | Storage | Dental group, Manchester, 60 staff |
-| 7 | Custom mode, not automatic | Network | Marketing agency, Manchester, 60 staff |
-| 8 | SSH open to the world | Network | Retail chain, London, 900 staff |
-| 9 | Only the load balancer gets in | Network | Online retailer, London |
-| 10 | Your first Compute Engine VM | Compute | Charity, Manchester, 80 staff |
-| 11 | Not the default service account | Compute | Publisher, London, 140 staff |
-| 12 | Wake the right person, not everyone | Compute | Accountancy practice, London |
-| 13 | Your first secret in Secret Manager | Secrets | Recruitment agency, London, 70 staff |
-| 14 | Developers cannot read production passwords | Secrets | Gaming studio, Manchester, 90 staff |
-| 15 | A safe first day | Identity & PIM | Finance team, London |
-| 16 | A service account with a clear job | Identity & PIM | Estate agents, Manchester, 90 staff |
-| 17 | No key files in the repository | Identity & PIM | Marketing agency, London, 60 staff |
-| 18 | Goodbye, Editor | Access | Fintech start-up, London |
-| 19 | Key Admin is not a developer role | Access | Software house, London |
-| 20 | Finance can read, nothing is lost | CLI lab | Recruitment firm, Manchester |
-| 21 | Swap Editor for something smaller | CLI lab | Accountancy firm, Manchester |
-| 22 | First tickets of the shift | Troubleshooting lab | Finance team, London |
+| 4 | Know before the money runs out | Build it | Housing charity, London |
+| 5 | A bucket that stays in the UK | Storage | Architects, London, 45 staff |
+| 6 | Pay less for old files | Storage | Media archive, Manchester, 30 staff |
+| 7 | Multi-region is not the answer | Storage | Dental group, Manchester, 60 staff |
+| 8 | Custom mode, not automatic | Network | Marketing agency, Manchester, 60 staff |
+| 9 | SSH open to the world | Network | Retail chain, London, 900 staff |
+| 10 | Only the load balancer gets in | Network | Online retailer, London |
+| 11 | Your first Compute Engine VM | Compute | Charity, Manchester, 80 staff |
+| 12 | Not the default service account | Compute | Publisher, London, 140 staff |
+| 13 | Wake the right person, not everyone | Compute | Accountancy practice, London |
+| 14 | Your first secret in Secret Manager | Secrets | Recruitment agency, London, 70 staff |
+| 15 | Developers cannot read production passwords | Secrets | Gaming studio, Manchester, 90 staff |
+| 16 | A safe first day | Identity & PIM | Finance team, London |
+| 17 | A service account with a clear job | Identity & PIM | Estate agents, Manchester, 90 staff |
+| 18 | No key files in the repository | Identity & PIM | Marketing agency, London, 60 staff |
+| 19 | Goodbye, Editor | Access | Fintech start-up, London |
+| 20 | Key Admin is not a developer role | Access | Software house, London |
+| 21 | Finance can read, nothing is lost | CLI lab | Recruitment firm, Manchester |
+| 22 | Swap Editor for something smaller | CLI lab | Accountancy firm, Manchester |
+| 23 | First tickets of the shift | Troubleshooting lab | Finance team, London |
 
 ### A project ID you will live with
 
@@ -77,6 +78,21 @@ The brief:
 - A budget with alerts
 
 > If a project's billing account is closed or disabled, its paid services stop. Production belongs on the company billing account, with budgets and alerts.
+
+### Know before the money runs out
+
+_Basic, Build it. Housing charity, London._
+
+Last quarter a batch job looped all weekend, and only the finance director got the budget email. Set up a budget for the two Finance projects that the platform team hears about, and that code can act on.
+
+The brief:
+
+- Counts the two Finance projects only
+- A fixed amount, not last month's spend
+- A forecasted threshold
+- The platform team and the budget-alerts topic are told
+
+> By default only billing admins get budget emails. Add the people who can act, and a topic for code that acts for you.
 
 ### A bucket that stays in the UK
 
@@ -335,7 +351,7 @@ The brief:
 
 > FAILED_PRECONDITION points at an organisation policy; DENIED in a firewall log names the rule. Read the words before you reach for roles.
 
-## Intermediate (20)
+## Intermediate (22)
 
 | # | Mission | Where | Client |
 |---|---|---|---|
@@ -345,20 +361,22 @@ The brief:
 | 4 | Seven years, as cheaply as possible | Storage | Finance team, London |
 | 5 | Owner, just to open a tunnel | Network | Fintech start-up, London, 120 staff |
 | 6 | Private VMs that can still reach Google | Network | Freight forwarder, Manchester, 300 staff |
-| 7 | SSH access that leaves with the person | Compute | Software house, Manchester, 110 staff |
-| 8 | Backups and a safety catch | Compute | Car dealership group, London, 600 staff |
-| 9 | Boot integrity for the batch server | Compute | Bank, London, 3,000 staff |
-| 10 | A reminder to rotate | Secrets | Logistics firm, Manchester, 500 staff |
-| 11 | Reads on the record | Secrets | Insurance broker, London, 180 staff |
-| 12 | Keys that cannot be phished | Identity & PIM | Payroll bureau, Manchester |
-| 13 | A hostile leaver | Identity & PIM | Platform team |
-| 14 | No standing Owner | Identity & PIM | Insurance broker, London |
-| 15 | Who can act as the job? | Identity & PIM | University department, London, 400 staff |
-| 16 | Editor for an export job | Identity & PIM | Manufacturer, Manchester, 650 staff |
-| 17 | The dashboard viewers can read contracts | Access | Pharmaceutical lab, London |
-| 18 | allUsers on the archive | Access | Museum, Manchester |
-| 19 | A protected project from the command line | CLI lab | Fintech start-up, London |
-| 20 | The database password, kept in London | CLI lab | Payments company, London |
+| 7 | Google APIs on an internal address | Network | Online retailer, London |
+| 8 | SSH access that leaves with the person | Compute | Software house, Manchester, 110 staff |
+| 9 | Backups and a safety catch | Compute | Car dealership group, London, 600 staff |
+| 10 | Boot integrity for the batch server | Compute | Bank, London, 3,000 staff |
+| 11 | Backups that survive ransomware | Compute | Accountancy practice, Manchester |
+| 12 | A reminder to rotate | Secrets | Logistics firm, Manchester, 500 staff |
+| 13 | Reads on the record | Secrets | Insurance broker, London, 180 staff |
+| 14 | Keys that cannot be phished | Identity & PIM | Payroll bureau, Manchester |
+| 15 | A hostile leaver | Identity & PIM | Platform team |
+| 16 | No standing Owner | Identity & PIM | Insurance broker, London |
+| 17 | Who can act as the job? | Identity & PIM | University department, London, 400 staff |
+| 18 | Editor for an export job | Identity & PIM | Manufacturer, Manchester, 650 staff |
+| 19 | The dashboard viewers can read contracts | Access | Pharmaceutical lab, London |
+| 20 | allUsers on the archive | Access | Museum, Manchester |
+| 21 | A protected project from the command line | CLI lab | Fintech start-up, London |
+| 22 | The database password, kept in London | CLI lab | Payments company, London |
 
 ### In the right folder
 
@@ -440,6 +458,21 @@ The brief:
 
 > Private Google Access is set per subnet and covers Google APIs only. For anything else on the internet, a VM without an external IP needs Cloud NAT.
 
+### Google APIs on an internal address
+
+_Intermediate, Network. Online retailer, London._
+
+The security team wants to lock down egress from the batch VMs to a single internal address. Before they do, give Google APIs that address, or the nightly uploads break.
+
+The brief:
+
+- A valid endpoint in vpc-prod
+- An address outside every subnet
+- Private Google Access on snet-batch
+- storage.googleapis.com resolves to the endpoint
+
+> Endpoints for Google APIs need three things: a free internal address, Private Google Access for VMs without external IPs, and DNS that points the usual names at them.
+
 ### SSH access that leaves with the person
 
 _Intermediate, Compute. Software house, Manchester, 110 staff._
@@ -478,6 +511,21 @@ The brief:
 - A supported image
 
 > vTPM and integrity monitoring are on by default for Shielded VM images. Secure Boot is off by default, because unsigned drivers would stop the VM booting.
+
+### Backups that survive ransomware
+
+_Intermediate, Compute. Accountancy practice, Manchester._
+
+The cyber insurer's questionnaire asks: could an attacker with Owner on the project delete your backups? For the batch server, make the honest answer no.
+
+The brief:
+
+- A vault in the VM's region
+- No deletion in the first 30 days, locked
+- Only your organisation's workloads
+- 30 days of daily and a year of monthly backups
+
+> A backup vault's minimum enforced retention binds everyone, Owner included. Lock it so nobody can lower it later.
 
 ### A reminder to rotate
 
@@ -629,7 +677,7 @@ The brief:
 
 > Add the value from stdin (--data-file=-), so the password never lands in your shell history.
 
-## Advanced (16)
+## Advanced (17)
 
 | # | Mission | Where | Client |
 |---|---|---|---|
@@ -641,14 +689,15 @@ The brief:
 | 6 | A network the regulator will sign off | Network | Payments company, London, 250 staff |
 | 7 | Assume the app gets owned | Compute | E-commerce firm, London, 280 staff |
 | 8 | Residency, rollback and least privilege | Secrets | Payments company, London, 250 staff |
-| 9 | Approval and least privilege | Identity & PIM | Pharmaceutical company, Manchester |
-| 10 | Keyless, and staying that way | Identity & PIM | Fintech start-up, London, 120 staff |
-| 11 | No more key files, for anyone | Access | Fintech start-up, London |
-| 12 | Edit, but never delete | Access | Retail chain, London |
-| 13 | Everything granted at the organisation | Access | Retail group, London |
-| 14 | A private VM admins can still reach | CLI lab | Freight forwarder, Manchester |
-| 15 | Share one file, then get one back | CLI lab | Law firm, London |
-| 16 | The month-end run | Troubleshooting lab | Payments team, Manchester |
+| 9 | A key Finance controls | Secrets | Insurance group, Manchester |
+| 10 | Approval and least privilege | Identity & PIM | Pharmaceutical company, Manchester |
+| 11 | Keyless, and staying that way | Identity & PIM | Fintech start-up, London, 120 staff |
+| 12 | No more key files, for anyone | Access | Fintech start-up, London |
+| 13 | Edit, but never delete | Access | Retail chain, London |
+| 14 | Everything granted at the organisation | Access | Retail group, London |
+| 15 | A private VM admins can still reach | CLI lab | Freight forwarder, Manchester |
+| 16 | Share one file, then get one back | CLI lab | Law firm, London |
+| 17 | The month-end run | Troubleshooting lab | Payments team, Manchester |
 
 ### Secure by default, on an older organisation
 
@@ -768,6 +817,21 @@ The brief:
 - Every secret check passes
 
 > IAM Conditions can narrow access further, for example to a secret name prefix or until an expiry date.
+
+### A key Finance controls
+
+_Advanced, Secrets. Insurance group, Manchester._
+
+The auditors want proof that Finance, not Google, controls the key protecting the invoice archive, and that it rotates every 90 days.
+
+The brief:
+
+- A key ring in the bucket's location
+- A symmetric key rotated every 90 days
+- The Cloud Storage service agent can use it
+- The bucket's default key
+
+> Keys live where the data lives. Grant the service agent, not people, the right to encrypt with them.
 
 ### Approval and least privilege
 

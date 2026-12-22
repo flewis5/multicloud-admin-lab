@@ -2,7 +2,7 @@
 
 Names follow the UK version of the lab (Europe (London), eu-west-2, contoso.co.uk). Switch the lab to the US for us-east-1 names.
 
-The 37 videos in the AWS track play inside the lab (the Videos tab), drawn from the lab's own data: nothing is downloaded or streamed. Each has chapters, captions, a transcript and an optional voice-over read by your device's text to speech. This page lists them all, with the full transcript of every explainer. Walkthroughs follow the [console guide](console-guide.md); fix-it videos follow the [fault tickets](fault-tickets.md) and the [troubleshooting lab](troubleshooting.md). [Back to the AWS track](README.md).
+The 41 videos in the AWS track play inside the lab (the Videos tab), drawn from the lab's own data: nothing is downloaded or streamed. Each has chapters, captions, a transcript and an optional voice-over read by your device's text to speech. This page lists them all, with the full transcript of every explainer. Walkthroughs follow the [console guide](console-guide.md); fix-it videos follow the [fault tickets](fault-tickets.md) and the [troubleshooting lab](troubleshooting.md). [Back to the AWS track](README.md).
 
 ## Explainers (6)
 
@@ -15,19 +15,23 @@ The 37 videos in the AWS track play inside the lab (the Videos tab), drawn from 
 | Admin on demand with temporary elevated access | Identity | Advanced | 1:10 | Introduction, TEAM, Eligibility policy, Request, Approver, Permission set, Expiry, Audit trail, Next |
 | Running an EC2 instance properly | Compute | Intermediate | 1:19 | Introduction, Instance type, IMDSv2, EBS volumes, No public IP, Instance profile, Patch Manager, AWS Backup, CloudWatch, Secrets Manager, Next |
 
-## Walkthroughs (13)
+## Walkthroughs (17)
 
 | Video | Area | Level | Length | Chapters |
 |---|---|---|---|---|
 | AWS account | Build it | Basic | 4:05 | The brief, Where it lives, Account details, Organisation, Guardrails, Access and cost, Review, Put it to the test, Your turn |
 | SCP: the workload baseline | Build it | Advanced | 3:09 | The brief, Where it lives, Policy details, Statements, Targets, Review, Put it to the test, Your turn |
+| Budget for finance-archive-prod | Build it | Basic | 3:51 | The brief, Where it lives, Budget setup, Set budget amount, Configure alerts, Review, Put it to the test, Your turn |
 | Amazon S3 bucket | Storage | Basic | 3:14 | The brief, Where it lives, General configuration, Versioning and tags, Default encryption, Lifecycle, Review, Put it to the test, Your turn |
 | Lifecycle rule for invoices | Storage | Intermediate | 3:55 | The brief, Where it lives, Lifecycle rule configuration, Lifecycle rule actions, Versions and uploads, Review, Put it to the test, Your turn |
 | Amazon VPC | Network | Basic | 4:06 | The brief, Where it lives, VPC settings, Subnets, Security group, NAT and endpoints, Flow logs, Review, Put it to the test, Your turn |
 | Security group for the web tier | Network | Basic | 3:25 | The brief, Where it lives, Basic details, Inbound rules, Outbound rules, Tags, Review, Put it to the test, Your turn |
+| VPC endpoints for Session Manager | Network | Intermediate | 3:22 | The brief, Where it lives, Services, Network settings, Security groups, Review, Put it to the test, Your turn |
 | EC2 instance | Compute | Basic | 4:09 | The brief, Where it lives, Name and AMI, Instance type and key pair, Network settings, Configure storage, Advanced details, Review, Put it to the test, Your turn |
 | CloudWatch alarm: EC2 CPU | Compute | Basic | 2:24 | The brief, Where it lives, Specify metric and conditions, Configure actions, Add name and description, Review, Put it to the test, Your turn |
+| Backup plan and Vault Lock | Compute | Intermediate | 3:13 | The brief, Where it lives, Vault Lock, Backup rules, Resource assignment, Review, Put it to the test, Your turn |
 | Secrets Manager secret | Secrets | Basic | 3:22 | The brief, Where it lives, Secret type, Configure secret, Resource permissions, Configure rotation, Review, Put it to the test, Your turn |
+| Customer managed key for S3 | Secrets | Advanced | 2:46 | The brief, Where it lives, Add labels, Key administrators, Key usage permissions, Rotation and bucket, Review, Put it to the test, Your turn |
 | New starter | Identity | Basic | 3:31 | The brief, Where it lives, Specify user details, Add user to groups, AWS account access, MFA settings, Review, Put it to the test, Your turn |
 | Leaver | Identity | Intermediate | 3:28 | The brief, Where it lives, User, Sessions, Groups and assignments, Keys and secrets, Review, Put it to the test, Your turn |
 | Temporary elevated access | Identity | Intermediate | 4:21 | The brief, Where it lives, Eligibility policy, Approver policy, Settings, Review, Put it to the test, Your turn |

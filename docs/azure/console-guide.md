@@ -6,7 +6,7 @@ Every screen in the Azure track, setting by setting: what the lab expects for th
 
 ## Build it
 
-Create the places everything else goes in, and the guardrails above them: a resource group in the right subscription, and policy assigned where every subscription inherits it.
+Create the places everything else goes in, the guardrails above them and the budgets that watch them: a resource group in the right subscription, policy every subscription inherits, and warnings before the money runs out.
 
 ### Azure resource group
 
@@ -44,6 +44,25 @@ _Microsoft Azure portal: Policy > Assignments > Assign policy._
 | Non-compliance messages | Non-compliance message | Resources must be in UK South or UK West. See the cloud standard, section 4. | Shown in the error when the policy blocks someone, so they know why and what to do. |
 
 The tests after you create it: A developer deploys a VM to West Europe in sub-prod; A new subscription is added under mg-landingzones; A developer tries a preview service in the sandbox; Finance creates a storage account in UK South.
+
+### Budget for sub-prod
+
+_Microsoft Azure portal: Cost Management > Budgets > Add._
+
+**The brief:** Finance has approved £2,000 a month for everything in sub-prod. Warn the platform team when actual spend passes 80%, warn them early if the month is forecast to go over, and run the FinOps action group on that forecast. Budgets never stop anything, so the alerts must reach people who can act.
+
+| Page | Setting | Set it to | Why |
+|---|---|---|---|
+| Create a budget | Scope | Subscription: sub-prod | The budget counts the cost of everything under its scope, and nothing outside it. |
+| Create a budget | Name | budget-sub-prod-monthly |  |
+| Create a budget | Reset period | Monthly |  |
+| Create a budget | Amount | 2000 | In the billing currency. Costs are compared with the budget about once a day, so an alert can come a day after the spend. |
+| Set alerts | Alert condition: Actual, % of budget | 80 | Fires when the spend so far passes this share of the budget. At 100%, the money has already gone. |
+| Set alerts | Alert condition: Forecasted | Ticked: Add a Forecasted alert at 100% of budget | Fires when the month is on course to go over, often weeks before the actual spend does. |
+| Set alerts | Action group (forecasted alert) | ag-finops: email FinOps and post to their Teams channel | An action group can email, text, call a webhook or start an automation runbook, for example one that shuts down dev VMs. |
+| Set alerts | Alert recipients (email) | platform-team@contoso.co.uk | Use a team mailbox, so alerts still arrive when someone is away or leaves. |
+
+The tests after you create it: Day 8: the forecast says the month will end at 140%; Day 12: a forgotten load test pushes actual spend to 85%; A developer builds VMs in a new resource group in sub-prod; The person who gets the alerts leaves the company.
 
 Other ways to do it: **Bicep**, Azure's own infrastructure as code: the same resource group, tags, locks and policy assignments every time. **Azure landing zones**, Microsoft's reference designs for management groups, policies, logging and networking. **Azure Resource Graph**, Queries every resource in every subscription in seconds, with KQL. **Terraform**, Infrastructure as code from HashiCorp, with a provider for Azure.
 
@@ -110,7 +129,7 @@ Other ways to do it: **Azure Storage Explorer**, A free desktop app to browse an
 
 ## Network
 
-Build the virtual network the servers live in, then open only what each tier needs. Pick ranges that will not clash, keep servers off the internet, give admins a safe way in, and write rules that let in exactly the right traffic.
+Build the virtual network the servers live in, then open only what each tier needs: ranges that will not clash, servers off the internet, a safe way in for admins, rules that let in exactly the right traffic, and private paths to the services the apps use.
 
 ### Azure virtual network
 
@@ -153,11 +172,28 @@ _Microsoft Azure portal: Network security groups > nsg-web-prod > Inbound securi
 
 The tests after you create it: An internet scanner tries the servers on 443 and 3389; The application gateway's health probe checks the servers; A compromised VM in snet-data tries the web servers; An auditor asks why the rule exists.
 
+### Private endpoint for storage
+
+_Microsoft Azure portal: Private Link Center > Private endpoints > Create, then stfinarchprod01 > Networking._
+
+**The brief:** The finance app in vnet-prod reads invoices from the blob service of stfinarchprod01. Give the account a private address in vnet-prod, make its usual name resolve to that address inside the network, then turn off public network access so it cannot be reached from the internet at all.
+
+| Page | Setting | Set it to | Why |
+|---|---|---|---|
+| Basics | Name | pe-stfinarchprod01-blob |  |
+| Basics | Region | UK South | A private endpoint must be in the same region as its virtual network. |
+| Resource | Target sub-resource | blob | Each storage service has its own endpoint and its own DNS name. The app reads blobs, so it needs blob; dfs is the Data Lake endpoint. |
+| Virtual Network | Virtual network and subnet | vnet-prod / snet-pe | The endpoint takes an address from this subnet. Many teams keep endpoints in a subnet of their own, which keeps addresses and rules tidy. |
+| DNS | Integrate with private DNS zone | Yes: privatelink.blob.core.windows.net, linked to vnet-prod | The zone holds a record for the endpoint, so stfinarchprod01.blob.core.windows.net resolves to the private address inside vnet-prod. Without it, the name still resolves to the public address. |
+| Storage account networking | Public network access | Disabled | Disabled means only private endpoints can reach the account. Admins browsing it in the portal need a private path too. |
+
+The tests after you create it: On the app VM, someone runs nslookup stfinarchprod01.blob.core.windows.net; The finance app reads an invoice; Someone on the internet tries the account with a leaked SAS token; An admin browses the container in the portal from home.
+
 Other ways to do it: **Azure Network Watcher**, IP flow verify, next hop and connection troubleshoot: why a packet was allowed or blocked. **Virtual network flow logs**, Record allowed and denied traffic through the network. **Azure Virtual Network Manager**, Manages connectivity and security admin rules across many virtual networks.
 
 ## Compute
 
-Create virtual machines that are right-sized, off the internet, encrypted, patched and backed up, with a managed identity, then make sure the right person hears when one struggles.
+Create virtual machines that are right-sized, off the internet, encrypted and patched, with a managed identity. Back them up where no attacker can delete the backups, and make sure the right person hears when one struggles.
 
 ### Azure virtual machine
 
@@ -203,11 +239,33 @@ _Microsoft Azure portal: Monitor > Alerts > Create an alert rule._
 
 The tests after you create it: Month end: CPU sits at 92% for 40 minutes; The nightly backup pushes CPU to 99% for 3 minutes; At 02:00 a runaway process holds CPU at 100% for an hour; The load passes and CPU drops to 30%.
 
+### Backup for the Finance server
+
+_Microsoft Azure portal: Recovery Services vaults > rsv-fin-prod > Properties and Backup policies > Add._
+
+**The brief:** Protect vm-finrep-prd01. Finance needs a restore point every 4 hours, daily points kept 30 days and month-end points kept a year. Attackers who steal a backup admin's account must not be able to delete the backups, and you must be able to restore in UK West whenever UK South is down.
+
+| Page | Setting | Set it to | Why |
+|---|---|---|---|
+| Vault properties | Backup storage redundancy | Geo-redundant | Set it before the first item is protected: it cannot be changed afterwards. Only a geo-redundant vault keeps a copy in the paired region. |
+| Vault properties | Cross Region Restore | Ticked: Enable Cross Region Restore | Without it, you can use the copy in the paired region only after Microsoft declares an outage. With it, whenever you choose. |
+| Vault properties | Soft delete | Enabled and always-on, 14 days | Deleted backups are kept for 14 to 180 days. Always-on means nobody, not even a Global Administrator, can turn it off or shorten it. |
+| Vault properties | Immutability | Enabled and locked | An immutable vault refuses anything that would lose recovery points before they expire. Locking it is irreversible. |
+| Vault properties | Multi-user authorisation | Ticked: Protect with a Resource Guard owned by the security team | Critical operations, such as disabling soft delete or cutting retention, then need approval from the Resource Guard's owner. |
+| Policy | Policy sub type | Enhanced: several times a day | The Enhanced policy can back up as often as every 4 hours and keeps instant restore snapshots in zone-redundant storage. |
+| Policy | Schedule | Every 4 hours |  |
+| Policy | Retain instant recovery snapshots (days) | 7 | Restores from these snapshots take minutes; older points come from the vault and take longer. Standard keeps 1 to 5 days, Enhanced 1 to 30. |
+| Retention | Retention of daily backup point (days) | 30 |  |
+| Retention | Retention of monthly backup point | Ticked: Keep the last backup of each month |  |
+| Retention | Monthly points kept (months) | 12 |  |
+
+The tests after you create it: Attackers with a stolen backup admin account try to delete every backup; UK South has a regional outage; Finance asks how much work they could lose at most; Audit asks for the server as it was at the end of March, nine months ago.
+
 Other ways to do it: **Azure Update Manager**, Assesses missing patches every day and installs them in maintenance windows. **Azure Backup**, Backs up VMs on a schedule and keeps copies for a set time. **Microsoft Defender for Servers**, Vulnerability assessment and endpoint protection for servers.
 
 ## Secrets
 
-Store an app's database password in Key Vault. Decide who can read it, how it is rotated, how deletes are recovered and how reads are logged.
+Keep passwords and keys out of code. Store an app's database password in Key Vault, decide who can read it and how it rotates, and encrypt data with a key Finance controls.
 
 ### Azure Key Vault
 
@@ -230,6 +288,26 @@ _Microsoft Azure portal: Key vaults > Create a key vault._
 | Monitoring | Expiry | Ticked: Azure Policy: secrets must have an expiration date; alert 30 days before | An expiry date is a reminder built into the secret. Event Grid can alert before it arrives. |
 
 The tests after you create it: The app starts and reads its password; A developer tries to read the production password; A compromised admin deletes and purges the vault; Auditors ask who read the password last month.
+
+### Customer-managed key for storage
+
+_Microsoft Azure portal: Key vaults > kv-fin-prod > Keys > Generate/Import, then stfinarchprod01 > Encryption._
+
+**The brief:** Audit wants stfinarchprod01 encrypted with a key Finance controls, rotated at least every year, with no way for the key to be purged by mistake. Create the key in kv-fin-prod and point the storage account at it through its managed identity, with no more access than encryption needs.
+
+| Page | Setting | Set it to | Why |
+|---|---|---|---|
+| Key vault | Purge protection on kv-fin-prod | Ticked: Enable purge protection | Azure Storage only accepts a key from a vault with soft delete and purge protection on. Once on, purge protection cannot be turned off. |
+| Create a key | Name | cmk-stfinarchprod01 |  |
+| Create a key | Key type | RSA |  |
+| Create a key | RSA key size | 3072 | Azure Storage supports all three sizes. |
+| Rotation policy | Automatic rotation | Ticked: Enable auto rotation | Key Vault creates a new version of the key on a schedule you set. |
+| Rotation policy | Rotation time: days after creation | 365 |  |
+| Storage account encryption | Identity type | System-assigned: stfinarchprod01 | The storage account uses this managed identity to reach the key. A user-assigned identity is needed when you set the key while creating the account. |
+| Storage account encryption | Role for the identity on kv-fin-prod | Key Vault Crypto Service Encryption User | Key Vault Crypto Service Encryption User lets it read the key and wrap and unwrap with it, and nothing else. |
+| Storage account encryption | Key version | Automatically update the key version | With automatic updates, Azure Storage checks the vault once a day and moves to the newest version. Wait 24 hours before disabling an old version. |
+
+The tests after you create it: A year later, the key rotates; An attacker with admin rights deletes the key and tries to purge it; The auditor asks who can use the key.
 
 Other ways to do it: **Managed identities**, Let apps sign in to Azure services with no secret at all. **Key Vault references**, App Service and Azure Functions read secrets straight from Key Vault. **Key Vault events**, A SecretNearExpiry event in Event Grid can start a function that rotates the password. **Secret scanning**, GitHub and Azure DevOps can block pushes that contain keys.
 
