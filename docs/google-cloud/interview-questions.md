@@ -162,3 +162,17 @@ A rotation schedule only sends a SECRET_ROTATE message to the secret's Pub/Sub t
 
 Grant Secret Manager Secret Accessor on the individual secret to the workload's service account, not on the project. Remember that Owner on the project can read every secret too (Editor and Viewer cannot). Turn on Data Access audit logs, off by default, to see reads.
 
+## Troubleshooting
+
+**Someone gets 403 opening files in a bucket they can see in the console. How do you work the ticket?**
+
+I read the error and the Data Access log: the message names the missing permission, such as storage.objects.get. Policy Troubleshooter tells me which binding would grant it. Usually the group has a project role that does not include object reads, so I grant Storage Object Viewer on the bucket to the group. If VPC Service Controls or a deny policy is involved, the log says so.
+
+**A VM with no external IP cannot reach the internet. Walk me through it.**
+
+Without an external IP the only way out is Cloud NAT, so I check that a NAT gateway exists for the region and that it serves the VM's subnet. Then egress firewall rules, including any deny at a higher priority, and that the default route is still there. Connectivity Tests checks the path. Private Google Access only covers Google APIs.
+
+**A change fails with FAILED_PRECONDITION and a constraint name. What do you do?**
+
+It is an organisation policy, whatever role the person has. I read the constraint, check the effective policy with gcloud org-policies describe --effective, and change the request to comply. If there is a real need, I ask for an exception at the lowest folder or project, with an end date.
+

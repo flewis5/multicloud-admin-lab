@@ -162,3 +162,17 @@ Turn on EBS encryption by default in each Region, with the aws/ebs key or a cust
 
 For RDS, Aurora or Redshift, managed rotation. Otherwise a Lambda rotation function that creates a new password, sets it on the database, tests it and marks the new version current. Apps read the secret at runtime, so nothing is redeployed.
 
+## Troubleshooting
+
+**Someone can list objects in a bucket but gets AccessDenied opening one. How do you work the ticket?**
+
+I read the CloudTrail event or the error: it says which kind of policy decided. "No identity-based policy allows" usually means the permission set allows s3:GetObject on the bucket ARN instead of the object ARNs. I fix the resource to bucket/prefix/*, and I check the bucket policy and, with SSE-KMS, the key policy too.
+
+**An instance in a private subnet cannot reach the internet. Walk me through it.**
+
+I check the route table of the instance's subnet sends 0.0.0.0/0 to a NAT gateway, then that the NAT gateway sits in a public subnet whose route table goes to the internet gateway. Then security group outbound rules and network ACL return ports. Reachability Analyzer checks the whole path, and flow logs show whether traffic comes back.
+
+**A call fails with an explicit deny you did not write. Where do you look?**
+
+The message says which kind of policy: a service control policy, a resource control policy, a resource-based policy or a permissions boundary. SCPs live on the root or OUs in AWS Organizations and cap even administrators, so giving more permissions will not help. I read the guardrail, design within it, or take a business case to its owners.
+

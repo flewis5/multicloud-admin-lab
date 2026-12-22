@@ -24,3 +24,7 @@ credentials.json
 Thumbs.db
 .vscode/
 .idea/
+
+# Working notes and local test files
+PLAN*.md
+tests/

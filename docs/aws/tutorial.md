@@ -193,9 +193,11 @@ You can find your way round. Now do the everyday jobs on your own, with the chec
 
 **Read** ([academy notes](academy.md)): The cloud model, regions and the hierarchy; Identity: people, groups and workload identities; Access control: role, scope and inheritance; Storage services, redundancy and cost; Day-to-day operations.
 
-**Build** ([missions](missions.md)): A new AWS account in the right place; Production is not a sandbox; Your first S3 bucket; Tag the bucket, cut the bill; Your first VPC; A security group that lets the world in; Your first EC2 instance; No key pairs, no open ports; Right-size the instance; Your first secret in Secrets Manager; Developers out of production secrets; A safe first day; A role, not an access key; S3 full access for one upload; Developers are not admins in production; Every bucket, or just the archive?; No new IAM users, even for admins; Check first, then build; Sign in with SSO, then check who you are.
+**Build** ([missions](missions.md)): A new AWS account in the right place; Production is not a sandbox; Your first S3 bucket; Tag the bucket, cut the bill; Your first VPC; A security group that lets the world in; Your first EC2 instance; No key pairs, no open ports; Right-size the instance; Your first secret in Secrets Manager; Developers out of production secrets; A safe first day; A role, not an access key; S3 full access for one upload; Developers are not admins in production; Every bucket, or just the archive?; No new IAM users, even for admins; Check first, then build; Sign in with SSO, then check who you are; First tickets of the shift.
 
 **Fix** ([fault tickets](fault-tickets.md)): create-bucket fails with a location error; Cannot save a public bucket policy; A new starter sees no accounts in the portal; An analyst signed in with only a password.
+
+**Troubleshoot** ([troubleshooting lab](troubleshooting.md)): Finance can list the reports but cannot open one; Session Manager will not connect to the new instance.
 
 **Type** ([command line](cli.md)): Sign in through IAM Identity Center; Check who you are; Lock out public access; Keep every version; Encrypt every new EBS volume.
 
@@ -205,11 +207,13 @@ You can build. Now choose well, and run the day to day.
 
 **By the end of this stage you can** choose storage classes, security groups and permission sets well, handle joiners and leavers in IAM Identity Center, keep secrets in Secrets Manager, and do routine jobs from the command line.
 
-**Read** ([academy notes](academy.md)): Storage security: the five locks; Guardrails and cost control; AWS from the top: Organizations, OUs and accounts; VPC networking: subnets, security groups and endpoints; EC2, Systems Manager and Secrets Manager.
+**Read** ([academy notes](academy.md)): Storage security: the five locks; Guardrails and cost control; AWS from the top: Organizations, OUs and accounts; VPC networking: subnets, security groups and endpoints; EC2, Systems Manager and Secrets Manager; Troubleshooting in AWS: evidence first.
 
 **Build** ([missions](missions.md)): No more IAM users; Root recovery that outlives a leaver; A key security controls; "Just make it public for the supplier"; The KMS bill is bigger than the storage; Survive an Availability Zone outage; The NAT gateway bill; Prove what talked to what; IMDSv2 only; The wrong instance terminated; The Finance key, and a policy on the secret; Principal star on a secret; A hostile leaver; Admin on production, only when needed; Who can assume it?; A cap that sticks; Auditors see settings, not data; Power users in production; Harden EC2 from the command line.
 
 **Fix** ([fault tickets](fault-tickets.md)): Full S3 access, still Access Denied; Disabled at 15:02, still in AWS at 17:30; The server never appears in Session Manager; The window closed at 04:00, he was working at 09:30.
+
+**Troubleshoot** ([troubleshooting lab](troubleshooting.md)): Private instances cannot reach the internet after the rebuild; Developers cannot launch anything in the second Region.
 
 **Type** ([command line](cli.md)): Create the bucket in the right region; Tag the bucket for Finance; Require IMDSv2 on a running instance; Store a secret with your own KMS key.
 
@@ -223,9 +227,11 @@ You design and defend.
 
 **Read** ([academy notes](academy.md)): Privileged access: temporary elevated access; IAM in AWS: roles, policies and boundaries.
 
-**Build** ([missions](missions.md)): Keep everything in eu-west-2; A production account, end to end; Write once, read instantly, pay less; The archive bucket, end to end; A VPC the office can reach; Hardened from the first boot; Rotate, record and restrict; Every door, not just the front one; Elevation that ends when it says; The export job, done properly; Guardrails that beat administrators; Only the platform team deletes the archive; After the incident; Close the findings before the audit.
+**Build** ([missions](missions.md)): Keep everything in eu-west-2; A production account, end to end; Write once, read instantly, pay less; The archive bucket, end to end; A VPC the office can reach; Hardened from the first boot; Rotate, record and restrict; Every door, not just the front one; Elevation that ends when it says; The export job, done properly; Guardrails that beat administrators; Only the platform team deletes the archive; After the incident; Close the findings before the audit; Locked out by our own controls.
 
 **Fix** ([fault tickets](fault-tickets.md)): A three-day link died after an hour; Allowed by the security group, still blocked; An access key still working after the leaver.
+
+**Troubleshoot** ([troubleshooting lab](troubleshooting.md)): Reports fail since the bucket moved to our own KMS key.
 
 **Type** ([command line](cli.md)): Encrypt with your own KMS key; Share one file for three days; Find who deleted a bucket.
 
@@ -240,6 +246,8 @@ You put it all together, and can prove it.
 **Build** ([missions](missions.md)): An account, then the bucket; Guardrails that hold; Capstone: the Finance archive, end to end; A server with no door to the internet; A secret only the export job can read; No access keys anywhere; Elevation that leaves with the leaver; Leavers, standing access and incidents, from the command line.
 
 **Fix** ([fault tickets](fault-tickets.md)): The leaver deny policy stopped nobody.
+
+**Troubleshoot** ([troubleshooting lab](troubleshooting.md)): Nobody can change the backup bucket any more.
 
 **Type** ([command line](cli.md)): List everything a leaver can still open; Remove the standing admin assignment.
 

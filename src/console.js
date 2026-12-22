@@ -84,7 +84,7 @@ function conView(g) {
   return `<div class="page">${missionBar()}
     <div class="bhead"><div><h1>${esc(T.h1)}</h1><p class="sub">${esc(T.sub)}</p></div></div>
     <div class="seg conpick" role="group" aria-label="Screen">${groupProds(g).map(x => `<button class="${p === x ? 'on' : ''}" data-a="cProv" data-p="${x}"><span class="pdot ${CON_DOT[CON[x].cloud]}"></span> ${esc(CON[x].label)}${S.done['con:' + x] ? ' ✓' : ''}</button>`).join('')}</div>
-    <div class="status info" style="margin-top:12px"><b>The brief:</b> ${esc(loc(P.brief))}</div>
+    <div class="status info" style="margin-top:12px"><b>The brief:</b> ${esc(loc(P.brief))} <button class="linkb" data-a="vGo" data-id="w:${p}">${icon('play')} Watch the walkthrough</button></div>
     <div class="con"><div class="conbar"><b>${esc(P.title)}</b><span class="crumb">${esc(P.crumb)}</span><span class="pill info sim">Simulation: not connected</span></div>${body}</div>
     <section class="block" style="margin-top:22px"><h2>Other ways to do it</h2><p class="sub">The console is the best way to learn. At scale, teams also use these.</p>
       <div class="scroll"><table><thead><tr><th>Tool</th><th>What it does</th><th>When it helps</th></tr></thead><tbody>${T.tools.map(v => `<tr><td><b>${esc(v[0])}</b></td><td>${esc(v[1])}</td><td>${esc(v[2])}</td></tr>`).join('')}</tbody></table></div></section>

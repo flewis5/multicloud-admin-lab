@@ -1,21 +1,23 @@
 // ---- missions.js ----
 // Client missions. Checks: conOk p, conRules p, conf p key 'a|b', conHas p key v, conNot p key v, conMin p key n, conMax p key n, conLen p key n, conFld p key (no issue on that field),
-// conMade p (the screen was created or saved), can cloud who act scope true|false, accRisk cloud 'bad'|'any', accSet cloud key true|false, accNo cloud who role, accB cloud who role scope (that exact assignment exists), cli taskId. The last item of each check is its text.
+// conMade p (the screen was created or saved), can cloud who act scope true|false, accRisk cloud 'bad'|'any', accSet cloud key true|false, accNo cloud who role, accB cloud who role scope (that exact assignment exists), cli taskId, trb caseId (a troubleshooting lab case closed). The last item of each check is its text.
 // A mission uses one screen (con) or several (cons, with setup.cons and sol.cons keyed by screen). A lesson is a mission with steps.
 const mCons = m => m.cons || (m.con ? [m.con] : []);
 function missionState(m, which) {
   const s = m.setup || {}; const cons = mCons(m);
   const conForm = (p, o) => Object.assign(o && o.base === 'rec' ? conRec(p) : conDefaults(p), JSON.parse(JSON.stringify((o && o.set) || {})));
   const sc = s.cons || (m.con ? { [m.con]: s.con } : {});
-  const st = { con: Object.fromEntries(cons.map(p => [p, conForm(p, sc[p])])), made: {}, acc: null, cli: {} };
+  const st = { con: Object.fromEntries(cons.map(p => [p, conForm(p, sc[p])])), made: {}, acc: null, cli: {}, trb: {} };
   if (m.acc) st.acc = { [m.acc]: { b: JSON.parse(JSON.stringify(s.b || ACC[m.acc].start)), set: Object.assign({}, ACC[m.acc].setDef, s.set) } };
   (m.cli || []).forEach(id => { st.cli[id] = false; });
+  (m.trb || []).forEach(id => { st.trb[id] = false; });
   if (which === 'sol') {
     const o = m.sol || {}; const oc = o.cons || (m.con ? { [m.con]: o.con } : {});
     cons.forEach(p => { if (oc[p]) st.con[p] = conForm(p, oc[p]); });
     m.checks.filter(k => k[0] === 'conMade').forEach(k => { st.made[k[1]] = true; });
     if (m.acc) { if (o.b) st.acc[m.acc].b = JSON.parse(JSON.stringify(o.b)); if (o.set) Object.assign(st.acc[m.acc].set, o.set); }
     (m.cli || []).forEach(id => { st.cli[id] = true; });
+    (m.trb || []).forEach(id => { st.trb[id] = true; });
   }
   return st;
 }
@@ -40,6 +42,7 @@ function missionEval(m, st, C) {
       case 'accNo': ok = !!A && !A.b.some(x => x.w === k[2] && x.r === k[3]); break;
       case 'accB': ok = !!A && A.b.some(x => x.w === k[2] && x.r === k[3] && x.at === k[4]); break;
       case 'cli': ok = !!(st.cli && st.cli[k[1]]); break;
+      case 'trb': ok = !!(st.trb && st.trb[k[1]]); break;
     }
     return { ok, text: k[k.length - 1] };
   });

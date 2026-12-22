@@ -2,16 +2,16 @@
 
 Names follow the UK version of the lab (UK South, contoso.co.uk). Switch the lab to the US for East US names.
 
-60 client briefs for the Azure track. Start a mission in the Missions tab, work in the tab it names, and the checklist ticks itself. Hints and worked solutions are in the lab. [Back to the Azure track](README.md).
+62 client briefs for the Azure track. Start a mission in the Missions tab, work in the tab it names, and the checklist ticks itself. Hints and worked solutions are in the lab. [Back to the Azure track](README.md).
 
 | Level | Missions |
 |---|---|
-| Basic | 19 |
+| Basic | 20 |
 | Intermediate | 19 |
-| Advanced | 14 |
+| Advanced | 15 |
 | Expert | 8 |
 
-## Basic (19)
+## Basic (20)
 
 | # | Mission | Where | Client |
 |---|---|---|---|
@@ -34,6 +34,7 @@ Names follow the UK version of the lab (UK South, contoso.co.uk). Switch the lab
 | 17 | A public container on a private account | Access | Travel company, Manchester |
 | 18 | Your first az commands | CLI lab | Accountancy practice, London |
 | 19 | Check, then lock | CLI lab | School trust, Manchester |
+| 20 | First tickets of the shift | Troubleshooting lab | Finance team, London |
 
 ### Your first resource group
 
@@ -289,6 +290,20 @@ The brief:
 - Delete lock on the resource group
 
 > Locks can sit on a subscription, a resource group or a single resource, and they apply to everything below them.
+
+### First tickets of the shift
+
+_Basic, Troubleshooting lab. Finance team, London._
+
+Two tickets are waiting from Finance: a team that can see the archive but not open it, and a VM nobody can reach since last night's change. Close both, with evidence.
+
+The brief:
+
+- For each case: find the evidence
+- Name the cause
+- Fix it, and let the estate prove it
+
+> Read the log that recorded the failure before you change anything: it usually names the role or the rule.
 
 ## Intermediate (19)
 
@@ -568,7 +583,7 @@ The brief:
 
 > Assign roles at the vault, not the resource group, so the app reads only its own vault's secrets.
 
-## Advanced (14)
+## Advanced (15)
 
 | # | Mission | Where | Client |
 |---|---|---|---|
@@ -586,6 +601,7 @@ The brief:
 | 12 | User Access Administrator, given away | Access | Gym chain, London |
 | 13 | Public link, the safe way | CLI lab | Dental group, London |
 | 14 | Rebuild production from a script | CLI lab | Pharmacy chain, London |
+| 15 | After the platform changes | Troubleshooting lab | Invoicing platform, Manchester |
 
 ### Least privilege, and costs that land
 
@@ -788,6 +804,20 @@ The brief:
 - Delete lock
 
 > A script is the first step to infrastructure as code. Bicep or Terraform go further: they describe the end state and show what will change before it does.
+
+### After the platform changes
+
+_Advanced, Troubleshooting lab. Invoicing platform, Manchester._
+
+Two platform changes went in this week: key vaults moved to Azure RBAC, and storage moved behind private endpoints. Both broke something. Find out what, and fix it properly.
+
+The brief:
+
+- Fix the app that lost its secret
+- Make the job use the private endpoint
+- No shortcuts that undo the changes
+
+> When a platform change breaks an app, fix the gap the change exposed, not the change.
 
 ## Expert (8)
 

@@ -2,16 +2,16 @@
 
 Names follow the UK version of the lab (Europe (London), eu-west-2, contoso.co.uk). Switch the lab to the US for us-east-1 names.
 
-60 client briefs for the AWS track. Start a mission in the Missions tab, work in the tab it names, and the checklist ticks itself. Hints and worked solutions are in the lab. [Back to the AWS track](README.md).
+62 client briefs for the AWS track. Start a mission in the Missions tab, work in the tab it names, and the checklist ticks itself. Hints and worked solutions are in the lab. [Back to the AWS track](README.md).
 
 | Level | Missions |
 |---|---|
-| Basic | 19 |
+| Basic | 20 |
 | Intermediate | 19 |
-| Advanced | 14 |
+| Advanced | 15 |
 | Expert | 8 |
 
-## Basic (19)
+## Basic (20)
 
 | # | Mission | Where | Client |
 |---|---|---|---|
@@ -34,6 +34,7 @@ Names follow the UK version of the lab (Europe (London), eu-west-2, contoso.co.u
 | 17 | No new IAM users, even for admins | Access | Retail chain, London |
 | 18 | Check first, then build | CLI lab | Translation agency, London |
 | 19 | Sign in with SSO, then check who you are | CLI lab | Accountancy practice, London |
+| 20 | First tickets of the shift | Troubleshooting lab | Finance team, London |
 
 ### A new AWS account in the right place
 
@@ -290,6 +291,20 @@ The brief:
 - Account and role confirmed
 
 > aws sso login caches short-lived credentials for the profile. When they expire, you sign in again: there is no key to leak.
+
+### First tickets of the shift
+
+_Basic, Troubleshooting lab. Finance team, London._
+
+Two tickets from Finance: reports that list but will not open, and a new instance Session Manager cannot see. Close both, with evidence.
+
+The brief:
+
+- For each case: find the evidence
+- Name the cause
+- Fix it, and let the estate prove it
+
+> AccessDenied messages say which kind of policy decided. Read that part first.
 
 ## Intermediate (19)
 
@@ -566,7 +581,7 @@ The brief:
 
 > Both settings have account-level defaults per Region. Set them in every Region you use, and let AWS Config flag anything that drifts.
 
-## Advanced (14)
+## Advanced (15)
 
 | # | Mission | Where | Client |
 |---|---|---|---|
@@ -584,6 +599,7 @@ The brief:
 | 12 | Only the platform team deletes the archive | Access | Bank, London |
 | 13 | After the incident | CLI lab | Payroll bureau, Manchester |
 | 14 | Close the findings before the audit | CLI lab | Payroll bureau, London |
+| 15 | Locked out by our own controls | Troubleshooting lab | Platform team, Manchester |
 
 ### Keep everything in eu-west-2
 
@@ -784,6 +800,20 @@ The brief:
 - Password moved to Secrets Manager with the Finance key
 
 > Keep the commands you ran with the ticket. Auditors trust a change record that shows exactly what was done.
+
+### Locked out by our own controls
+
+_Advanced, Troubleshooting lab. Platform team, Manchester._
+
+Two security controls have locked out the people who need the data: a new KMS key and a contractor's bucket policy. Restore access the controlled way.
+
+The brief:
+
+- The reporting job reads its data again
+- The backup bucket can be changed again
+- No standing root credentials
+
+> Resource policies, key policies and bucket policies can deny even administrators. Know the recovery path before you need it.
 
 ## Expert (8)
 

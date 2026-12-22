@@ -194,9 +194,11 @@ You can find your way round. Now do the everyday jobs on your own, with the chec
 
 **Read** ([academy notes](academy.md)): The cloud model, regions and the hierarchy; Identity: people, groups and workload identities; Access control: role, scope and inheritance; Storage services, redundancy and cost; Day-to-day operations.
 
-**Build** ([missions](missions.md)): A project ID you will live with; Labels billing can read; Off the free trial; A bucket that stays in the UK; Pay less for old files; Multi-region is not the answer; Custom mode, not automatic; SSH open to the world; Your first Compute Engine VM; Not the default service account; Your first secret in Secret Manager; Developers cannot read production passwords; A safe first day; A service account with a clear job; No key files in the repository; Goodbye, Editor; Key Admin is not a developer role; Finance can read, nothing is lost; Swap Editor for something smaller.
+**Build** ([missions](missions.md)): A project ID you will live with; Labels billing can read; Off the free trial; A bucket that stays in the UK; Pay less for old files; Multi-region is not the answer; Custom mode, not automatic; SSH open to the world; Your first Compute Engine VM; Not the default service account; Your first secret in Secret Manager; Developers cannot read production passwords; A safe first day; A service account with a clear job; No key files in the repository; Goodbye, Editor; Key Admin is not a developer role; Finance can read, nothing is lost; Swap Editor for something smaller; First tickets of the shift.
 
 **Fix** ([fault tickets](fault-tickets.md)): Bucket creation refused; A project was deleted by mistake; The batch job cannot reach Cloud Storage; The Cloud Run service cannot read its secret.
+
+**Troubleshoot** ([troubleshooting lab](troubleshooting.md)): The auditor cannot be given access to the bucket; SSH through IAP times out on the batch VM.
 
 **Type** ([command line](cli.md)): Point gcloud at the project; Let Finance read the bucket; Remove a basic role; Keep old versions.
 
@@ -206,11 +208,13 @@ You can build. Now choose well, and run the day to day.
 
 **By the end of this stage you can** choose locations, firewall rules and roles well, handle joiners and leavers in Cloud Identity, keep secrets in Secret Manager, and do routine jobs from the command line.
 
-**Read** ([academy notes](academy.md)): Storage security: the five locks; Guardrails and cost control; Google Cloud from the top: organisation, folders and projects; VPC networking: firewall rules, IAP, Cloud NAT; Compute Engine and Secret Manager.
+**Read** ([academy notes](academy.md)): Storage security: the five locks; Guardrails and cost control; Google Cloud from the top: organisation, folders and projects; VPC networking: firewall rules, IAP, Cloud NAT; Compute Engine and Secret Manager; Troubleshooting in Google Cloud: evidence first.
 
 **Build** ([missions](missions.md)): In the right folder; CVs must never be public; Security wants its own key; Owner, just to open a tunnel; Private VMs that can still reach Google; SSH access that leaves with the person; Backups and a safety catch; Boot integrity for the batch server; A reminder to rotate; Reads on the record; Keys that cannot be phished; A hostile leaver; No standing Owner; Who can act as the job?; Editor for an export job; The dashboard viewers can read contracts; allUsers on the archive; A protected project from the command line; The database password, kept in London.
 
 **Fix** ([fault tickets](fault-tickets.md)): Cannot make a bucket public for a supplier; A vendor tool wants a service account key; SSH through IAP fails for every VM; The grant request expired, and nobody saw it.
+
+**Troubleshoot** ([troubleshooting lab](troubleshooting.md)): Batch VMs cannot download the vendor's update; The pipeline cannot create a service account key.
 
 **Type** ([command line](cli.md)): Create the project in the Finance folder; Create a private bucket; Protect the project from deletion; Let IAP reach the VMs for SSH; Keep a secret in one region.
 
@@ -224,9 +228,11 @@ You design and defend.
 
 **Read** ([academy notes](academy.md)): Privileged access: Privileged Access Manager; IAM in Google Cloud: roles, service accounts and federation.
 
-**Build** ([missions](missions.md)): Secure by default, on an older organisation; Viewers are not readers; Ready for the data protection audit; No external IPs, ever; A network the regulator will sign off; Assume the app gets owned; Residency, rollback and least privilege; Approval and least privilege; Keyless, and staying that way; No more key files, for anyone; Edit, but never delete; Everything granted at the organisation; A private VM admins can still reach; Share one file, then get one back.
+**Build** ([missions](missions.md)): Secure by default, on an older organisation; Viewers are not readers; Ready for the data protection audit; No external IPs, ever; A network the regulator will sign off; Assume the app gets owned; Residency, rollback and least privilege; Approval and least privilege; Keyless, and staying that way; No more key files, for anyone; Edit, but never delete; Everything granted at the organisation; A private VM admins can still reach; Share one file, then get one back; The month-end run.
 
 **Fix** ([fault tickets](fault-tickets.md)): A Viewer downloaded a contract; A web server could have deleted the database; A restored account came back as an admin.
+
+**Troubleshoot** ([troubleshooting lab](troubleshooting.md)): The rebuilt batch VM cannot read its secret.
 
 **Type** ([command line](cli.md)): Share one file for three days; Restore a deleted contract; Create a VM with no external IP.
 
@@ -241,6 +247,8 @@ You put it all together, and can prove it.
 **Build** ([missions](missions.md)): Guardrails first, then the bucket; Guardrails that hold; Capstone: the Finance archive, end to end; A VM nobody can reach from the internet; A secret only the export job can read; Not one service account key; Elevation that leaves with the leaver; Elevation, leavers and recovery, from the command line.
 
 **Fix** ([fault tickets](fault-tickets.md)): Grant approved, SSH still refused.
+
+**Troubleshoot** ([troubleshooting lab](troubleshooting.md)): The export broke when the data perimeter went live.
 
 **Type** ([command line](cli.md)): Create the break-fix entitlement; Find every role a leaver still holds.
 

@@ -162,3 +162,17 @@ Azure RBAC. It is the default for new vaults from API version 2026-02-01, works 
 
 Soft delete keeps deleted vaults and objects recoverable for 7 to 90 days, 90 by default and set at creation. Purge protection stops anyone purging them before that period ends and cannot be turned off once on. Services using customer-managed keys, such as Storage, need it.
 
+## Troubleshooting
+
+**Someone can see a storage account but cannot open the files in it. How do you work the ticket?**
+
+I read the storage log for the request first. AuthorizationPermissionMismatch means they signed in but have no data role; AuthorizationFailure points at the storage firewall; KeyBasedAuthenticationNotPermitted means Shared Key is off. Most often they have Reader, a management role, so I assign Storage Blob Data Reader to their group at the container, wait a few minutes, and check the log shows 200.
+
+**A new VM cannot reach the internet. Walk me through it.**
+
+I confirm the symptom from the VM, then check the path: does the subnet have an explicit way out, a NAT gateway, a load balancer outbound rule or a public IP? New virtual networks have private subnets, so there is no default outbound any more. Then NSG outbound rules, and any route table sending 0.0.0.0/0 to a firewall. The fix is usually a NAT gateway on the subnet.
+
+**A deployment fails with a deny you did not write. Where do you look?**
+
+RequestDisallowedByPolicy means Azure Policy denied it, and Owner does not bypass it. The error names the policy assignment and its scope, often a management group. I read what it allows, fix the request to comply, and only ask for an exemption when there is an approved reason.
+

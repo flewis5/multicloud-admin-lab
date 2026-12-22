@@ -1,6 +1,6 @@
 # 8/24 Elite Cloud Admin Lab: AWS sources and accuracy
 
-Facts in the AWS track were checked against the provider's documentation on 13 December 2026. Clouds change often: check the current page before you rely on a detail for a client.
+Facts in the AWS track were checked against the provider's documentation on 13 December 2026, and the handbook's limits, retirements and recent changes on 22 December 2026. Clouds change often: check the current page before you rely on a detail for a client.
 
 | Fact | Source |
 |---|---|
@@ -25,6 +25,11 @@ Facts in the AWS track were checked against the provider's documentation on 13 D
 | TEAM eligibility and approver policies: groups, accounts, permission sets, 1 to 8,000 hours, approval | [TEAM documentation: Eligibility and approver policies](https://aws-samples.github.io/iam-identity-center-team/docs/overview/policies.html) |
 | Ending active sessions and setting the access portal session duration in IAM Identity Center | [AWS Security Blog: Define a custom session duration and terminate active sessions](https://aws.amazon.com/blogs/security/define-a-custom-session-duration-and-terminate-active-sessions-in-iam-identity-center/) |
 | list-account-assignments-for-principal runs from the management account | [AWS CLI reference: list-account-assignments-for-principal](https://docs.aws.amazon.com/cli/latest/reference/sso-admin/list-account-assignments-for-principal.html) |
+| SCPs: 10 per root, OU or account, and 10,240 characters, since May 2026 | [AWS What's New: higher quotas for service control policies](https://aws.amazon.com/about-aws/whats-new/2026/05/aws-organizations-increased-scp-quotas/) |
+| OUs nest five levels under the root | [AWS docs: Quotas for AWS Organizations](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_reference_limits.html) |
+| S3: 10,000 general purpose buckets per account by default, up to 1 million | [AWS docs: General purpose bucket quotas](https://docs.aws.amazon.com/AmazonS3/latest/userguide/BucketRestrictions.html) |
+| MFA enforced for root users of every account type since June 2025 | [AWS What's New: MFA for root users across all account types](https://aws.amazon.com/about-aws/whats-new/2025/06/aws-iam-mfa-root-users-across-all-account-types) |
+| Security groups: 60 inbound and 60 outbound rules, 5 per network interface | [AWS docs: Amazon VPC quotas](https://docs.aws.amazon.com/vpc/latest/userguide/amazon-vpc-limits.html) |
 
 The consoles, the access checker and the terminal in the lab are simulations built from these sources. They show real setting names and real command syntax, but they do not cover every option, and nothing in the lab connects to a cloud.
 

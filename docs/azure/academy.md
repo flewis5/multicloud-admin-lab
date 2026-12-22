@@ -2,7 +2,7 @@
 
 Names follow the UK version of the lab (UK South, contoso.co.uk). Switch the lab to the US for East US names.
 
-13 short modules, in the order of the tutorial's stages. [Back to the Azure track](README.md).
+14 short modules, in the order of the tutorial's stages. [Back to the Azure track](README.md).
 
 ## Basic
 
@@ -227,6 +227,28 @@ Check yourself:
    <details><summary>Answer</summary>No: nobody can turn it off. Purge protection is irreversible by design.</details>
 3. In the portal, the Standard backup policy will not configure for a Trusted launch VM. Which policy type do you choose?
    <details><summary>Answer</summary>Enhanced. The portal backs up Trusted launch VMs with the Enhanced policy. Recent Azure CLI and PowerShell versions can also use Standard.</details>
+
+### Troubleshooting in Azure: evidence first
+
+Most Azure tickets are solved by reading the right log and comparing what is set with what should be set. Change one thing, then prove it worked with the same evidence that showed the fault.
+
+> **Think of it like this.** A doctor's appointment: symptoms first, then tests, then a diagnosis, then treatment, then a check that the treatment worked.
+
+- Read the whole error: the code, the time, the resource and the identity. RequestDisallowedByPolicy, AuthorizationFailed and AuthorizationPermissionMismatch each point somewhere different.
+- Check Service Health and Resource health first: sometimes it is Azure, not you.
+- The Activity log says who changed what. Resource logs say who used what. Sign-in logs say who got in.
+- For network faults, Network Watcher's IP flow verify and next hop name the rule or route that decides.
+- Compare with something that works: another VM, another subnet, another person.
+- Fix the cause at the smallest scope, then prove it with the same log, command or test.
+
+Check yourself:
+
+1. What should you do before changing anything?
+   <details><summary>Answer</summary>Read the error and find the evidence that explains it. Evidence first: a change made on a guess often hides the real cause.</details>
+2. A user can see a storage account but gets 403 AuthorizationPermissionMismatch on its files. What is missing?
+   <details><summary>Answer</summary>A data role such as Storage Blob Data Reader. Management roles show the account; reading blobs needs a data action from a data role.</details>
+3. How do you know the fix worked?
+   <details><summary>Answer</summary>The same evidence that showed the fault now shows success. Prove it with the same log line, command or test that showed the problem.</details>
 
 ## Advanced
 

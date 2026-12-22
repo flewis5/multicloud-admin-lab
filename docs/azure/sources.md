@@ -1,6 +1,6 @@
 # 8/24 Elite Cloud Admin Lab: Azure sources and accuracy
 
-Facts in the Azure track were checked against the provider's documentation on 13 December 2026. Clouds change often: check the current page before you rely on a detail for a client.
+Facts in the Azure track were checked against the provider's documentation on 13 December 2026, and the handbook's limits, retirements and recent changes on 22 December 2026. Clouds change often: check the current page before you rely on a detail for a client.
 
 | Fact | Source |
 |---|---|
@@ -26,6 +26,12 @@ Facts in the Azure track were checked against the provider's documentation on 13
 | PIM needs Microsoft Entra ID P2 or Microsoft Entra ID Governance licences | [Microsoft Learn: Start using Privileged Identity Management](https://learn.microsoft.com/entra/id-governance/privileged-identity-management/pim-getting-started) |
 | Allowed locations built-in policy, definition e56962a6-4747-49cd-b67b-bf8b01975c4c | [Microsoft Learn: Azure Policy built-in policy definitions](https://learn.microsoft.com/azure/governance/policy/samples/built-in-policies) |
 | NAT gateway takes precedence over instance-level public IPs and load balancer rules for outbound traffic | [Microsoft Learn: What is Azure NAT Gateway?](https://learn.microsoft.com/azure/nat-gateway/nat-overview) |
+| New virtual networks use private subnets after 31 March 2026: VMs need an explicit way out | [Microsoft Learn: Default outbound access in Azure](https://learn.microsoft.com/azure/virtual-network/ip-services/default-outbound-access) |
+| Basic SKU public IPs retired on 30 September 2025 | [Microsoft Learn: Upgrade a basic public IP address to Standard SKU](https://learn.microsoft.com/azure/virtual-network/ip-services/public-ip-basic-upgrade-guidance) |
+| NSG flow logs: none new after 30 June 2025, retired on 30 September 2027 | [Microsoft Learn: Migrate to virtual network flow logs](https://learn.microsoft.com/azure/network-watcher/nsg-flow-logs-migrate) |
+| 4,000 role assignments per subscription, a fixed limit | [Microsoft Learn: Troubleshoot Azure RBAC limits](https://learn.microsoft.com/azure/role-based-access-control/troubleshoot-limits) |
+| Management groups six levels below the root, 980 resource groups per subscription | [Microsoft Learn: Azure subscription and service limits](https://learn.microsoft.com/azure/azure-resource-manager/management/azure-subscription-service-limits) |
+| Azure status page for wide outages | [Microsoft Learn: Azure status overview](https://learn.microsoft.com/azure/service-health/azure-status-overview) |
 
 The consoles, the access checker and the terminal in the lab are simulations built from these sources. They show real setting names and real command syntax, but they do not cover every option, and nothing in the lab connects to a cloud.
 

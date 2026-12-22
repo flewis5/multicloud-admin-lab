@@ -2,7 +2,7 @@
 
 Names follow the UK version of the lab (London, europe-west2, contoso.co.uk). Switch the lab to the US for us-east1 names.
 
-13 short modules, in the order of the tutorial's stages. [Back to the Google Cloud track](README.md).
+14 short modules, in the order of the tutorial's stages. [Back to the Google Cloud track](README.md).
 
 ## Basic
 
@@ -227,6 +227,28 @@ Check yourself:
    <details><summary>Answer</summary>Sends SECRET_ROTATE to the secret's Pub/Sub topics. You build what happens next, for example a function that adds the new version.</details>
 3. Why give a VM its own service account?
    <details><summary>Answer</summary>So its token has only the roles that workload needs. Any code on the VM can use the VM's service account, so keep it narrow.</details>
+
+### Troubleshooting in Google Cloud: evidence first
+
+Most Google Cloud tickets are solved by reading the right audit log and comparing what is set with what should be set. Change one thing, then prove it worked with the same evidence that showed the fault.
+
+> **Think of it like this.** A doctor's appointment: symptoms first, then tests, then a diagnosis, then treatment, then a check that the treatment worked.
+
+- Read the whole error: the status, the permission, the constraint and the principal. PERMISSION_DENIED and FAILED_PRECONDITION point somewhere different.
+- Check the Google Cloud status page and Personalized Service Health first.
+- Admin Activity audit logs say who changed what. Data Access logs say who read what, where they are turned on.
+- Policy Troubleshooter explains IAM decisions; Connectivity Tests explain network paths.
+- Compare with something that works: another VM, another subnet, another service account.
+- Fix the cause at the smallest scope, then prove it with the same log, command or test.
+
+Check yourself:
+
+1. What should you do before changing anything?
+   <details><summary>Answer</summary>Read the error and find the evidence that explains it. Evidence first: a change made on a guess often hides the real cause.</details>
+2. A request fails with FAILED_PRECONDITION and names a constraint. What decided it?
+   <details><summary>Answer</summary>An organisation policy. FAILED_PRECONDITION with a constraint means an organisation policy stopped it, whatever the role.</details>
+3. How do you know the fix worked?
+   <details><summary>Answer</summary>The same evidence that showed the fault now shows success. Prove it with the same log line, command or test that showed the problem.</details>
 
 ## Advanced
 

@@ -24,6 +24,7 @@ const ICONS = {
   cloud: 'M7 18h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.3 9.3 4.4 4.4 0 0 0 7 18z',
   shield: 'M12 3l8 3v6c0 4.6-3.4 8.3-8 9-4.6-.7-8-4.4-8-9V6z',
   copy: 'M8 8h12v12H8z M4 16V4h12',
+  search: 'M10.5 3a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15z M16 16l5 5',
   check: 'M5 12l5 5 9-10',
   users: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z M2 20a7 7 0 0 1 14 0 M16 4a3.5 3.5 0 0 1 0 7 M18 13.5a6.5 6.5 0 0 1 4 6.5',
   alert: 'M12 3l10 18H2z M12 10v5 M12 18h.01',
@@ -77,7 +78,7 @@ function freshState() {
     daily: { rb: 'rb1', cloud: 'az', done: {} },
     mission: null, missionsDone: {}, tickets: {}, quiz: {}, iv: {}, mod: 'm1', ivTopic: 'all', done: {}, hint: {}, solShown: {},
     mLevel: 'all', mArea: 'all', mHide: false, tLevel: 'all', tProv: 'all', tHide: false,
-    bg: 'default', bgCustom: '#2f5fd0', bx: { i: 0 }, tut: {} };
+    bg: 'default', bgCustom: '#2f5fd0', bx: { i: 0 }, tut: {}, hb: { q: '', sec: '' }, trb: {} };
 }
 let S = {};
 function load() {
@@ -87,7 +88,7 @@ function load() {
     if (raw) {
       const v = JSON.parse(raw); const f = freshState(); S = Object.assign(f, v);
       S.con = Object.assign(f.con, v.con || {}); S.con.pick = Object.assign(freshState().con.pick, (v.con || {}).pick || {});
-      S.acc = accMerge(v.acc); S.cli = Object.assign(f.cli, v.cli || {}); delete S.tr; S.daily = Object.assign(f.daily, v.daily || {}); S.bx = Object.assign(f.bx, v.bx || {});
+      S.acc = accMerge(v.acc); S.cli = Object.assign(f.cli, v.cli || {}); delete S.tr; S.daily = Object.assign(f.daily, v.daily || {}); S.bx = Object.assign(f.bx, v.bx || {}); S.hb = Object.assign(f.hb, v.hb || {});
     }
   } catch (e) { /* storage may be unavailable */ }
   if (!['az', 'gcp', 'aws'].includes(S.track)) S.track = null;
@@ -144,15 +145,15 @@ function progress() {
   const items = [S.done['basics:' + c], S.done['access:' + c], cliTrackDone(c)].concat(CON_ALL.filter(p => inTrack(prodTrack(p))).map(p => S.done['con:' + p]), trModules().map(modDone));
   const ls = trLessons(), ms = trMissions(), ts = trTickets();
   const lsd = ls.filter(m => S.missionsDone[m.id]).length, md = ms.filter(m => S.missionsDone[m.id]).length, tsd = ts.filter(t => S.tickets[t.id] === 'solved').length;
-  const rbd = RUNBOOKS.filter(r => rbDoneFor(r, c)).length;
-  return Math.round(100 * (items.filter(Boolean).length + 4 * part(lsd, ls.length) + 10 * part(md, ms.length) + 6 * part(tsd, ts.length) + 4 * part(rbd, RUNBOOKS.length)) / (items.length + 24));
+  const rbd = RUNBOOKS.filter(r => rbDoneFor(r, c)).length; const tcs = TRB_CASES.filter(x => x.track === c), tcd = tcs.filter(x => trbDoneId(x.id)).length;
+  return Math.round(100 * (items.filter(Boolean).length + 4 * part(lsd, ls.length) + 10 * part(md, ms.length) + 6 * part(tsd, ts.length) + 4 * part(rbd, RUNBOOKS.length) + 4 * part(tcd, tcs.length)) / (items.length + 28));
 }
 
 // ================= SHELL =================
-const TABS = [['start', 'Start here'], ['tutorial', 'Tutorial'], ['basics', 'Basics'], ['build', 'Build it'], ['storage', 'Storage'], ['network', 'Network'], ['compute', 'Compute'], ['secrets', 'Secrets'], ['identity', 'Identity & PIM'], ['access', 'Access'], ['cli', 'CLI lab'], ['daily', 'Day to day'], ['missions', 'Missions'], ['academy', 'Academy'], ['interview', 'Interview prep']];
+const TABS = [['start', 'Start here'], ['tutorial', 'Tutorial'], ['basics', 'Basics'], ['videos', 'Videos'], ['build', 'Build it'], ['storage', 'Storage'], ['network', 'Network'], ['compute', 'Compute'], ['secrets', 'Secrets'], ['identity', 'Identity & PIM'], ['access', 'Access'], ['cli', 'CLI lab'], ['trouble', 'Troubleshooting lab'], ['handbook', 'Handbook'], ['daily', 'Day to day'], ['missions', 'Missions'], ['academy', 'Academy'], ['interview', 'Interview prep']];
 // Until a cloud is chosen, only the start page is open.
 const tabsNow = () => trk() ? TABS : TABS.filter(([id]) => id === 'start');
-const TAB_SHORT = { start: 'Start', interview: 'Interviews' };
+const TAB_SHORT = { start: 'Start', interview: 'Interviews', trouble: 'Troubleshoot' };
 const VIEWS = {};
 const after = [];
 // Input handlers registered by each view: each returns true when it handled the event.
@@ -194,7 +195,7 @@ function codeBox(title, code, file) { return `<div class="codehead"><b>${esc(tit
 // ================= START =================
 // ================= MISSIONS =================
 function curMission() { return S.mission && (MISSIONS.find(x => x.id === S.mission) || LESSONS.find(x => x.id === S.mission)); }
-function liveState() { const m = curMission(); const acc = {}; CLOUD_ORDER.forEach(c => { acc[c] = { b: S.acc.b[c], set: S.acc.set[c] }; }); const cons = m ? mCons(m) : []; return { con: Object.fromEntries(cons.map(p => [p, cForm(p)])), made: Object.fromEntries(cons.map(p => [p, S.con.phase[p] === 'done'])), acc, cli: S.cli.fresh || {} }; }
+function liveState() { const m = curMission(); const acc = {}; CLOUD_ORDER.forEach(c => { acc[c] = { b: S.acc.b[c], set: S.acc.set[c] }; }); const cons = m ? mCons(m) : []; return { con: Object.fromEntries(cons.map(p => [p, cForm(p)])), made: Object.fromEntries(cons.map(p => [p, S.con.phase[p] === 'done'])), acc, cli: S.cli.fresh || {}, trb: (S.trb && S.trb.fresh) || {} }; }
 function missionChecks(m) { return missionEval(m, liveState(), CTRY()).map(x => ({ ok: x.ok, text: loc(x.text) })); }
 function evalMission() {
   const m = curMission(); if (!m || S.missionsDone[m.id]) return;
@@ -208,7 +209,7 @@ function missionBar() {
   return `<div class="mbar"><span>${icon('missions')} <b>Mission:</b> ${esc(loc(m.title))}</span><span class="pill ${n === res.length ? 'ok' : 'info'}">${n} of ${res.length} checks</span><button class="b sm" data-a="tab" data-t="missions">Open the brief</button></div>`;
 }
 const LEVELS = ['Basic', 'Intermediate', 'Advanced', 'Expert'];
-const M_AREAS = [['all', 'All areas'], ['build', 'Build it'], ['storage', 'Storage'], ['network', 'Network'], ['compute', 'Compute'], ['secrets', 'Secrets'], ['identity', 'Identity & PIM'], ['access', 'Access'], ['cli', 'CLI lab']];
+const M_AREAS = [['all', 'All areas'], ['build', 'Build it'], ['storage', 'Storage'], ['network', 'Network'], ['compute', 'Compute'], ['secrets', 'Secrets'], ['identity', 'Identity & PIM'], ['access', 'Access'], ['cli', 'CLI lab'], ['trouble', 'Troubleshooting lab']];
 VIEWS.missions = () => {
   const m = curMission(); const tk = S.openTicket && TICKETS.find(t => t.id === S.openTicket);
   const MS = trMissions(), TS = trTickets(); const md = MS.filter(x => S.missionsDone[x.id]).length; const ts = TS.filter(t => S.tickets[t.id] === 'solved').length;
@@ -242,7 +243,7 @@ function ticketView(t) {
   return `<section class="block panel mbrief" id="ticket"><div class="bhead"><div><span class="muted">${esc(TK_PROV[t.prov])} ticket, ${esc(t.level)}</span><h2 style="margin-top:4px">${esc(t.title)}</h2></div><button class="b ghost sm" data-a="closeTicket">Close</button></div>
     <p>${esc(loc(t.ticket))}</p><h3>Evidence</h3><div class="evidence">${esc(loc(t.evidence))}</div>
     <fieldset class="quiz" style="margin-top:12px"><legend>${esc(loc(t.q))}</legend>${t.opts.map((o, i) => `<button class="qo ${st != null ? (i === t.a ? 'right' : i === st ? 'wrong' : '') : ''}" data-a="pickTicket" data-t="${t.id}" data-i="${i}" ${st != null ? 'disabled' : ''}>${esc(loc(o))}</button>`).join('')}
-    ${st != null ? `<p class="why"><b>${st === t.a ? 'Correct.' : 'Not quite.'}</b> ${esc(loc(t.why))}</p><h3>In the console</h3><p>${esc(loc(t.fix.portal))}</p><div class="codehead"><b>On the command line</b><button class="b sm" data-a="copy" data-c="${esc(loc(t.fix.cli))}">${icon('copy')} Copy</button></div><pre>${esc(loc(t.fix.cli))}</pre>${st !== t.a ? '<button class="b sm" data-a="retryTicket" data-t="' + t.id + '">Try again</button>' : ''}` : ''}</fieldset></section>`;
+    ${st != null ? `<p class="why"><b>${st === t.a ? 'Correct.' : 'Not quite.'}</b> ${esc(loc(t.why))}</p><h3>In the console</h3><p>${esc(loc(t.fix.portal))}</p><div class="codehead"><b>On the command line</b><button class="b sm" data-a="copy" data-c="${esc(loc(t.fix.cli))}">${icon('copy')} Copy</button></div><pre>${esc(loc(t.fix.cli))}</pre><div class="row">${st !== t.a ? '<button class="b sm" data-a="retryTicket" data-t="' + t.id + '">Try again</button>' : ''}<button class="b sm" data-a="vGo" data-id="f:${t.id}">${icon('play')} Watch the fix-it video</button></div>` : ''}</fieldset></section>`;
 }
 // Only what a mission uses is reset, so starting one never wipes work elsewhere.
 function applyMissionState(st, m) {
@@ -254,6 +255,9 @@ function applyMissionState(st, m) {
     ids.forEach(id => { if (st.cli[id]) { S.cli.fresh[id] = true; S.cli.done[id] = true; const t = CLI_TASKS.find(x => x.id === id); if (t) { S.cli.cmd[id] = cliRef(t); S.cli.ran[id] = true; } } else { delete S.cli.fresh[id]; delete S.cli.ran[id]; S.cli.cmd[id] = ''; } });
     S.cli.task = ids[0];
   }
+  const tids = Object.keys(st.trb || {});
+  tids.forEach(id => { if (st.trb[id]) trbSolveCase(id, true); else trbResetCase(id); });
+  if (tids.length) trbGoCase(tids[0]);
 }
 
 // ================= ACADEMY =================
@@ -262,7 +266,7 @@ VIEWS.academy = () => {
   return `<div class="page">
     <div class="bhead"><div><h1>Academy: ${esc(trName())}</h1><p class="sub">${MD.length} short modules, from the foundations to expert level: an analogy, the points that matter at work and in interviews, and a quick quiz.</p></div><span class="pill info">${MD.filter(modDone).length} of ${MD.length} quizzes passed</span></div>
     <div class="mods">${MD.map((x, i) => `<button class="mod ${x.id === m.id ? 'on' : ''} ${modDone(x) ? 'done' : ''}" data-a="mod" data-m="${x.id}"><span class="mn">${modDone(x) ? '✓' : i + 1}</span><span><b>${esc(loc(x.title))}</b><small>${esc(x.stage || 'Basic')}, ${x.mins} min read</small></span></button>`).join('')}</div>
-    <section class="block panel reader" style="margin-top:16px"><h2>${esc(loc(m.title))}</h2><p class="lede" style="font-size:16.5px">${esc(loc(m.intro))}</p>
+    <section class="block panel reader" style="margin-top:16px"><h2>${esc(loc(m.title))}</h2><p class="lede" style="font-size:16.5px">${esc(loc(m.intro))}</p>${vidForModule(m.id)}
       <p class="like"><b>Think of it like this.</b> ${esc(m.like)}</p>
       <ul class="points" style="margin-top:14px">${m.points.map(p => `<li>${esc(loc(p))}</li>`).join('')}</ul>
       <h3>Quick quiz</h3>${m.quiz.map((q, qi) => { const k = m.id + ':' + qi; const ans = S.quiz[k]; return `<fieldset class="quiz"><legend>${esc(loc(q.q))}</legend>${q.o.map((o, i) => `<button class="qo ${ans != null ? (i === q.a ? 'right' : i === ans ? 'wrong' : '') : ''}" data-a="quiz" data-k="${k}" data-i="${i}" ${ans != null ? 'disabled' : ''}>${esc(loc(o))}</button>`).join('')}${ans != null ? `<p class="why"><b>${ans === q.a ? 'Right.' : 'Not quite.'}</b> ${esc(loc(q.why))}</p>${ans !== q.a ? `<button class="b sm" data-a="quizReset" data-k="${k}">Try again</button>` : ''}` : ''}</fieldset>`; }).join('')}

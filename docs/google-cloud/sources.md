@@ -1,6 +1,6 @@
 # 8/24 Elite Cloud Admin Lab: Google Cloud sources and accuracy
 
-Facts in the Google Cloud track were checked against the provider's documentation on 13 December 2026. Clouds change often: check the current page before you rely on a detail for a client.
+Facts in the Google Cloud track were checked against the provider's documentation on 13 December 2026, and the handbook's limits, retirements and recent changes on 22 December 2026. Clouds change often: check the current page before you rely on a detail for a client.
 
 | Fact | Source |
 |---|---|
@@ -27,6 +27,9 @@ Facts in the Google Cloud track were checked against the provider's documentatio
 | A deleted user can be restored for 20 days | [Google Workspace Admin Help: Delete or remove a user from your organisation](https://support.google.com/a/answer/33314) |
 | gcloud access tokens expire after 60 minutes; refresh tokens last until revoked | [Google Cloud: Mitigating compromised OAuth tokens for the Google Cloud CLI](https://cloud.google.com/architecture/bps-for-mitigating-gcloud-oauth-tokens) |
 | Searching every IAM policy for a member with Cloud Asset Inventory | [Google Cloud SDK reference: gcloud asset search-all-iam-policies](https://cloud.google.com/sdk/gcloud/reference/asset/search-all-iam-policies) |
+| Container Registry shut down: no new images after 18 March 2025 | [Google Cloud: Container Registry deprecation](https://cloud.google.com/container-registry/docs/deprecations/container-registry-deprecation) |
+| 2-Step Verification required for Google Cloud users | [Google Cloud: 2-step verification requirement](https://cloud.google.com/docs/authentication/mfa-requirement) |
+| Folders: 10 levels deep, 300 under one parent, names of 3 to 30 characters | [Google Cloud: Create and manage folders](https://cloud.google.com/resource-manager/docs/creating-managing-folders) |
 
 The consoles, the access checker and the terminal in the lab are simulations built from these sources. They show real setting names and real command syntax, but they do not cover every option, and nothing in the lab connects to a cloud.
 

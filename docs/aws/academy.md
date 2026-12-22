@@ -2,7 +2,7 @@
 
 Names follow the UK version of the lab (Europe (London), eu-west-2, contoso.co.uk). Switch the lab to the US for us-east-1 names.
 
-13 short modules, in the order of the tutorial's stages. [Back to the AWS track](README.md).
+14 short modules, in the order of the tutorial's stages. [Back to the AWS track](README.md).
 
 ## Basic
 
@@ -227,6 +227,28 @@ Check yourself:
    <details><summary>Answer</summary>An instance profile with AmazonSSMManagedInstanceCore. Then check the network path to the three endpoints.</details>
 3. You delete a secret with the defaults. What happens?
    <details><summary>Answer</summary>It is scheduled for deletion after a 30-day recovery window. You can restore it until the window ends.</details>
+
+### Troubleshooting in AWS: evidence first
+
+Most AWS tickets are solved by reading the right CloudTrail event and comparing what is set with what should be set. Change one thing, then prove it worked with the same evidence that showed the fault.
+
+> **Think of it like this.** A doctor's appointment: symptoms first, then tests, then a diagnosis, then treatment, then a check that the treatment worked.
+
+- Read the whole AccessDenied message: it says whether an identity policy, a resource policy, an SCP or a boundary decided.
+- Check the AWS Health Dashboard first: sometimes it is AWS, not you.
+- CloudTrail says who called what and whether it failed. Data events cover object reads and writes.
+- Reachability Analyzer explains network paths; the IAM policy simulator explains permissions.
+- Compare with something that works: another instance, another subnet, another role.
+- Fix the cause at the smallest scope, then prove it with the same log, command or test.
+
+Check yourself:
+
+1. What should you do before changing anything?
+   <details><summary>Answer</summary>Read the error and find the evidence that explains it. Evidence first: a change made on a guess often hides the real cause.</details>
+2. An AccessDenied says "explicit deny in a service control policy". Where is that policy?
+   <details><summary>Answer</summary>On the OU or root above the account, in AWS Organizations. SCPs attach to the root, OUs and accounts in AWS Organizations, outside the member account.</details>
+3. How do you know the fix worked?
+   <details><summary>Answer</summary>The same evidence that showed the fault now shows success. Prove it with the same log line, command or test that showed the problem.</details>
 
 ## Advanced
 

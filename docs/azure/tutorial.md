@@ -198,9 +198,11 @@ You can find your way round. Now do the everyday jobs on your own, with the chec
 
 **Read** ([academy notes](academy.md)): The cloud model, regions and the hierarchy; Identity: people, groups and workload identities; Access control: role, scope and inheritance; Storage services, redundancy and cost; Day-to-day operations.
 
-**Build** ([missions](missions.md)): Your first resource group; Production, not the sandbox; A storage account that deploys first time; Close the public door; Cool for files nobody opens; Your first virtual network; A range that does not clash; Your first Azure VM; Right-size the report server; Your first key vault; Developers out of the production vault; A safe first day; Keep what the manager needs; A profile dynamic groups can use; The guest who could grant access; Even Owners slip; A public container on a private account; Your first az commands; Check, then lock.
+**Build** ([missions](missions.md)): Your first resource group; Production, not the sandbox; A storage account that deploys first time; Close the public door; Cool for files nobody opens; Your first virtual network; A range that does not clash; Your first Azure VM; Right-size the report server; Your first key vault; Developers out of the production vault; A safe first day; Keep what the manager needs; A profile dynamic groups can use; The guest who could grant access; Even Owners slip; A public container on a private account; Your first az commands; Check, then lock; First tickets of the shift.
 
 **Fix** ([fault tickets](fault-tickets.md)): She can see the storage account but not the files; Owner cannot delete a resource group; Half the archive cost has no cost centre; A new starter has no mailbox; Bastion will not deploy.
+
+**Troubleshoot** ([troubleshooting lab](troubleshooting.md)): Finance can see the archive but cannot open a file; Bastion cannot connect to the finance VM.
 
 **Type** ([command line](cli.md)): Point the CLI at production; Create a tagged resource group; Close anonymous access on an old account; Check who has access.
 
@@ -210,11 +212,13 @@ You can build. Now choose well, and run the day to day.
 
 **By the end of this stage you can** choose redundancy, network rules and data roles well, handle joiners and leavers in Entra ID, keep secrets in Key Vault, and do routine jobs from the command line.
 
-**Read** ([academy notes](academy.md)): Storage security: the five locks; Guardrails and cost control; Azure from the top: tenant, management groups, subscriptions; Azure networking: VNets, NSGs, Bastion and private endpoints; Virtual machines and Key Vault.
+**Read** ([academy notes](academy.md)): Storage security: the five locks; Guardrails and cost control; Azure from the top: tenant, management groups, subscriptions; Azure networking: VNets, NSGs, Bastion and private endpoints; Virtual machines and Key Vault; Troubleshooting in Azure: evidence first.
 
 **Build** ([missions](missions.md)): Guardrails before go-live; Entra ID only; No copies to strangers; RDP is open to the internet; Windows Update cannot get out; Backup that works with Trusted launch; Patch Tuesday without heroics; Access policies or Azure RBAC?; Who read the password?; No exclusions "for now"; A hostile leaver; No standing Owners; Passwordless from day one; Read the files, not the keys; Developers out of production; A secure storage account in two commands; Why can Priya not open the contracts?; RDP from Bastion only, as code; A vault and one reader, from the command line.
 
 **Fix** ([fault tickets](fault-tickets.md)): The overnight export broke after a security change; A deployment fails before it starts; The new server cannot reach Windows Update; The app is forbidden after the vault was rebuilt; Activation pending since 02:04.
+
+**Troubleshoot** ([troubleshooting lab](troubleshooting.md)): The new VM cannot download anything; The deployment keeps failing with a policy error.
 
 **Type** ([command line](cli.md)): Create a secure storage account; Let Finance read the files; Stop the group being deleted; Allow RDP only from Bastion; Create a key vault that cannot be purged.
 
@@ -228,9 +232,11 @@ You design and defend.
 
 **Read** ([academy notes](academy.md)): Privileged access: PIM; Identity and access in Azure: Entra ID, RBAC and PIM.
 
-**Build** ([missions](missions.md)): Least privilege, and costs that land; ReadOnly locked out the admins; Survive a regional disaster, keep contracts unaltered; Undo any mistake for two weeks; Storage traffic that stays private; Network go-live on Monday; Ready for ransomware; One VM, and an SLA to match; An attacker with admin rights; A second pair of eyes at 02:00; An app that could delete its own resource group; User Access Administrator, given away; Public link, the safe way; Rebuild production from a script.
+**Build** ([missions](missions.md)): Least privilege, and costs that land; ReadOnly locked out the admins; Survive a regional disaster, keep contracts unaltered; Undo any mistake for two weeks; Storage traffic that stays private; Network go-live on Monday; Ready for ransomware; One VM, and an SLA to match; An attacker with admin rights; A second pair of eyes at 02:00; An app that could delete its own resource group; User Access Administrator, given away; Public link, the safe way; Rebuild production from a script; After the platform changes.
 
 **Fix** ([fault tickets](fault-tickets.md)): We cannot reuse the key vault name; The tag policy left 214 resources untagged; The private endpoint is approved, the app is still refused.
+
+**Troubleshoot** ([troubleshooting lab](troubleshooting.md)): The app lost its database password after the Key Vault change.
 
 **Type** ([command line](cli.md)): Make deletes recoverable; Share one file safely for three days; Let the app read its secrets, and nothing else.
 
@@ -245,6 +251,8 @@ You put it all together, and can prove it.
 **Build** ([missions](missions.md)): Guardrails that hold; Capstone: the Finance archive, end to end; No public endpoint at all; A server nobody can reach from the internet; No secrets in config files; Owner on request, gone when they leave; The leaver who kept a key; Guardrails and elevation, from the command line.
 
 **Fix** ([fault tickets](fault-tickets.md)): Activation fails after the MFA prompt.
+
+**Troubleshoot** ([troubleshooting lab](troubleshooting.md)): The private endpoint is there, but the app still goes over the internet.
 
 **Type** ([command line](cli.md)): Test a guardrail before it bites; Make the platform group eligible for Owner.
 

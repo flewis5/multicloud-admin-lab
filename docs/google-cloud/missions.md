@@ -2,16 +2,16 @@
 
 Names follow the UK version of the lab (London, europe-west2, contoso.co.uk). Switch the lab to the US for us-east1 names.
 
-60 client briefs for the Google Cloud track. Start a mission in the Missions tab, work in the tab it names, and the checklist ticks itself. Hints and worked solutions are in the lab. [Back to the Google Cloud track](README.md).
+62 client briefs for the Google Cloud track. Start a mission in the Missions tab, work in the tab it names, and the checklist ticks itself. Hints and worked solutions are in the lab. [Back to the Google Cloud track](README.md).
 
 | Level | Missions |
 |---|---|
-| Basic | 19 |
+| Basic | 20 |
 | Intermediate | 19 |
-| Advanced | 14 |
+| Advanced | 15 |
 | Expert | 8 |
 
-## Basic (19)
+## Basic (20)
 
 | # | Mission | Where | Client |
 |---|---|---|---|
@@ -34,6 +34,7 @@ Names follow the UK version of the lab (London, europe-west2, contoso.co.uk). Sw
 | 17 | Key Admin is not a developer role | Access | Software house, London |
 | 18 | Finance can read, nothing is lost | CLI lab | Recruitment firm, Manchester |
 | 19 | Swap Editor for something smaller | CLI lab | Accountancy firm, Manchester |
+| 20 | First tickets of the shift | Troubleshooting lab | Finance team, London |
 
 ### A project ID you will live with
 
@@ -288,6 +289,20 @@ The brief:
 - Finance can read the bucket
 
 > gcloud projects get-iam-policy shows every binding on a project. Filter it with --flatten and --filter to find one person.
+
+### First tickets of the shift
+
+_Basic, Troubleshooting lab. Finance team, London._
+
+Two tickets from Finance: an auditor who cannot be given access, and a batch VM nobody can SSH to since its rebuild. Close both, with evidence.
+
+The brief:
+
+- For each case: find the evidence
+- Name the cause
+- Fix it, and let the estate prove it
+
+> FAILED_PRECONDITION points at an organisation policy; DENIED in a firewall log names the rule. Read the words before you reach for roles.
 
 ## Intermediate (19)
 
@@ -567,7 +582,7 @@ The brief:
 
 > Add the value from stdin (--data-file=-), so the password never lands in your shell history.
 
-## Advanced (14)
+## Advanced (15)
 
 | # | Mission | Where | Client |
 |---|---|---|---|
@@ -585,6 +600,7 @@ The brief:
 | 12 | Everything granted at the organisation | Access | Retail group, London |
 | 13 | A private VM admins can still reach | CLI lab | Freight forwarder, Manchester |
 | 14 | Share one file, then get one back | CLI lab | Law firm, London |
+| 15 | The month-end run | Troubleshooting lab | Payments team, Manchester |
 
 ### Secure by default, on an older organisation
 
@@ -788,6 +804,19 @@ The brief:
 - Deleted contract restored
 
 > Signed URLs can be signed by impersonating a service account, so no key file ever exists. Soft-deleted objects keep their generation number, which is how you pick the version to restore.
+
+### The month-end run
+
+_Advanced, Troubleshooting lab. Payments team, Manchester._
+
+Month end is close and two parts of the payment run have broken: a rebuilt VM cannot read its secret, and the export is blocked since the data perimeter went live. Fix both without weakening anything.
+
+The brief:
+
+- The VM reads its secret as its own service account
+- The export crosses the perimeter, and nothing else does
+
+> The principal in a denial tells you who Google Cloud thinks is calling, and the violation reason tells you why. Both beat guessing.
 
 ## Expert (8)
 

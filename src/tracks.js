@@ -16,11 +16,12 @@ const LEVEL_TEXT = [
 ];
 function trackCounts(c) {
   const ms = MISSIONS.filter(m => mTrack(m) === c);
-  return { m: ms.length, lv: LEVELS.map(l => ms.filter(m => m.level === l).length), les: LESSONS.filter(m => m.track === c).length, t: TICKETS.filter(t => (t.track || 'az') === c).length, cli: CLI_TASKS.filter(t => t.cloud === c).length, mod: MODULES.filter(m => m.track === c).length, iv: IVQ.filter(q => q.track === c).length, scr: CON_ALL.filter(p => prodTrack(p) === c).length };
+  return { m: ms.length, lv: LEVELS.map(l => ms.filter(m => m.level === l).length), les: LESSONS.filter(m => m.track === c).length, t: TICKETS.filter(t => (t.track || 'az') === c).length, cli: CLI_TASKS.filter(t => t.cloud === c).length, mod: MODULES.filter(m => m.track === c).length, iv: IVQ.filter(q => q.track === c).length, scr: CON_ALL.filter(p => prodTrack(p) === c).length,
+    trb: TRB_CASES.filter(x => x.track === c).length, vid: EXPLAINERS.filter(x => x.track === c).length + CON_ALL.filter(p => prodTrack(p) === c).length + TICKETS.filter(t => (t.track || 'az') === c).length + vidExtra.reduce((n, f) => n + f(c).length, 0) };
 }
 function trackChooser() {
   return `<div class="choose">${CLOUD_ORDER.map(c => { const n = trackCounts(c); return `<button class="ccard ${c} ${S.track === c ? 'on' : ''}" data-a="track" data-c="${c}"><span class="row" style="gap:8px">${cloudChip(c)}${S.track === c ? '<span class="pill ok">Your track</span>' : ''}</span><h3>${esc(CLOUDS[c].name)}</h3>
-      <ul><li>A tutorial from no experience to expert, with ${n.les} guided lessons</li><li>${n.m} missions: ${n.lv.map((x, i) => x + ' ' + LEVELS[i].toLowerCase()).join(', ')}</li><li>${n.scr} console screens and ${n.t} fault tickets</li><li>${n.cli} CLI tasks with ${esc(CLOUDS[c].cli)}</li><li>${n.mod} academy modules, ${n.iv} interview questions</li></ul><span class="go">${S.track === c ? 'Continue' : 'Start the ' + esc(CLOUDS[c].name) + ' track'} ${icon('arrow')}</span></button>`; }).join('')}</div>`;
+      <ul><li>A tutorial from no experience to expert, with ${n.les} guided lessons</li><li>${n.m} missions: ${n.lv.map((x, i) => x + ' ' + LEVELS[i].toLowerCase()).join(', ')}</li><li>${n.scr} console screens, ${n.t} fault tickets and ${n.trb} troubleshooting cases</li><li>${n.vid} video tutorials with captions</li><li>${n.cli} CLI tasks with ${esc(CLOUDS[c].cli)}</li><li>${n.mod} academy modules, ${n.iv} interview questions</li></ul><span class="go">${S.track === c ? 'Continue' : 'Start the ' + esc(CLOUDS[c].name) + ' track'} ${icon('arrow')}</span></button>`; }).join('')}</div>`;
 }
 VIEWS.start = () => {
   const C = CTRY(); const t = trk(); const T = t ? TRACK_TEXT[t] : null;
@@ -35,10 +36,13 @@ VIEWS.start = () => {
   const path = [
     ['tutorial', 'Follow the tutorial', 'Five stages from no experience to expert, with the next thing to do always at the top.', tutDone],
     ['basics', 'Learn the basics', 'Twelve short steps in plain English: the cloud model, regions, the hierarchy, naming, identity, access, storage, signing in, admin on demand and guardrails.', S.done['basics:' + t]],
+    ['videos', 'Watch the videos', vidList().length + ' video tutorials: explainers, a walkthrough of every console screen and a fix-it video for every ticket, with captions and an optional voice-over.', vidList().some(v => vS().watched[v.id])],
     ['build', 'Create the foundations', screens('build') + ': named, tagged, guarded and on budget.', done('build')], ['storage', 'Build secure storage', screens('storage') + ': private, recoverable and in the right place.', done('storage')],
     ['network', 'Build the network', screens('network') + ': no clashes, nothing exposed, a safe way in and a controlled way out.', done('network')], ['compute', 'Run a server properly', screens('compute') + ': right-sized, private, patched and backed up.', done('compute')],
     ['secrets', 'Keep secrets secret', screens('secrets') + ': who reads, how it rotates, how deletes are recovered.', done('secrets')], ['identity', 'Identity and privileged access', screens('identity') + '.', done('identity')],
     ['access', 'Control who can do what', 'Assign roles at the right scope in ' + trName() + ', and test what each person can really reach.', S.done['access:' + t]], ['cli', 'Practise the command line', CLOUDS[t].cli + ': checked tasks from your first command to expert.', cliTrackDone(t)],
+    ['trouble', 'Troubleshoot real faults', TRB_CASES.filter(x => x.track === t).length + ' cases with logs, settings, rules and access to read: find the evidence, name the cause and fix it.', TRB_CASES.some(x => x.track === t && trbDoneId(x.id))],
+    ['handbook', 'Keep the handbook open', 'The searchable ' + CLOUDS[t].name + ' reference: consoles, commands, roles, network numbers, error codes, limits, playbooks and a glossary.', !!S.done['handbook:' + t]],
     ['daily', 'Run the day to day', RUNBOOKS.length + ' runbooks for the requests that fill an infrastructure engineer\'s week, and the checks to repeat.', RUNBOOKS.some(r => rbDoneFor(r, t))], ['missions', 'Take on missions', ms.length + ' client briefs from basic to expert, and ' + trTickets().length + ' fault tickets.', ms.some(m => S.missionsDone[m.id])],
     ['academy', 'Revise in the academy', trModules().length + ' short modules with quizzes, from the foundations to expert level.', trModules().every(modDone)], ['interview', 'Prepare for interviews', trIvq().length + ' questions with model answers.', trIvq().some(x => S.iv[x.id] === 'know')]];
   return `<div class="page">
@@ -75,6 +79,6 @@ VIEWS.start = () => {
   </div>`;
 };
 Object.assign(ACT, {
-  track: el => { S.track = el.dataset.c; S.trackPick = false; S.acc.why = null; if (trk()) S.acc.cloud = trk(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); },
+  track: el => { if (typeof vStop === 'function') vStop(); S.track = el.dataset.c; S.trackPick = false; S.acc.why = null; if (trk()) S.acc.cloud = trk(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); },
   trackPick: () => { S.trackPick = !S.trackPick; render(); }
 });
