@@ -2,16 +2,16 @@
 
 Names follow the UK version of the lab (UK South, contoso.co.uk). Switch the lab to the US for East US names.
 
-62 client briefs for the Azure track. Start a mission in the Missions tab, work in the tab it names, and the checklist ticks itself. Hints and worked solutions are in the lab. [Back to the Azure track](README.md).
+66 client briefs for the Azure track. Start a mission in the Missions tab, work in the tab it names, and the checklist ticks itself. Hints and worked solutions are in the lab. [Back to the Azure track](README.md).
 
 | Level | Missions |
 |---|---|
-| Basic | 20 |
-| Intermediate | 19 |
-| Advanced | 15 |
+| Basic | 22 |
+| Intermediate | 20 |
+| Advanced | 16 |
 | Expert | 8 |
 
-## Basic (20)
+## Basic (22)
 
 | # | Mission | Where | Client |
 |---|---|---|---|
@@ -22,19 +22,21 @@ Names follow the UK version of the lab (UK South, contoso.co.uk). Switch the lab
 | 5 | Cool for files nobody opens | Storage | Architecture practice, London, 45 staff |
 | 6 | Your first virtual network | Network | Accountancy practice, London, 40 staff |
 | 7 | A range that does not clash | Network | Estate agents, Manchester, 90 staff |
-| 8 | Your first Azure VM | Compute | Dental group, Manchester, 60 staff |
-| 9 | Right-size the report server | Compute | Recruitment agency, London, 70 staff |
-| 10 | Your first key vault | Secrets | Charity, Manchester, 80 staff |
-| 11 | Developers out of the production vault | Secrets | Software house, London, 110 staff |
-| 12 | A safe first day | Identity & PIM | Finance team, London |
-| 13 | Keep what the manager needs | Identity & PIM | Sales team, London |
-| 14 | A profile dynamic groups can use | Identity & PIM | Finance team, London |
-| 15 | The guest who could grant access | Access | Law firm, London |
-| 16 | Even Owners slip | Access | Housing association, Manchester |
-| 17 | A public container on a private account | Access | Travel company, Manchester |
-| 18 | Your first az commands | CLI lab | Accountancy practice, London |
-| 19 | Check, then lock | CLI lab | School trust, Manchester |
-| 20 | First tickets of the shift | Troubleshooting lab | Finance team, London |
+| 8 | Only the gateway gets in | Network | Online retailer, London |
+| 9 | Your first Azure VM | Compute | Dental group, Manchester, 60 staff |
+| 10 | Right-size the report server | Compute | Recruitment agency, London, 70 staff |
+| 11 | Wake the right person, not everyone | Compute | Accountancy practice, London |
+| 12 | Your first key vault | Secrets | Charity, Manchester, 80 staff |
+| 13 | Developers out of the production vault | Secrets | Software house, London, 110 staff |
+| 14 | A safe first day | Identity & PIM | Finance team, London |
+| 15 | Keep what the manager needs | Identity & PIM | Sales team, London |
+| 16 | A profile dynamic groups can use | Identity & PIM | Finance team, London |
+| 17 | The guest who could grant access | Access | Law firm, London |
+| 18 | Even Owners slip | Access | Housing association, Manchester |
+| 19 | A public container on a private account | Access | Travel company, Manchester |
+| 20 | Your first az commands | CLI lab | Accountancy practice, London |
+| 21 | Check, then lock | CLI lab | School trust, Manchester |
+| 22 | First tickets of the shift | Troubleshooting lab | Finance team, London |
 
 ### Your first resource group
 
@@ -130,6 +132,21 @@ The brief:
 
 > Overlapping ranges cannot be peered or routed over a VPN. Keep a simple register of every range in use: offices, cloud networks and partners.
 
+### Only the gateway gets in
+
+_Basic, Network. Online retailer, London._
+
+The web servers are moving behind an application gateway. The change window is tonight: add the one rule that lets the gateway in on HTTPS, and nothing else.
+
+The brief:
+
+- Source: the gateway subnet only
+- HTTPS to the web subnet only
+- Before the deny-all rule at 4000
+- A name and a description that say why
+
+> One precise allow above a deny-all is easier to read, and to audit, than a broad allow.
+
 ### Your first Azure VM
 
 _Basic, Compute. Dental group, Manchester, 60 staff._
@@ -156,6 +173,20 @@ The brief:
 - Finance can see what it costs
 
 > A VM can be resized later with a restart. Start at the spec and let Azure Advisor suggest changes once real usage is in.
+
+### Wake the right person, not everyone
+
+_Basic, Compute. Accountancy practice, London._
+
+Last month the finance server ran flat out for a whole evening and nobody knew until the morning. Set up an alert that pages on-call for real problems, and ignores the nightly backup.
+
+The brief:
+
+- Average CPU over 15 minutes
+- On-call is paged
+- It closes by itself
+
+> Alert on sustained symptoms, send them to someone who can act, and give them a runbook.
 
 ### Your first key vault
 
@@ -305,29 +336,30 @@ The brief:
 
 > Read the log that recorded the failure before you change anything: it usually names the role or the rule.
 
-## Intermediate (19)
+## Intermediate (20)
 
 | # | Mission | Where | Client |
 |---|---|---|---|
 | 1 | Guardrails before go-live | Build it | Housing association, Manchester, 300 staff |
 | 2 | Entra ID only | Storage | Logistics firm, Manchester, 500 staff |
 | 3 | No copies to strangers | Storage | Media agency, London, 130 staff |
-| 4 | RDP is open to the internet | Network | Construction firm, London, 250 staff |
-| 5 | Windows Update cannot get out | Network | Logistics firm, Manchester, 500 staff |
-| 6 | Backup that works with Trusted launch | Compute | Housing association, Manchester, 300 staff |
-| 7 | Patch Tuesday without heroics | Compute | Manufacturer, Manchester, 650 staff |
-| 8 | Access policies or Azure RBAC? | Secrets | Hotel group, London, 900 staff |
-| 9 | Who read the password? | Secrets | Credit union, Manchester, 140 staff |
-| 10 | No exclusions "for now" | Identity & PIM | Finance team, Manchester |
-| 11 | A hostile leaver | Identity & PIM | Platform team |
-| 12 | No standing Owners | Identity & PIM | Insurance broker, London |
-| 13 | Passwordless from day one | Identity & PIM | Opticians, Manchester, 200 staff |
-| 14 | Read the files, not the keys | Access | Accountancy firm, Manchester |
-| 15 | Developers out of production | Access | Online retailer, London |
-| 16 | A secure storage account in two commands | CLI lab | Logistics firm, Manchester |
-| 17 | Why can Priya not open the contracts? | CLI lab | Finance team, London |
-| 18 | RDP from Bastion only, as code | CLI lab | Insurance broker, London |
-| 19 | A vault and one reader, from the command line | CLI lab | Software house, Manchester |
+| 4 | Seven years, as cheaply as possible | Storage | Finance team, London |
+| 5 | RDP is open to the internet | Network | Construction firm, London, 250 staff |
+| 6 | Windows Update cannot get out | Network | Logistics firm, Manchester, 500 staff |
+| 7 | Backup that works with Trusted launch | Compute | Housing association, Manchester, 300 staff |
+| 8 | Patch Tuesday without heroics | Compute | Manufacturer, Manchester, 650 staff |
+| 9 | Access policies or Azure RBAC? | Secrets | Hotel group, London, 900 staff |
+| 10 | Who read the password? | Secrets | Credit union, Manchester, 140 staff |
+| 11 | No exclusions "for now" | Identity & PIM | Finance team, Manchester |
+| 12 | A hostile leaver | Identity & PIM | Platform team |
+| 13 | No standing Owners | Identity & PIM | Insurance broker, London |
+| 14 | Passwordless from day one | Identity & PIM | Opticians, Manchester, 200 staff |
+| 15 | Read the files, not the keys | Access | Accountancy firm, Manchester |
+| 16 | Developers out of production | Access | Online retailer, London |
+| 17 | A secure storage account in two commands | CLI lab | Logistics firm, Manchester |
+| 18 | Why can Priya not open the contracts? | CLI lab | Finance team, London |
+| 19 | RDP from Bastion only, as code | CLI lab | Insurance broker, London |
+| 20 | A vault and one reader, from the command line | CLI lab | Software house, Manchester |
 
 ### Guardrails before go-live
 
@@ -369,6 +401,21 @@ The brief:
 - No problems left
 
 > Permitted scope for copy operations limits server-side copies to accounts in the same Entra tenant, or to accounts with a private endpoint in the same virtual network.
+
+### Seven years, as cheaply as possible
+
+_Intermediate, Storage. Finance team, London._
+
+The storage bill grows every month, and the auditors want proof that invoices are kept for seven years and then removed. Write the lifecycle rule, for invoices only.
+
+The brief:
+
+- Invoices only, not the contracts
+- Cool after a month, Archive later
+- Deleted after seven years, not before
+- Old versions tidied
+
+> Scope every lifecycle rule with a filter: a rule for all blobs is a delete button for the whole account.
 
 ### RDP is open to the internet
 
@@ -583,25 +630,26 @@ The brief:
 
 > Assign roles at the vault, not the resource group, so the app reads only its own vault's secrets.
 
-## Advanced (15)
+## Advanced (16)
 
 | # | Mission | Where | Client |
 |---|---|---|---|
 | 1 | Least privilege, and costs that land | Build it | Law firm, London, 220 staff |
 | 2 | ReadOnly locked out the admins | Build it | University department, London, 400 staff |
-| 3 | Survive a regional disaster, keep contracts unaltered | Storage | Building society, London, 700 staff |
-| 4 | Undo any mistake for two weeks | Storage | Housing developer, Manchester, 350 staff |
-| 5 | Storage traffic that stays private | Network | Insurance broker, London, 180 staff |
-| 6 | Network go-live on Monday | Network | Pharmacy chain, London, 1,200 staff |
-| 7 | Ready for ransomware | Compute | Law firm, London, 220 staff |
-| 8 | One VM, and an SLA to match | Compute | Payroll bureau, London, 150 staff |
-| 9 | An attacker with admin rights | Secrets | Wealth manager, London, 160 staff |
-| 10 | A second pair of eyes at 02:00 | Identity & PIM | Building society, London |
-| 11 | An app that could delete its own resource group | Access | Online retailer, London |
-| 12 | User Access Administrator, given away | Access | Gym chain, London |
-| 13 | Public link, the safe way | CLI lab | Dental group, London |
-| 14 | Rebuild production from a script | CLI lab | Pharmacy chain, London |
-| 15 | After the platform changes | Troubleshooting lab | Invoicing platform, Manchester |
+| 3 | Data stays in the UK | Build it | Insurance group, Manchester |
+| 4 | Survive a regional disaster, keep contracts unaltered | Storage | Building society, London, 700 staff |
+| 5 | Undo any mistake for two weeks | Storage | Housing developer, Manchester, 350 staff |
+| 6 | Storage traffic that stays private | Network | Insurance broker, London, 180 staff |
+| 7 | Network go-live on Monday | Network | Pharmacy chain, London, 1,200 staff |
+| 8 | Ready for ransomware | Compute | Law firm, London, 220 staff |
+| 9 | One VM, and an SLA to match | Compute | Payroll bureau, London, 150 staff |
+| 10 | An attacker with admin rights | Secrets | Wealth manager, London, 160 staff |
+| 11 | A second pair of eyes at 02:00 | Identity & PIM | Building society, London |
+| 12 | An app that could delete its own resource group | Access | Online retailer, London |
+| 13 | User Access Administrator, given away | Access | Gym chain, London |
+| 14 | Public link, the safe way | CLI lab | Dental group, London |
+| 15 | Rebuild production from a script | CLI lab | Pharmacy chain, London |
+| 16 | After the platform changes | Troubleshooting lab | Invoicing platform, Manchester |
 
 ### Least privilege, and costs that land
 
@@ -630,6 +678,21 @@ The brief:
 - No problems left
 
 > ReadOnly blocks every write through Azure Resource Manager, including POST actions such as restarting a VM or listing storage keys. CanNotDelete stops deletes and lets work carry on.
+
+### Data stays in the UK
+
+_Advanced, Build it. Insurance group, Manchester._
+
+The regulator has asked how the group stops data leaving the UK. Today the answer is "we ask people nicely". Make it a rule that every landing zone inherits.
+
+The brief:
+
+- Assigned where every landing zone, present and future, inherits it
+- It blocks, not just reports
+- Only the regions in the UK
+- A message that tells people why
+
+> Guardrails belong on management groups: subscriptions come and go, the hierarchy stays.
 
 ### Survive a regional disaster, keep contracts unaltered
 

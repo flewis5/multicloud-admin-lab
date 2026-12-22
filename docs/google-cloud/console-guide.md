@@ -6,7 +6,7 @@ Every screen in the Google Cloud track, setting by setting: what the lab expects
 
 ## Build it
 
-Create the place everything else goes in: a project in the right folder. Name it, label it, guard it and decide who gets in.
+Create the places everything else goes in, and the guardrails above them: a project in the right folder, and organisation policies every project inherits.
 
 ### Google Cloud project
 
@@ -29,11 +29,27 @@ _Google Cloud console: IAM & Admin > Manage resources > Create project._
 
 The tests after you create it: Someone runs gcloud projects delete; A developer creates a bucket in another region; A developer downloads a service account key; Month-end billing report.
 
+### Organisation policy: resource locations
+
+_Google Cloud console: IAM & Admin > Organisation policies > Resource Location Restriction > Manage policy._
+
+**The brief:** Make sure nothing in the Workloads folder, which holds every production and test project, can be created outside the UK, including in projects added later. The Sandbox folder is not part of Workloads and must not be affected.
+
+| Page | Setting | Set it to | Why |
+|---|---|---|---|
+| Resource | Edit the policy on | Folder: Workloads | A policy set on a folder applies to every project in it, including projects created later. |
+| Policy | Policy source | Override parent's policy | Inherit keeps whatever the parent says, which here allows every location. |
+| Policy | Policy enforcement | Replace | Merge adds your values to the parent's. The parent allows everything, so merging would change nothing. |
+| Rules | Policy type | Allow |  |
+| Rules | Custom values | in:europe-west2-locations | Value groups such as in:europe-west2-locations cover a set of locations and stay up to date as Google adds them. |
+
+The tests after you create it: A developer creates a bucket in asia-southeast1 (Singapore); A new project is created in the Workloads folder; The data team tries a model in asia-southeast1 in the Sandbox folder; Finance creates a VM in London.
+
 Other ways to do it: **Terraform**, The usual way to write Google Cloud infrastructure as code, with Google's own provider. **Infrastructure Manager**, Google Cloud's managed service for running Terraform deployments. **Guided foundation setup**, A flow in the Google Cloud console that builds folders, groups, policies and logging for a new organisation. **Cloud Asset Inventory**, Lists every resource and IAM policy in the organisation, with five weeks of history.
 
 ## Storage
 
-Create a Cloud Storage bucket for Finance's signed contracts: private, recoverable and in the right location.
+Keep Finance's data in Cloud Storage buckets that are private, recoverable and in the right location, and that cost less as the data ages.
 
 ### Cloud Storage bucket
 
@@ -56,11 +72,33 @@ _Google Cloud console: Cloud Storage > Buckets > Create._
 
 The tests after you create it: Someone grants allUsers the Storage Object Viewer role; An auditor needs one contract for 3 days; A script deletes last month's contracts; A Viewer from another team opens the bucket.
 
+### Lifecycle rules for invoices
+
+_Google Cloud console: Cloud Storage > Buckets > contoso-fin-archive-prod > Lifecycle > Add a rule._
+
+**The brief:** Finance's scanned invoices live under invoices/ in contoso-fin-archive-prod. They are read often for a month and rarely after that, and must be kept for seven years, then deleted. Object versioning is on, so old versions should not pile up, and failed uploads should not linger. Nothing else in the bucket should be touched.
+
+| Page | Setting | Set it to | Why |
+|---|---|---|---|
+| Objects | Object name matches prefix | Only objects whose names start with a prefix | Without a prefix condition, the rules act on every object in the bucket, contracts included. |
+| Objects | Prefix | invoices/ |  |
+| Actions | Set storage class to Nearline | Ticked: When age is ... days, set storage class to Nearline | Nearline is cheaper to store and charges for reads, with a 30-day minimum. Right for invoices read rarely after a month. |
+| Actions | Age: Nearline | 30 |  |
+| Actions | Set storage class to Archive | Ticked: When age is ... days, set storage class to Archive | Archive is the cheapest class, has a 365-day minimum storage duration, and is still read straight away, at a higher price per read. |
+| Actions | Age: Archive | 365 |  |
+| Actions | Delete object | Ticked: When age is ... days, delete the object |  |
+| Actions | Age: delete | 2557 | Seven years is about 2,557 days, counting leap years. |
+| Versions and uploads | Delete noncurrent versions | Ticked: When an object has been noncurrent for ... days, delete it | With object versioning, every overwrite or delete keeps a noncurrent version, billed like any other object. |
+| Versions and uploads | Days since becoming noncurrent | 90 |  |
+| Versions and uploads | Delete incomplete multipart uploads | Ticked: When an upload is ... days old and unfinished, delete it |  |
+
+The tests after you create it: The finance director asks why storage costs keep rising; A tax inspector asks for an invoice from six years ago; Legal opens a signed contract from 2019; A sync tool overwrites 10,000 invoices by mistake.
+
 Other ways to do it: **gcloud storage**, Uploads, copies and setting changes from the command line. **Storage Transfer Service**, Moves large amounts of data into Cloud Storage, including from on-premises file systems. **Organisation policies**, Enforce public access prevention and uniform bucket-level access in every project. **Security Command Center**, Finds risky settings, such as a public bucket, across the organisation.
 
 ## Network
 
-Build the VPC network the servers live in. Pick ranges that will not clash, keep servers off the internet, give admins a safe way in and the servers a controlled way out, and log the traffic.
+Build the VPC network the servers live in, then open only what each tier needs. Pick ranges that will not clash, keep servers off the internet, give admins a safe way in, and write firewall rules that let in exactly the right traffic.
 
 ### VPC network
 
@@ -82,11 +120,34 @@ _Google Cloud console: VPC network > VPC networks > Create VPC network._
 
 The tests after you create it: An internet scan looks for open SSH; An admin runs gcloud compute ssh --tunnel-through-iap; A VM runs apt update; The batch job reads from Cloud Storage.
 
+### Firewall rule for the web tier
+
+_Google Cloud console: VPC network > Firewall > Create a firewall rule._
+
+**The brief:** The web VMs in vpc-prod carry the network tag web and sit behind a global external Application Load Balancer. Create the rule that lets only the load balancer and its health checks reach them, on HTTPS, and log what it allows. Admins use IAP, which has its own rule.
+
+| Page | Setting | Set it to | Why |
+|---|---|---|---|
+| Name and network | Name | allow-lb-https-web | Lowercase letters, numbers and hyphens, starting with a letter, and unique in the project. Name it for what it allows. |
+| Name and network | Logs | On | Firewall Rules Logging records each connection the rule allows. It costs a little, and answers "what reached this VM?". |
+| Name and network | Network | vpc-prod |  |
+| Name and network | Priority | 1000 | The lowest number wins. 1000 is the usual value for allow rules; keep low numbers free for urgent denies. |
+| Targets and sources | Direction of traffic | Ingress |  |
+| Targets and sources | Action on match | Allow |  |
+| Targets and sources | Targets | Specified target tags | Which VMs the rule applies to. All instances means every VM in the network, databases included. |
+| Targets and sources | Target tags | web |  |
+| Targets and sources | Source IPv4 ranges | 35.191.0.0/16, 130.211.0.0/22 | A global external Application Load Balancer reaches its backends, and health-checks them, from 35.191.0.0/16 and 130.211.0.0/22. Nothing else needs in. |
+| Protocols and ports | Protocols and ports | Specified protocols and ports |  |
+| Protocols and ports | TCP ports | 443 |  |
+| Protocols and ports | Enforcement | Enabled |  |
+
+The tests after you create it: A scanner on the internet tries the web VMs on 443 and 22; The load balancer's health checks run; Someone probes a database VM in the same network; Security asks what this rule let in yesterday.
+
 Other ways to do it: **Connectivity Tests**, Traces a path between two endpoints through firewall rules and routes. **VPC Flow Logs**, Record a sample of the traffic to and from each VM. **Firewall Insights**, Shows rules that are never hit, and rules hidden behind others. **Shared VPC**, One host project owns the network; service projects use its subnets.
 
 ## Compute
 
-Create a Compute Engine VM. Right-size it, keep it off the internet, give it its own service account, encrypt it, patch it and back it up.
+Create Compute Engine VMs that are right-sized, off the internet, encrypted, patched and backed up, with their own service account, then make sure the right person hears when one struggles.
 
 ### Compute Engine VM
 
@@ -110,6 +171,26 @@ _Google Cloud console: Compute Engine > VM instances > Create an instance._
 | Data protection | Labels | env: prod; owner: finance; costcentre: FIN01 |  |
 
 The tests after you create it: An internet scan looks for open SSH; An attacker runs code on the VM; An engineer with SSH access leaves; The disk is corrupted.
+
+### Alerting policy: VM CPU
+
+_Google Cloud console: Monitoring > Alerting > Create policy._
+
+**The brief:** Page the on-call engineer when vm-batch-01 runs hot: CPU above 85%, averaged over 15 minutes, and email the platform team too. Short spikes from the nightly export must not page anyone. Give the person paged something to go on.
+
+| Page | Setting | Set it to | Why |
+|---|---|---|---|
+| Select a metric | Filter | instance_name = vm-batch-01 | Without a filter, every VM in the project is watched by the same rule. |
+| Select a metric | Rolling window | 15 min | The window the function is worked out over. Longer windows ignore short spikes. |
+| Select a metric | Rolling window function | mean |  |
+| Configure trigger | Threshold position | Above threshold |  |
+| Configure trigger | Threshold value (%) | 85 |  |
+| Notifications and name | Notification channels | Email: platform-team@contoso.co.uk, and PagerDuty: platform on-call | Without a channel, the incident opens in the console and nobody is told. |
+| Notifications and name | Policy severity level | Error |  |
+| Notifications and name | Documentation | Runbook rb-cpu-batch: check the export queue first, then the VM's serial output. | Sent with the notification. The person paged at 2am reads it first. |
+| Notifications and name | Alert policy name | vm-batch-01 CPU above 85% |  |
+
+The tests after you create it: Month end: CPU sits at 92% for 40 minutes; The nightly export pushes CPU to 99% for 3 minutes; At 02:00 a stuck job holds CPU at 100% for an hour; The load passes and CPU drops to 30%.
 
 Other ways to do it: **VM Manager**, Patch jobs, inventory and OS policies for Compute Engine. **Backup and DR Service**, Backs up VMs on a schedule and keeps copies for a set time. **OS Login**, Ties SSH access to IAM roles and the person's own account. **Ops Agent**, Sends logs and metrics from VMs to Cloud Logging and Cloud Monitoring.
 

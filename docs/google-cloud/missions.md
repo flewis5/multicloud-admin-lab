@@ -2,16 +2,16 @@
 
 Names follow the UK version of the lab (London, europe-west2, contoso.co.uk). Switch the lab to the US for us-east1 names.
 
-62 client briefs for the Google Cloud track. Start a mission in the Missions tab, work in the tab it names, and the checklist ticks itself. Hints and worked solutions are in the lab. [Back to the Google Cloud track](README.md).
+66 client briefs for the Google Cloud track. Start a mission in the Missions tab, work in the tab it names, and the checklist ticks itself. Hints and worked solutions are in the lab. [Back to the Google Cloud track](README.md).
 
 | Level | Missions |
 |---|---|
-| Basic | 20 |
-| Intermediate | 19 |
-| Advanced | 15 |
+| Basic | 22 |
+| Intermediate | 20 |
+| Advanced | 16 |
 | Expert | 8 |
 
-## Basic (20)
+## Basic (22)
 
 | # | Mission | Where | Client |
 |---|---|---|---|
@@ -23,18 +23,20 @@ Names follow the UK version of the lab (London, europe-west2, contoso.co.uk). Sw
 | 6 | Multi-region is not the answer | Storage | Dental group, Manchester, 60 staff |
 | 7 | Custom mode, not automatic | Network | Marketing agency, Manchester, 60 staff |
 | 8 | SSH open to the world | Network | Retail chain, London, 900 staff |
-| 9 | Your first Compute Engine VM | Compute | Charity, Manchester, 80 staff |
-| 10 | Not the default service account | Compute | Publisher, London, 140 staff |
-| 11 | Your first secret in Secret Manager | Secrets | Recruitment agency, London, 70 staff |
-| 12 | Developers cannot read production passwords | Secrets | Gaming studio, Manchester, 90 staff |
-| 13 | A safe first day | Identity & PIM | Finance team, London |
-| 14 | A service account with a clear job | Identity & PIM | Estate agents, Manchester, 90 staff |
-| 15 | No key files in the repository | Identity & PIM | Marketing agency, London, 60 staff |
-| 16 | Goodbye, Editor | Access | Fintech start-up, London |
-| 17 | Key Admin is not a developer role | Access | Software house, London |
-| 18 | Finance can read, nothing is lost | CLI lab | Recruitment firm, Manchester |
-| 19 | Swap Editor for something smaller | CLI lab | Accountancy firm, Manchester |
-| 20 | First tickets of the shift | Troubleshooting lab | Finance team, London |
+| 9 | Only the load balancer gets in | Network | Online retailer, London |
+| 10 | Your first Compute Engine VM | Compute | Charity, Manchester, 80 staff |
+| 11 | Not the default service account | Compute | Publisher, London, 140 staff |
+| 12 | Wake the right person, not everyone | Compute | Accountancy practice, London |
+| 13 | Your first secret in Secret Manager | Secrets | Recruitment agency, London, 70 staff |
+| 14 | Developers cannot read production passwords | Secrets | Gaming studio, Manchester, 90 staff |
+| 15 | A safe first day | Identity & PIM | Finance team, London |
+| 16 | A service account with a clear job | Identity & PIM | Estate agents, Manchester, 90 staff |
+| 17 | No key files in the repository | Identity & PIM | Marketing agency, London, 60 staff |
+| 18 | Goodbye, Editor | Access | Fintech start-up, London |
+| 19 | Key Admin is not a developer role | Access | Software house, London |
+| 20 | Finance can read, nothing is lost | CLI lab | Recruitment firm, Manchester |
+| 21 | Swap Editor for something smaller | CLI lab | Accountancy firm, Manchester |
+| 22 | First tickets of the shift | Troubleshooting lab | Finance team, London |
 
 ### A project ID you will live with
 
@@ -142,6 +144,21 @@ The brief:
 
 > The default network comes with rules allowing SSH, RDP and ICMP from anywhere. A custom network has only the implied rules: deny ingress, allow egress.
 
+### Only the load balancer gets in
+
+_Basic, Network. Online retailer, London._
+
+The web VMs are moving behind a global external Application Load Balancer. Add the one firewall rule it needs, for the web VMs only, and log what it allows.
+
+The brief:
+
+- In vpc-prod
+- Only VMs tagged web
+- Only the load balancer's ranges
+- HTTPS only, logged
+
+> Load balancer and health check traffic come from Google's documented ranges: allow those, not the internet.
+
 ### Your first Compute Engine VM
 
 _Basic, Compute. Charity, Manchester, 80 staff._
@@ -167,6 +184,20 @@ The brief:
 - The VM runs as its own service account
 
 > Organisations created since May 2024 stop the default service account getting Editor. Older ones should enforce iam.automaticIamGrantsForDefaultServiceAccounts and give each workload its own account.
+
+### Wake the right person, not everyone
+
+_Basic, Compute. Accountancy practice, London._
+
+Last month the batch VM ran flat out for a whole evening and nobody knew until the morning. Set up an alerting policy that pages on-call for real problems, with a runbook attached.
+
+The brief:
+
+- vm-batch-01 only
+- Mean CPU over 15 minutes
+- On-call is paged, with documentation
+
+> The documentation field travels with the page: write the first step of the runbook there.
 
 ### Your first secret in Secret Manager
 
@@ -304,29 +335,30 @@ The brief:
 
 > FAILED_PRECONDITION points at an organisation policy; DENIED in a firewall log names the rule. Read the words before you reach for roles.
 
-## Intermediate (19)
+## Intermediate (20)
 
 | # | Mission | Where | Client |
 |---|---|---|---|
 | 1 | In the right folder | Build it | Housing association, Manchester, 300 staff |
 | 2 | CVs must never be public | Storage | Recruitment firm, Manchester, 90 staff |
 | 3 | Security wants its own key | Storage | Bank, London, 3,000 staff |
-| 4 | Owner, just to open a tunnel | Network | Fintech start-up, London, 120 staff |
-| 5 | Private VMs that can still reach Google | Network | Freight forwarder, Manchester, 300 staff |
-| 6 | SSH access that leaves with the person | Compute | Software house, Manchester, 110 staff |
-| 7 | Backups and a safety catch | Compute | Car dealership group, London, 600 staff |
-| 8 | Boot integrity for the batch server | Compute | Bank, London, 3,000 staff |
-| 9 | A reminder to rotate | Secrets | Logistics firm, Manchester, 500 staff |
-| 10 | Reads on the record | Secrets | Insurance broker, London, 180 staff |
-| 11 | Keys that cannot be phished | Identity & PIM | Payroll bureau, Manchester |
-| 12 | A hostile leaver | Identity & PIM | Platform team |
-| 13 | No standing Owner | Identity & PIM | Insurance broker, London |
-| 14 | Who can act as the job? | Identity & PIM | University department, London, 400 staff |
-| 15 | Editor for an export job | Identity & PIM | Manufacturer, Manchester, 650 staff |
-| 16 | The dashboard viewers can read contracts | Access | Pharmaceutical lab, London |
-| 17 | allUsers on the archive | Access | Museum, Manchester |
-| 18 | A protected project from the command line | CLI lab | Fintech start-up, London |
-| 19 | The database password, kept in London | CLI lab | Payments company, London |
+| 4 | Seven years, as cheaply as possible | Storage | Finance team, London |
+| 5 | Owner, just to open a tunnel | Network | Fintech start-up, London, 120 staff |
+| 6 | Private VMs that can still reach Google | Network | Freight forwarder, Manchester, 300 staff |
+| 7 | SSH access that leaves with the person | Compute | Software house, Manchester, 110 staff |
+| 8 | Backups and a safety catch | Compute | Car dealership group, London, 600 staff |
+| 9 | Boot integrity for the batch server | Compute | Bank, London, 3,000 staff |
+| 10 | A reminder to rotate | Secrets | Logistics firm, Manchester, 500 staff |
+| 11 | Reads on the record | Secrets | Insurance broker, London, 180 staff |
+| 12 | Keys that cannot be phished | Identity & PIM | Payroll bureau, Manchester |
+| 13 | A hostile leaver | Identity & PIM | Platform team |
+| 14 | No standing Owner | Identity & PIM | Insurance broker, London |
+| 15 | Who can act as the job? | Identity & PIM | University department, London, 400 staff |
+| 16 | Editor for an export job | Identity & PIM | Manufacturer, Manchester, 650 staff |
+| 17 | The dashboard viewers can read contracts | Access | Pharmaceutical lab, London |
+| 18 | allUsers on the archive | Access | Museum, Manchester |
+| 19 | A protected project from the command line | CLI lab | Fintech start-up, London |
+| 20 | The database password, kept in London | CLI lab | Payments company, London |
 
 ### In the right folder
 
@@ -366,6 +398,21 @@ The brief:
 - No problems left
 
 > With CMEK, the key lives in Cloud KMS. Grant the Cloud Storage service agent the CryptoKey Encrypter/Decrypter role on it, or writes will fail.
+
+### Seven years, as cheaply as possible
+
+_Intermediate, Storage. Finance team, London._
+
+The storage bill grows every month, and the auditors want proof that invoices are kept for seven years and then removed. Write the lifecycle rules, for invoices only.
+
+The brief:
+
+- Invoices only, not the contracts
+- Nearline after a month, Archive later
+- Deleted after seven years, not before
+- Noncurrent versions and failed uploads tidied
+
+> Lifecycle rules are a delete button too: scope them with a prefix.
 
 ### Owner, just to open a tunnel
 
@@ -582,25 +629,26 @@ The brief:
 
 > Add the value from stdin (--data-file=-), so the password never lands in your shell history.
 
-## Advanced (15)
+## Advanced (16)
 
 | # | Mission | Where | Client |
 |---|---|---|---|
 | 1 | Secure by default, on an older organisation | Build it | Fintech start-up, London, 120 staff |
-| 2 | Viewers are not readers | Storage | Pharmaceutical lab, London, 400 staff |
-| 3 | Ready for the data protection audit | Storage | Law firm, London, 220 staff |
-| 4 | No external IPs, ever | Network | Healthcare provider, London, 2,000 staff |
-| 5 | A network the regulator will sign off | Network | Payments company, London, 250 staff |
-| 6 | Assume the app gets owned | Compute | E-commerce firm, London, 280 staff |
-| 7 | Residency, rollback and least privilege | Secrets | Payments company, London, 250 staff |
-| 8 | Approval and least privilege | Identity & PIM | Pharmaceutical company, Manchester |
-| 9 | Keyless, and staying that way | Identity & PIM | Fintech start-up, London, 120 staff |
-| 10 | No more key files, for anyone | Access | Fintech start-up, London |
-| 11 | Edit, but never delete | Access | Retail chain, London |
-| 12 | Everything granted at the organisation | Access | Retail group, London |
-| 13 | A private VM admins can still reach | CLI lab | Freight forwarder, Manchester |
-| 14 | Share one file, then get one back | CLI lab | Law firm, London |
-| 15 | The month-end run | Troubleshooting lab | Payments team, Manchester |
+| 2 | Data stays in the UK | Build it | Insurance group, Manchester |
+| 3 | Viewers are not readers | Storage | Pharmaceutical lab, London, 400 staff |
+| 4 | Ready for the data protection audit | Storage | Law firm, London, 220 staff |
+| 5 | No external IPs, ever | Network | Healthcare provider, London, 2,000 staff |
+| 6 | A network the regulator will sign off | Network | Payments company, London, 250 staff |
+| 7 | Assume the app gets owned | Compute | E-commerce firm, London, 280 staff |
+| 8 | Residency, rollback and least privilege | Secrets | Payments company, London, 250 staff |
+| 9 | Approval and least privilege | Identity & PIM | Pharmaceutical company, Manchester |
+| 10 | Keyless, and staying that way | Identity & PIM | Fintech start-up, London, 120 staff |
+| 11 | No more key files, for anyone | Access | Fintech start-up, London |
+| 12 | Edit, but never delete | Access | Retail chain, London |
+| 13 | Everything granted at the organisation | Access | Retail group, London |
+| 14 | A private VM admins can still reach | CLI lab | Freight forwarder, Manchester |
+| 15 | Share one file, then get one back | CLI lab | Law firm, London |
+| 16 | The month-end run | Troubleshooting lab | Payments team, Manchester |
 
 ### Secure by default, on an older organisation
 
@@ -616,6 +664,20 @@ The brief:
 - The project cannot be deleted by one command
 
 > Organisations created since May 2024 get several of these constraints by default. Older ones must set them: check with gcloud resource-manager org-policies list.
+
+### Data stays in the UK
+
+_Advanced, Build it. Insurance group, Manchester._
+
+The regulator has asked how the group stops data leaving the UK. Make it a rule that every workload project inherits, without touching the Sandbox.
+
+The brief:
+
+- Set on the Workloads folder
+- Overrides and replaces the parent
+- Only locations in the UK
+
+> Set guardrails on folders: projects inherit them the moment they are created.
 
 ### Viewers are not readers
 

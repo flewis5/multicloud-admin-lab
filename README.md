@@ -31,11 +31,11 @@ The Tutorial tab is the guide through each track. It has five stages, says what 
 | | Azure | Google Cloud | AWS |
 |---|---|---|---|
 | Guided lessons for beginners | 6 | 6 | 6 |
-| Missions (basic, intermediate, advanced, expert) | 62 (20, 19, 15, 8) | 62 (20, 19, 15, 8) | 62 (20, 19, 15, 8) |
-| Simulated console screens | 8 | 9 | 9 |
+| Missions (basic, intermediate, advanced, expert) | 66 (22, 20, 16, 8) | 66 (22, 20, 16, 8) | 66 (22, 20, 16, 8) |
+| Simulated console screens | 12 | 13 | 13 |
 | Fault tickets | 14 | 12 | 12 |
 | Troubleshooting lab cases | 6 | 6 | 6 |
-| Video tutorials | 34 | 33 | 33 |
+| Video tutorials | 38 | 37 | 37 |
 | Handbook sections | 14 | 14 | 14 |
 | Checked CLI tasks | 14 with `az` | 14 with `gcloud` | 14 with `aws` |
 | Academy modules | 14 | 14 | 14 |
@@ -62,7 +62,7 @@ The Videos tab plays tutorials right in the page, drawn from the lab's own data,
 | Kind | Azure | Google Cloud | AWS | What you see |
 |---|---|---|---|---|
 | Explainers | 6 | 6 | 6 | An animated diagram for one idea: the hierarchy, access, networking, storage, privileged access, servers. |
-| Walkthroughs | 8 | 9 | 9 | Every console screen, set up click by click from its defaults, with why each setting matters. |
+| Walkthroughs | 12 | 13 | 13 | Every console screen, set up click by click from its defaults, with why each setting matters. |
 | Fix-it videos | 20 | 18 | 18 | Every fault ticket and troubleshooting case: the evidence, the cause, the fix in the console and on the command line. |
 
 Each video has chapters, captions, a transcript, speeds from half to double, and an optional voice-over read by your device's text to speech. Watch buttons sit on every console screen, ticket, case and academy module.
@@ -155,11 +155,11 @@ One folder per cloud, each complete on its own:
 src/
   data.js                                     countries, naming rules, sources
   content.js, content2.js                     fault tickets, academy modules, interview questions, runbooks
-  conprod.js, conprod2.js, conprod3.js        the 26 simulated set-up screens
+  conprod.js to conprod4.js                   the 38 simulated set-up screens
   console.js                                  the console engine and each tab's text
   access.js                                   roles, scopes and guardrails for the access checker
   cli.js, cli2.js                             the command parser and the 42 CLI tasks
-  missions.js, missions2.js, missions3.js     the 180 console missions, the 18 guided lessons and their live checks
+  missions.js to missions4.js                 the 192 console missions, the 18 guided lessons and their live checks
   tutorial.js                                 the tutorial stages and the lesson bar
   app.js, tracks.js                           the shell, the track switch and the start page
   basics.js, daily.js                         the basics and the day-to-day views

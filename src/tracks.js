@@ -31,15 +31,15 @@ VIEWS.start = () => {
     <section class="block"><h2>Who it is for</h2><p class="sub">IT engineers moving from the service desk or desktop support into cloud infrastructure, and anyone starting from nothing. The consoles, the access checker and the terminal are simulations: nothing to install, nothing to break, and no bill.</p></section></div>`;
   const pc = progress(); const st = tutStages(); const tutDone = st.every(x => x.done === x.total); const tutStarted = st.some(x => x.done > 0);
   const done = g => groupProds(g).some(p => S.done['con:' + p]);
-  const screens = g => groupProds(g).map(p => CON[p].label).join(', ');
+  const screens = g => plural(groupProds(g).length, 'practice screen');
   const ms = trMissions();
   const path = [
     ['tutorial', 'Follow the tutorial', 'Five stages from no experience to expert, with the next thing to do always at the top.', tutDone],
     ['basics', 'Learn the basics', 'Twelve short steps in plain English: the cloud model, regions, the hierarchy, naming, identity, access, storage, signing in, admin on demand and guardrails.', S.done['basics:' + t]],
     ['videos', 'Watch the videos', vidList().length + ' video tutorials: explainers, a walkthrough of every console screen and a fix-it video for every ticket, with captions and an optional voice-over.', vidList().some(v => vS().watched[v.id])],
-    ['build', 'Create the foundations', screens('build') + ': named, tagged, guarded and on budget.', done('build')], ['storage', 'Build secure storage', screens('storage') + ': private, recoverable and in the right place.', done('storage')],
-    ['network', 'Build the network', screens('network') + ': no clashes, nothing exposed, a safe way in and a controlled way out.', done('network')], ['compute', 'Run a server properly', screens('compute') + ': right-sized, private, patched and backed up.', done('compute')],
-    ['secrets', 'Keep secrets secret', screens('secrets') + ': who reads, how it rotates, how deletes are recovered.', done('secrets')], ['identity', 'Identity and privileged access', screens('identity') + '.', done('identity')],
+    ['build', 'Create the foundations', screens('build') + ': where resources live, named, tagged and guarded, and the guardrails above them.', done('build')], ['storage', 'Build secure storage', screens('storage') + ': private, recoverable, in the right place, and cheaper as the data ages.', done('storage')],
+    ['network', 'Build the network', screens('network') + ': no clashes, nothing exposed, a safe way in, and rules that let in only the right traffic.', done('network')], ['compute', 'Run a server properly', screens('compute') + ': right-sized, private, patched and backed up, with alerts that reach the right person.', done('compute')],
+    ['secrets', 'Keep secrets secret', screens('secrets') + ': who reads, how it rotates, how deletes are recovered.', done('secrets')], ['identity', 'Identity and privileged access', screens('identity') + ': new starters, leavers, and admin rights only when needed.', done('identity')],
     ['access', 'Control who can do what', 'Assign roles at the right scope in ' + trName() + ', and test what each person can really reach.', S.done['access:' + t]], ['cli', 'Practise the command line', CLOUDS[t].cli + ': checked tasks from your first command to expert.', cliTrackDone(t)],
     ['trouble', 'Troubleshoot real faults', TRB_CASES.filter(x => x.track === t).length + ' cases with logs, settings, rules and access to read: find the evidence, name the cause and fix it.', TRB_CASES.some(x => x.track === t && trbDoneId(x.id))],
     ['handbook', 'Keep the handbook open', 'The searchable ' + CLOUDS[t].name + ' reference: consoles, commands, roles, network numbers, error codes, limits, playbooks and a glossary.', !!S.done['handbook:' + t]],

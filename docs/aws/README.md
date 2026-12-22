@@ -18,7 +18,7 @@ This track is complete on its own: nothing in it needs another cloud. Names foll
 
 - [The tutorial](tutorial.md): the six guided lessons step by step, then what to read, build, fix and type at each level, up to expert
 - [Console guide](console-guide.md): every screen in the lab, setting by setting, with the safe value and why
-- [Missions](missions.md): 62 client briefs from basic to expert
+- [Missions](missions.md): 66 client briefs from basic to expert
 - [Fault tickets](fault-tickets.md): 12 support cases with the cause and the fix
 - [Command line](cli.md): 14 aws tasks with model answers, and a cheat sheet
 - [Day-to-day runbooks](runbooks.md): 10 common requests, console steps then commands
@@ -27,6 +27,6 @@ This track is complete on its own: nothing in it needs another cloud. Names foll
 - [Sources](sources.md): the documentation every fact was checked against
 - [Troubleshooting lab](troubleshooting.md): 6 cases with the evidence, the cause and the fix
 - [Handbook](handbook.md): consoles, commands, the hierarchy, roles, network numbers, storage, logs, error codes, limits, playbooks, standards, recent changes and a glossary
-- [Video tutorials](videos.md): 33 videos, with the explainers' transcripts
+- [Video tutorials](videos.md): 37 videos, with the explainers' transcripts
 
 To practise for real: New AWS accounts get free credits, and some services have an always-free allowance. Turn on AWS Budgets alerts on day one. An organisation with a sandbox account lets you practise accounts, SCPs and IAM Identity Center without touching production.

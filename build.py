@@ -25,7 +25,7 @@ def main() -> None:
     css = (SRC / "styles.css").read_text(encoding="utf-8").strip()
     js = "\n".join(
         (SRC / name).read_text(encoding="utf-8").strip()
-        for name in ("data.js", "content.js", "content2.js", "app.js", "conprod.js", "conprod2.js", "conprod3.js", "console.js", "access.js", "cli.js", "cli2.js", "missions.js", "missions2.js", "missions3.js", "basics.js", "daily.js", "troublecases.js", "tutorial.js", "tracks.js", "handbook.js", "videos.js", "trouble.js")
+        for name in ("data.js", "content.js", "content2.js", "app.js", "conprod.js", "conprod2.js", "conprod3.js", "conprod4.js", "console.js", "access.js", "cli.js", "cli2.js", "missions.js", "missions2.js", "missions4.js", "missions3.js", "basics.js", "daily.js", "troublecases.js", "tutorial.js", "tracks.js", "handbook.js", "videos.js", "trouble.js")
     )
     js += "\n// ---- start ----\n" + BOOT
     if "</script" in js.lower():

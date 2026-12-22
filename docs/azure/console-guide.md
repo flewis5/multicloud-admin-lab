@@ -6,7 +6,7 @@ Every screen in the Azure track, setting by setting: what the lab expects for th
 
 ## Build it
 
-Create the place everything else goes in: a resource group in the right subscription. Name it, tag it, guard it and decide who gets in.
+Create the places everything else goes in, and the guardrails above them: a resource group in the right subscription, and policy assigned where every subscription inherits it.
 
 ### Azure resource group
 
@@ -28,11 +28,28 @@ _Microsoft Azure portal: Resource groups > Create._
 
 The tests after you create it: Someone deletes the resource group; A developer deploys to West Europe; A test server is left running all month; Month-end cost report.
 
+### Policy: allowed locations
+
+_Microsoft Azure portal: Policy > Assignments > Assign policy._
+
+**The brief:** Make sure nothing in the landing zones can be created outside UK South and UK West, including in subscriptions added later. People who hit the rule should be told why and where to read the standard. The sandbox management group is not part of the landing zones and must not be affected.
+
+| Page | Setting | Set it to | Why |
+|---|---|---|---|
+| Basics | Scope | Management group: mg-landingzones | An assignment applies to the scope and everything under it, including subscriptions moved in later. |
+| Basics | Policy definition | Allowed locations | Allowed locations denies resources outside the list. The resource group version only checks resource groups, and the audit one only reports. |
+| Basics | Assignment name | Allowed locations: landing zones |  |
+| Basics | Policy enforcement | Enabled | Disabled still evaluates and reports compliance, but never blocks anything. |
+| Parameters | Allowed locations | UK South; UK West | Resources whose location is global, such as some DNS and identity resources, are not checked by this definition. |
+| Non-compliance messages | Non-compliance message | Resources must be in UK South or UK West. See the cloud standard, section 4. | Shown in the error when the policy blocks someone, so they know why and what to do. |
+
+The tests after you create it: A developer deploys a VM to West Europe in sub-prod; A new subscription is added under mg-landingzones; A developer tries a preview service in the sandbox; Finance creates a storage account in UK South.
+
 Other ways to do it: **Bicep**, Azure's own infrastructure as code: the same resource group, tags, locks and policy assignments every time. **Azure landing zones**, Microsoft's reference designs for management groups, policies, logging and networking. **Azure Resource Graph**, Queries every resource in every subscription in seconds, with KQL. **Terraform**, Infrastructure as code from HashiCorp, with a provider for Azure.
 
 ## Storage
 
-Create a storage account for Finance's signed contracts: private, recoverable and in the right region.
+Keep Finance's data in storage accounts that are private, recoverable and in the right region, and that cost less as the data ages.
 
 ### Azure storage account
 
@@ -55,7 +72,6 @@ _Microsoft Azure portal: Storage accounts > Create a storage account._
 | Networking | Public network access | Enable from selected virtual networks and IP addresses | Even with identity checks, an endpoint open to the whole internet invites password spraying and leaks through stolen tokens. Allow only the networks that need it. |
 | Networking | Address range (firewall) | 203.0.113.0/24 | The office's public IP range in CIDR notation. |
 | Networking | Virtual networks | Ticked: Add vnet-finance-prod / snet-app (service endpoint for Microsoft.Storage) |  |
-| Networking | Private endpoint | Not ticked: Create a private endpoint for blob in vnet-finance-prod, with its private DNS zone |  |
 | Data protection | Soft delete for blobs | Ticked: Enable soft delete for blobs | Deleted blobs are kept for the retention period and can be undeleted. Microsoft recommends at least 7 days. |
 | Data protection | Days to retain deleted blobs | 14 |  |
 | Data protection | Soft delete for containers | Ticked: Enable soft delete for containers |  |
@@ -67,11 +83,34 @@ _Microsoft Azure portal: Storage accounts > Create a storage account._
 
 The tests after you create it: A datacentre in UK South loses power; Someone sets a container to public read; An old script connects with the account key; Someone at home without the VPN tries it; A user deletes the contracts folder.
 
+### Lifecycle rule for invoices
+
+_Microsoft Azure portal: Storage accounts > stfinarchprod01 > Lifecycle management > Add a rule._
+
+**The brief:** Finance's scanned invoices live in the invoices container of stfinarchprod01. They are read often for a month and rarely after that, and must be kept for seven years, then deleted. Versioning is on, so old versions should not pile up. Nothing else in the account should be touched by this rule.
+
+| Page | Setting | Set it to | Why |
+|---|---|---|---|
+| Details | Rule name | invoices-tiering |  |
+| Details | Rule scope | Limit blobs with filters | A rule for all blobs would also tier and delete the contracts and the app's live files. |
+| Details | Blob subtype | Base blobs; Versions | With versioning on, every overwrite keeps the old version, billed like any other data. Include versions so the rule can tidy them. |
+| Filter set | Blob prefix | invoices/ | A prefix starts with the container name, so invoices/ matches every blob in the invoices container and nothing else. |
+| Base blobs | Move to cool storage | Ticked: If last modified more than ... days ago, move to cool storage | Cool is cheaper to store and dearer to read, and expects data to stay at least 30 days. Right for invoices read rarely after their first month. |
+| Base blobs | Days after last modification: cool | 30 |  |
+| Base blobs | Move to archive storage | Ticked: If last modified more than ... days ago, move to archive storage | Archive is the cheapest tier, but a blob must be rehydrated before it can be read, which takes hours, and moving it out within 180 days costs an early deletion fee. Fine for old invoices if people know to ask early. |
+| Base blobs | Days after last modification: archive | 180 |  |
+| Base blobs | Delete the blob | Ticked: If last modified more than ... days ago, delete the blob |  |
+| Base blobs | Days after last modification: delete | 2557 | Seven years is about 2,557 days, counting leap years. |
+| Versions | Delete previous versions | Ticked: If the version is older than ... days, delete it |  |
+| Versions | Days after the version was created | 90 |  |
+
+The tests after you create it: The finance director asks why storage costs keep rising; A tax inspector asks for an invoice from six years ago; Legal opens a signed contract from 2019; An app overwrites 10,000 invoices by mistake, twice.
+
 Other ways to do it: **Azure Storage Explorer**, A free desktop app to browse and manage blobs, files and queues. **AzCopy**, A command-line tool for fast copies into, out of and between storage accounts. **Azure Policy**, Enforces settings such as no anonymous access in every subscription. **Microsoft Defender for Storage**, Alerts on unusual access, and can scan uploads for malware.
 
 ## Network
 
-Build the virtual network the servers live in. Pick ranges that will not clash, keep servers off the internet, give admins a safe way in and the servers a controlled way out, and log the traffic.
+Build the virtual network the servers live in, then open only what each tier needs. Pick ranges that will not clash, keep servers off the internet, give admins a safe way in, and write rules that let in exactly the right traffic.
 
 ### Azure virtual network
 
@@ -93,11 +132,32 @@ _Microsoft Azure portal: Virtual networks > Create virtual network._
 
 The tests after you create it: An internet scan looks for open RDP; A server runs Windows Update; The office VPN connects; An admin signs in to a server.
 
+### NSG rule for the web tier
+
+_Microsoft Azure portal: Network security groups > nsg-web-prod > Inbound security rules > Add._
+
+**The brief:** The web servers in snet-web (10.20.1.0/24) sit behind an application gateway in snet-agw (10.20.0.0/24). Add the inbound rule that lets only the application gateway reach them, on HTTPS. Admins already have their own rule for Azure Bastion, so this rule is only for the gateway. nsg-web-prod already has deny-all-inbound at priority 4000.
+
+| Page | Setting | Set it to | Why |
+|---|---|---|---|
+| Source | Source | IP Addresses | Who the rule lets in. Any means anyone who can route to the servers, including the internet if they ever get a public IP. |
+| Source | Source IP addresses/CIDR ranges | 10.20.0.0/24 | The application gateway's subnet. Its instances talk to the servers from addresses in that range. |
+| Source | Source port ranges | * | Clients pick a random source port for every connection, so this stays *. Filter on the destination port instead. |
+| Destination and service | Destination | IP Addresses | Name the web subnet, so the rule can never apply to anything else that shares the NSG. |
+| Destination and service | Destination IP addresses/CIDR ranges | 10.20.1.0/24 |  |
+| Destination and service | Service | HTTPS | Picking a service fills in the protocol and port. The gateway talks to the servers over HTTPS only. |
+| Action and priority | Action | Allow |  |
+| Action and priority | Priority | 200 | Rules are checked from the lowest number up, and the first match wins. It must come before deny-all-inbound at 4000. Leave gaps so later rules can fit in between. |
+| Action and priority | Name | allow-https-from-agw | The portal suggests a name from the settings. Name it for what it does, so the next person can read the list. |
+| Action and priority | Description | HTTPS from the application gateway only. CHG-4521. |  |
+
+The tests after you create it: An internet scanner tries the servers on 443 and 3389; The application gateway's health probe checks the servers; A compromised VM in snet-data tries the web servers; An auditor asks why the rule exists.
+
 Other ways to do it: **Azure Network Watcher**, IP flow verify, next hop and connection troubleshoot: why a packet was allowed or blocked. **Virtual network flow logs**, Record allowed and denied traffic through the network. **Azure Virtual Network Manager**, Manages connectivity and security admin rules across many virtual networks.
 
 ## Compute
 
-Create a virtual machine. Right-size it, keep it off the internet, give it a managed identity, encrypt it, patch it and back it up.
+Create virtual machines that are right-sized, off the internet, encrypted, patched and backed up, with a managed identity, then make sure the right person hears when one struggles.
 
 ### Azure virtual machine
 
@@ -121,6 +181,27 @@ _Microsoft Azure portal: Virtual machines > Create a virtual machine._
 | Tags | Tags | env = prod; owner = finance; costcentre = FIN01 |  |
 
 The tests after you create it: An internet scan looks for open RDP; Ransomware encrypts the server; Patch Tuesday arrives; Month-end bill.
+
+### Alert rule: VM CPU
+
+_Microsoft Azure portal: Monitor > Alerts > Create an alert rule._
+
+**The brief:** Page the on-call engineer when vm-finance-01 runs hot: CPU above 85% on average over 15 minutes, checked every 5 minutes, and email the platform team too. Short spikes from the nightly backup must not page anyone. The alert should close by itself when the CPU drops.
+
+| Page | Setting | Set it to | Why |
+|---|---|---|---|
+| Condition | Aggregation type | Average | Maximum fires on a single busy minute. Average over the window shows sustained load. |
+| Condition | Operator | Greater than |  |
+| Condition | Threshold value (%) | 85 |  |
+| Condition | Lookback period | 15 minutes | The window the aggregation is worked out over. Longer windows ignore short spikes. |
+| Condition | Check every | 5 minutes |  |
+| Actions | Action group | ag-platform-oncall: page the on-call phone and email the platform team | An alert with no action group fires silently in the portal, where nobody is looking at 2am. |
+| Details | Severity | 1 - Error |  |
+| Details | Alert rule name | vm-finance-01 CPU above 85% |  |
+| Details | Automatically resolve alerts | Ticked: Automatically resolve alerts |  |
+| Details | Enable upon creation | Ticked: Enable upon creation |  |
+
+The tests after you create it: Month end: CPU sits at 92% for 40 minutes; The nightly backup pushes CPU to 99% for 3 minutes; At 02:00 a runaway process holds CPU at 100% for an hour; The load passes and CPU drops to 30%.
 
 Other ways to do it: **Azure Update Manager**, Assesses missing patches every day and installs them in maintenance windows. **Azure Backup**, Backs up VMs on a schedule and keeps copies for a set time. **Microsoft Defender for Servers**, Vulnerability assessment and endpoint protection for servers.
 

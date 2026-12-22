@@ -6,7 +6,7 @@ Every screen in the AWS track, setting by setting: what the lab expects for the 
 
 ## Build it
 
-Create the place everything else goes in: an account in the right organisational unit. Name it, tag it, guard it and decide who gets in.
+Create the places everything else goes in, and the guardrails above them: an account in the right organisational unit, and service control policies every account inherits.
 
 ### AWS account
 
@@ -28,11 +28,29 @@ _AWS Management Console: AWS Organizations > AWS accounts > Add an AWS account._
 
 The tests after you create it: Someone launches a server in another region; An attacker tries a root password reset; A Finance analyst leaves; Month-end cost report.
 
+### SCP: the workload baseline
+
+_AWS Management Console: AWS Organizations > Policies > Service control policies > Create policy._
+
+**The brief:** Write the baseline guardrail for every workload account: no account may leave the organisation, nobody may switch off AWS Config's recording of changes, and nothing may run outside Europe (London) except global services. Keep a way out for the break-glass role. Attach it to the Workloads OU, so new accounts get it too.
+
+| Page | Setting | Set it to | Why |
+|---|---|---|---|
+| Policy details | Policy name | workloads-baseline |  |
+| Statements | Deny leaving the organisation | Ticked: Deny organizations:LeaveOrganization | An account that leaves the organisation leaves every guardrail behind with it. |
+| Statements | Protect AWS Config | Ticked: Deny config:StopConfigurationRecorder and config:DeleteConfigurationRecorder | The recorder in each account keeps the history of every change. The organisation trail is already safe: member accounts cannot change it. The recorder is not, unless an SCP says so. |
+| Statements | Deny outside Europe (London) | Ticked: Deny actions where aws:RequestedRegion is not eu-west-2, except global services such as IAM, Organizations, CloudFront, Route 53 and Support | Global services are served from us-east-1 behind the scenes, so they must be excepted or they break. |
+| Statements | Break-glass exception | Ticked: Exempt the role break-glass-admin from the Region rule | In a regional outage you may need to act in another Region. A named, monitored role keeps that possible. |
+| Targets | FullAWSAccess | Ticked: Keep FullAWSAccess attached to the target | SCPs never grant anything, and an account needs an Allow in an SCP at every level. Detach FullAWSAccess and every action is denied. |
+| Targets | Attach to | OU: Workloads | An SCP on an OU applies to every account in it, now and later. It never applies to the management account. |
+
+The tests after you create it: An admin in web-dev tries to leave the organisation; An attacker with admin in finance-archive-prod stops the AWS Config recorder; A developer launches instances in Europe (Ireland); A developer deploys the web app in Europe (London).
+
 Other ways to do it: **AWS CloudFormation**, AWS's own infrastructure as code, with StackSets to deploy to many accounts at once. **AWS Control Tower**, Sets up a landing zone, and an account factory that vends new accounts with guardrails already on. **AWS Organizations**, Organisational units, service control policies and delegated administrators, run from the management account. **AWS Config**, Records each resource's configuration over time and checks it against rules.
 
 ## Storage
 
-Create an S3 bucket for Finance's signed contracts: private, recoverable and in the right Region.
+Keep Finance's data in S3 buckets that are private, recoverable and in the right Region, and that cost less as the data ages.
 
 ### Amazon S3 bucket
 
@@ -56,11 +74,34 @@ _AWS Management Console: Amazon S3 > Buckets > Create bucket._
 
 The tests after you create it: Someone adds a bucket policy with Principal "*"; A user overwrites a signed contract; An auditor needs a 2019 contract today; Security asks who decrypted files last month.
 
+### Lifecycle rule for invoices
+
+_AWS Management Console: Amazon S3 > Buckets > contoso-fin-archive > Management > Create lifecycle rule._
+
+**The brief:** Finance's scanned invoices live under the invoices/ prefix in contoso-fin-archive. They are read often for a month and rarely after that, and must be kept for seven years, then deleted. Versioning is on, so old versions should not pile up, and failed uploads should not linger. Nothing else in the bucket should be touched.
+
+| Page | Setting | Set it to | Why |
+|---|---|---|---|
+| Lifecycle rule configuration | Lifecycle rule name | invoices-tiering |  |
+| Lifecycle rule configuration | Choose a rule scope | Limit the scope of this rule using one or more filters | A rule for all objects would also move and delete the contracts. |
+| Lifecycle rule configuration | Prefix | invoices/ |  |
+| Lifecycle rule actions | Transition current versions of objects between storage classes: Standard-IA | Ticked: Move to Standard-IA ... days after creation | Standard-IA is cheaper to store and charges per read, with a 30-day minimum. S3 only moves objects to it once they are at least 30 days old. |
+| Lifecycle rule actions | Days after object creation: Standard-IA | 30 |  |
+| Lifecycle rule actions | Transition current versions: Glacier Flexible Retrieval | Ticked: Move to Glacier Flexible Retrieval ... days after creation | Much cheaper to store, with a 90-day minimum storage duration. Reading an object means restoring it first, which takes minutes to hours. |
+| Lifecycle rule actions | Days after object creation: Glacier Flexible Retrieval | 180 |  |
+| Lifecycle rule actions | Expire current versions of objects | Ticked: Expire ... days after creation |  |
+| Lifecycle rule actions | Days after object creation: expire | 2557 | Seven years is about 2,557 days, counting leap years. With versioning on, expiring makes the object noncurrent; the next action removes it. |
+| Versions and uploads | Permanently delete noncurrent versions of objects | Ticked: Delete noncurrent versions ... days after they become noncurrent |  |
+| Versions and uploads | Days after objects become noncurrent | 90 |  |
+| Versions and uploads | Delete incomplete multipart uploads | Ticked: Delete incomplete multipart uploads after 7 days | Parts of uploads that never finished are stored and billed, but never shown as objects. |
+
+The tests after you create it: The finance director asks why storage costs keep rising; A tax inspector asks for an invoice from six years ago; Legal opens a signed contract from 2019; A sync tool overwrites 10,000 invoices by mistake.
+
 Other ways to do it: **aws s3 and aws s3api**, Uploads, copies and setting changes from the command line. **S3 Storage Lens**, An organisation-wide view of storage use and activity, with recommendations. **IAM Access Analyzer for S3**, Lists buckets that are shared outside your account or organisation. **Amazon Macie**, Finds sensitive data, such as personal data, in your buckets.
 
 ## Network
 
-Build the VPC the servers live in. Pick ranges that will not clash, keep servers off the internet, give admins a safe way in and the servers a controlled way out, and log the traffic.
+Build the VPC the servers live in, then open only what each tier needs. Pick ranges that will not clash, keep servers off the internet, give admins a safe way in, and write security groups that let in exactly the right traffic.
 
 ### Amazon VPC
 
@@ -82,11 +123,32 @@ _AWS Management Console: VPC > Your VPCs > Create VPC (VPC and more)._
 
 The tests after you create it: An internet scan looks for open SSH and RDP; An Availability Zone has an outage; The office VPN connects; Month-end data transfer bill.
 
+### Security group for the web tier
+
+_AWS Management Console: EC2 > Security groups > Create security group._
+
+**The brief:** The last web instance was launched with the wizard's group, launch-wizard-3, and a colleague started this form by copying its rules. The instances sit behind an Application Load Balancer whose security group is sg-alb. Create sg-web in vpc-prod: only the load balancer in, on HTTPS, and no SSH: admins use Session Manager. Outbound, the instances only need HTTPS.
+
+| Page | Setting | Set it to | Why |
+|---|---|---|---|
+| Basic details | Security group name | sg-web | The launch wizard makes a group called launch-wizard-N for every instance. Name this one for what it protects, so the next instances can reuse it. The name cannot be changed later. |
+| Basic details | Description | Web tier: HTTPS from sg-alb only |  |
+| Basic details | VPC | vpc-prod |  |
+| Inbound rules | Rule: SSH | Not ticked: SSH, TCP 22, from 0.0.0.0/0 (Anywhere-IPv4) | Copied from launch-wizard-3: the launch wizard adds SSH from anywhere by default. Bots scan for open SSH all day. Session Manager needs no inbound port at all. |
+| Inbound rules | Rule: HTTPS | Ticked: HTTPS, TCP 443 |  |
+| Inbound rules | Source for HTTPS | Custom: security group sg-alb | A security group can be the source: only network interfaces in sg-alb, the load balancer, match. It keeps working when the load balancer's addresses change. |
+| Inbound rules | Rule: HTTP | Not ticked: HTTP, TCP 80, from 0.0.0.0/0 |  |
+| Outbound rules | Rule: all traffic | Not ticked: All traffic to 0.0.0.0/0 (the default outbound rule) | Every new security group starts with this rule. Malware on the instance could send data anywhere. Limit it to what the app needs. |
+| Outbound rules | Rule: HTTPS out | Ticked: HTTPS, TCP 443, to 0.0.0.0/0 |  |
+| Tags | Tags | Name = sg-web; env = prod; owner = web |  |
+
+The tests after you create it: Bots scan the internet for open SSH; The load balancer's health check runs; Malware on an instance tries to send data out on port 4444; dnf update runs at 02:00.
+
 Other ways to do it: **Reachability Analyzer**, Checks whether one resource can reach another, and which rule blocks it. **VPC Flow Logs**, Record accepted and rejected connections for a VPC, subnet or network interface. **Network Access Analyzer**, Finds network paths you did not intend, such as servers reachable from the internet.
 
 ## Compute
 
-Create an EC2 instance. Right-size it, keep it off the internet, give it an IAM role, encrypt it, patch it and back it up.
+Create EC2 instances that are right-sized, off the internet, encrypted, patched and backed up, with an IAM role, then make sure the right person hears when one struggles.
 
 ### EC2 instance
 
@@ -109,6 +171,26 @@ _AWS Management Console: EC2 > Instances > Launch an instance._
 | Advanced details | Backup | AWS Backup plan: daily, keep 30 days (tag backup = daily) |  |
 
 The tests after you create it: An internet scan looks for open RDP; An admin starts a Session Manager session; A web bug fetches http://169.254.169.254; Someone terminates the wrong instance; The C: drive is corrupted.
+
+### CloudWatch alarm: EC2 CPU
+
+_AWS Management Console: CloudWatch > Alarms > Create alarm._
+
+**The brief:** Page the on-call engineer when web-01 runs hot: CPU above 85% on average for 15 minutes, and email the platform team too. Short spikes from the nightly backup must not page anyone. Tell the team when it recovers.
+
+| Page | Setting | Set it to | Why |
+|---|---|---|---|
+| Specify metric and conditions | Statistic | Average |  |
+| Specify metric and conditions | Period | 5 minutes | With 5-minute periods, 3 out of 3 datapoints means 15 minutes of sustained load. |
+| Specify metric and conditions | Whenever CPUUtilization is... | Greater |  |
+| Specify metric and conditions | than... (%) | 85 |  |
+| Specify metric and conditions | Datapoints to alarm | 3 out of 3 | How many periods in a row must breach. 3 out of 3 with 5-minute periods is 15 minutes. |
+| Configure actions | Send a notification to the following SNS topic | platform-oncall (pager and email) | An alarm with no action changes colour in the console, where nobody is looking at 2am. |
+| Configure actions | OK notification | Ticked: Also notify platform-email when the alarm returns to OK |  |
+| Add name and description | Alarm name | web-01-cpu-above-85 |  |
+| Add name and description | Alarm description | Runbook rb-cpu-web: check the load balancer request count first. |  |
+
+The tests after you create it: Month end: CPU sits at 92% for 40 minutes; The nightly backup pushes CPU to 99% for 3 minutes; At 02:00 a runaway process holds CPU at 100% for an hour; The load passes and CPU drops to 30%.
 
 Other ways to do it: **AWS Systems Manager**, Session Manager, Patch Manager, Run Command and Inventory in one place. **AWS Backup**, Backs up instances on a schedule and keeps copies for a set time. **Amazon Inspector**, Scans EC2 instances for software vulnerabilities. **EC2 Image Builder**, Builds and patches server images on a schedule.
 
