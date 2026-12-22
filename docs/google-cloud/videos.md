@@ -2,7 +2,7 @@
 
 Names follow the UK version of the lab (London, europe-west2, contoso.co.uk). Switch the lab to the US for us-east1 names.
 
-The 41 videos in the Google Cloud track play inside the lab (the Videos tab), drawn from the lab's own data: nothing is downloaded or streamed. Each has chapters, captions, a transcript and an optional voice-over read by your device's text to speech. This page lists them all, with the full transcript of every explainer. Walkthroughs follow the [console guide](console-guide.md); fix-it videos follow the [fault tickets](fault-tickets.md) and the [troubleshooting lab](troubleshooting.md). [Back to the Google Cloud track](README.md).
+The 45 videos in the Google Cloud track play inside the lab (the Videos tab), drawn from the lab's own data: nothing is downloaded or streamed. Each has chapters, captions, a transcript and an optional voice-over read by your device's text to speech. This page lists them all, with the full transcript of every explainer. Walkthroughs follow the [console guide](console-guide.md); fix-it videos follow the [fault tickets](fault-tickets.md) and the [troubleshooting lab](troubleshooting.md). [Back to the Google Cloud track](README.md).
 
 ## Explainers (6)
 
@@ -15,27 +15,31 @@ The 41 videos in the Google Cloud track play inside the lab (the Videos tab), dr
 | Admin on demand with Privileged Access Manager | Identity | Advanced | 1:12 | Introduction, An engineer, Entitlement, Grant request, Approval, Temporary grant, Expiry, Cloud Audit Logs, Narrow roles, Next |
 | Running a Compute Engine VM properly | Compute | Intermediate | 1:15 | Introduction, Machine type, Shielded VM, Persistent disk, No external IP, Service account, OS Login, Snapshot schedule, OS patch management, Cloud Monitoring, Next |
 
-## Walkthroughs (17)
+## Walkthroughs (21)
 
 | Video | Area | Level | Length | Chapters |
 |---|---|---|---|---|
 | Google Cloud project | Build it | Basic | 4:39 | The brief, Where it lives, New project, Labels, Organisation policies, Protection and cost, Review, Put it to the test, Your turn |
 | Organisation policy: resource locations | Build it | Advanced | 2:21 | The brief, Where it lives, Resource, Policy, Rules, Review, Put it to the test, Your turn |
 | Budget for the Finance projects | Build it | Basic | 3:09 | The brief, Where it lives, Scope, Amount, Actions, Review, Put it to the test, Your turn |
+| Organisation log sink | Build it | Advanced | 3:23 | The brief, Where it lives, Sink details, Choose logs to include in sink, Destination bucket, Review, Put it to the test, Your turn |
 | Cloud Storage bucket | Storage | Basic | 3:56 | The brief, Where it lives, Get started, Location, Storage class, Access control, Data protection, Review, Put it to the test, Your turn |
 | Lifecycle rules for invoices | Storage | Intermediate | 3:25 | The brief, Where it lives, Objects, Actions, Versions and uploads, Review, Put it to the test, Your turn |
+| Bucket Lock for legal records | Storage | Advanced | 2:47 | The brief, Where it lives, Retention policy, Holds, Lock, Review, Put it to the test, Your turn |
 | VPC network | Network | Basic | 4:04 | The brief, Where it lives, Name and mode, Subnets, Firewall rules, Routing and NAT, Review, Put it to the test, Your turn |
 | Firewall rule for the web tier | Network | Basic | 2:55 | The brief, Where it lives, Name and network, Targets and sources, Protocols and ports, Review, Put it to the test, Your turn |
 | Private endpoint for Google APIs | Network | Intermediate | 3:14 | The brief, Where it lives, Endpoint, DNS and access, Review, Put it to the test, Your turn |
 | Compute Engine VM | Compute | Basic | 4:26 | The brief, Where it lives, Machine configuration, OS and storage, Networking, Security, Data protection, Review, Put it to the test, Your turn |
 | Alerting policy: VM CPU | Compute | Basic | 2:46 | The brief, Where it lives, Select a metric, Configure trigger, Notifications and name, Review, Put it to the test, Your turn |
 | Backup vault and plan for the batch VM | Compute | Intermediate | 3:27 | The brief, Where it lives, Backup vault, Backup plan, Review, Put it to the test, Your turn |
+| Patch deployment for the batch VMs | Compute | Basic | 3:10 | The brief, Where it lives, Before you start, Target VMs, Patch config, Scheduling, Rollout options, Review, Put it to the test, Your turn |
 | Secret Manager secret | Secrets | Basic | 3:26 | The brief, Where it lives, Secret details, Replication policy, Rotation, Permissions, Audit logs, Review, Put it to the test, Your turn |
 | Customer-managed key for a bucket | Secrets | Advanced | 2:43 | The brief, Where it lives, Key ring, Key, Permissions, Bucket, Review, Put it to the test, Your turn |
 | New starter | Identity | Basic | 3:32 | The brief, Where it lives, User information, Organisational unit, Security, Groups and access, Review, Put it to the test, Your turn |
 | Leaver | Identity | Intermediate | 4:04 | The brief, Where it lives, Account, Sign-in and apps, Google Cloud access, Data and records, Review, Put it to the test, Your turn |
 | PAM entitlement | Identity | Intermediate | 4:23 | The brief, Where it lives, Entitlement details, Requesters, Approvals, Notifications, Review, Put it to the test, Your turn |
 | Service account | Identity | Basic | 3:24 | The brief, Where it lives, Service account details, Grant this service account access, Grant users access to this service account, Keys, Review, Put it to the test, Your turn |
+| 2-Step Verification enforcement | Identity | Intermediate | 2:59 | The brief, Where it lives, Top-level organisational unit, Group: gcp-admins, Review, Put it to the test, Your turn |
 
 ## Fix-it videos (18)
 

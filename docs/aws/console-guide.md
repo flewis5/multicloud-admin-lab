@@ -6,7 +6,7 @@ Every screen in the AWS track, setting by setting: what the lab expects for the 
 
 ## Build it
 
-Create the places everything else goes in, the guardrails above them and the budgets that watch them: an account in the right organisational unit, service control policies every account inherits, and warnings before the money runs out.
+Create the places everything else goes in, the guardrails above them and the budgets that watch them: an account in the right organisational unit, service control policies every account inherits, warnings before the money runs out, and audit logs kept where nobody can tamper with them.
 
 ### AWS account
 
@@ -68,11 +68,30 @@ _AWS Management Console: Billing and Cost Management > Budgets > Create budget._
 
 The tests after you create it: Day 8: the forecast says the month will end at 140%; Day 12: a forgotten load test pushes actual spend to 85%; The data team's account runs up a big bill; On-call subscribes the team chat to platform-costs.
 
+### Organisation trail
+
+_AWS Management Console: CloudTrail > Trails > Create trail (in the management account)._
+
+**The brief:** Security wants one trail for the whole organisation: management events from every account and Region, written to the log archive account's bucket, encrypted with a KMS key, with log file validation so tampering shows. Also record object-level reads and writes on contoso-fin-archive, and send events to CloudWatch Logs so a root sign-in raises an alarm. Event history on its own keeps management events for 90 days.
+
+| Page | Setting | Set it to | Why |
+|---|---|---|---|
+| General details | Trail name | org-trail |  |
+| General details | Organisation trail | Ticked: Enable for all accounts in my organisation | An organisation trail records every member account, and member accounts cannot change or delete it. |
+| General details | Storage location | Use existing S3 bucket: log-archive-222233334444, in the log archive account | Keep logs away from the accounts they record. A dedicated log archive account has few admins, and its bucket policy lets only CloudTrail write. |
+| General details | Log file SSE-KMS encryption | Ticked: Encrypt log files with the KMS key alias/org-trail | Readers then need kms:Decrypt on the key as well as access to the bucket: a second lock on the logs. |
+| General details | Log file validation | Ticked: Enable log file validation | CloudTrail writes signed digest files every hour, so you can prove whether a log file was changed or deleted. |
+| General details | CloudWatch Logs | Ticked: Send events to the CloudWatch Logs log group aws-cloudtrail-org | Metric filters and alarms on the log group can page security when, for example, the root user signs in. |
+| Choose log events | Management events: API activity | Read and Write | Read events show who looked at things, such as who listed the secrets. |
+| Choose log events | Data events | Ticked: Log S3 data events for contoso-fin-archive (object reads and writes) | Data events are charged per event, so choose the buckets that matter. |
+
+The tests after you create it: Security asks who deleted a security group in web-dev last week; Someone with access to the bucket edits a log file to hide their tracks; Audit asks who downloaded invoice INV-2291 last month; Someone signs in as the root user of web-dev at 03:00.
+
 Other ways to do it: **AWS CloudFormation**, AWS's own infrastructure as code, with StackSets to deploy to many accounts at once. **AWS Control Tower**, Sets up a landing zone, and an account factory that vends new accounts with guardrails already on. **AWS Organizations**, Organisational units, service control policies and delegated administrators, run from the management account. **AWS Config**, Records each resource's configuration over time and checks it against rules.
 
 ## Storage
 
-Keep Finance's data in S3 buckets that are private, recoverable and in the right Region, and that cost less as the data ages.
+Keep Finance's data in S3 buckets that are private, recoverable and in the right Region, that cost less as the data ages, and that lock legal records for as long as the law says.
 
 ### Amazon S3 bucket
 
@@ -118,6 +137,21 @@ _AWS Management Console: Amazon S3 > Buckets > contoso-fin-archive > Management 
 | Versions and uploads | Delete incomplete multipart uploads | Ticked: Delete incomplete multipart uploads after 7 days | Parts of uploads that never finished are stored and billed, but never shown as objects. |
 
 The tests after you create it: The finance director asks why storage costs keep rising; A tax inspector asks for an invoice from six years ago; Legal opens a signed contract from 2019; A sync tool overwrites 10,000 invoices by mistake.
+
+### S3 Object Lock for legal records
+
+_AWS Management Console: Amazon S3 > Buckets > contoso-fin-records > Properties > Object Lock > Edit._
+
+**The brief:** The regulator requires Finance's invoices in contoso-fin-records to be kept unaltered for seven years: nobody may overwrite or delete them before then, the root user included. Turn on Object Lock with a default retention of 7 years, in the mode nobody can bypass. Litigation holds on single invoices are handled with legal holds.
+
+| Page | Setting | Set it to | Why |
+|---|---|---|---|
+| Object Lock | Object Lock | Ticked: Enable Object Lock on contoso-fin-records | Object Lock needs versioning. Once on, neither Object Lock nor versioning can be turned off for the bucket. You can enable it on existing buckets. |
+| Default retention | Default retention | Ticked: Turn on default retention for new objects |  |
+| Default retention | Default retention mode | Compliance | In governance mode, users with s3:BypassGovernanceRetention can delete early. In compliance mode nobody can, the root user included, until the retention ends. |
+| Default retention | Default retention period (years) | 7 |  |
+
+The tests after you create it: Someone with the root user's credentials tries to permanently delete last year's invoice; An admin with s3:BypassGovernanceRetention tries to delete invoices early; A new upload tool forgets to set any retention; The regulator asks for a 2019 invoice, seven years later.
 
 Other ways to do it: **aws s3 and aws s3api**, Uploads, copies and setting changes from the command line. **S3 Storage Lens**, An organisation-wide view of storage use and activity, with recommendations. **IAM Access Analyzer for S3**, Lists buckets that are shared outside your account or organisation. **Amazon Macie**, Finds sensitive data, such as personal data, in your buckets.
 
@@ -187,7 +221,7 @@ Other ways to do it: **Reachability Analyzer**, Checks whether one resource can 
 
 ## Compute
 
-Create EC2 instances that are right-sized, off the internet, encrypted and patched, with an IAM role. Back them up where no attacker can delete the backups, and make sure the right person hears when one struggles.
+Create EC2 instances that are right-sized, off the internet and encrypted, with an IAM role, and patched on a schedule. Back them up where no attacker can delete the backups, and make sure the right person hears when one struggles.
 
 ### EC2 instance
 
@@ -250,6 +284,25 @@ _AWS Management Console: AWS Backup > Backup vaults > vault-fin, then Backup pla
 
 The tests after you create it: An attacker with admin in the account tries to delete the recovery points and the vault; Tonight's backup job runs; Europe (London) has a regional outage; A new Finance instance is launched with the tag backup = daily.
 
+### Patch policy for Finance instances
+
+_AWS Management Console: Systems Manager > Quick Setup > Patch Manager > Create patch policy._
+
+**The brief:** Patch the Finance instances tagged PatchGroup = finance-wed every Wednesday at 02:00, scanning every day so compliance stays current, and restarting if an update needs it. Patch 10% of instances at a time and stop if more than 2% fail. The instances are already managed nodes, with an instance profile that includes AmazonSSMManagedInstanceCore.
+
+| Page | Setting | Set it to | Why |
+|---|---|---|---|
+| Scanning and installation | Patch operation | Scan and install | Scan only reports missing patches. Scan and install also installs them on the installation schedule. |
+| Scanning and installation | Scanning schedule | Daily, 01:00 |  |
+| Scanning and installation | Installation schedule | Custom CRON: cron(0 2 ? * WED *) | Every Wednesday at 02:00. Scanning and installing can run on different schedules. |
+| Scanning and installation | Rebooting | Reboot if needed |  |
+| Patch baseline | Patch baseline | Use recommended defaults | Recommended defaults use the AWS predefined baseline for each operating system, which focuses on security updates. |
+| Targets | Target nodes | Specify node tags: PatchGroup = finance-wed |  |
+| Rate control | Concurrency | 10% |  |
+| Rate control | Error threshold | 2% | When more than this share of instances fail, the operation stops before it reaches the rest. |
+
+The tests after you create it: A critical OpenSSL fix is released on Tuesday; An update breaks the app on the first instances patched; The web instances, with no PatchGroup tag, are busy at 02:00 on Wednesday; Security asks which instances are missing patches today.
+
 Other ways to do it: **AWS Systems Manager**, Session Manager, Patch Manager, Run Command and Inventory in one place. **AWS Backup**, Backs up instances on a schedule and keeps copies for a set time. **Amazon Inspector**, Scans EC2 instances for software vulnerabilities. **EC2 Image Builder**, Builds and patches server images on a schedule.
 
 ## Secrets
@@ -298,7 +351,7 @@ Other ways to do it: **IAM roles**, Give workloads temporary credentials, with n
 
 ## Identity & PIM
 
-IAM Identity Center is the front door to AWS. Create a new starter in its directory, close every door when someone leaves, give workloads IAM roles, and make admin access something people request for a few hours.
+IAM Identity Center is the front door to AWS. Create a new starter in its directory, close every door when someone leaves, give workloads IAM roles, make admin access something people request for a few hours, and give each team a permission set with just the access it needs.
 
 ### New starter
 
@@ -376,6 +429,22 @@ _AWS Management Console: IAM > Roles > Create role._
 | Name, review and create | Review | Ticked: IAM Access Analyzer: unused access analyzer for the account | It lists roles, access keys and permissions nobody has used, so you can remove them. |
 
 The tests after you create it: The export job runs; The server is compromised; Someone attaches AdministratorAccess to it; The quarterly access review.
+
+### Permission set for Finance analysts
+
+_AWS Management Console: IAM Identity Center > Permission sets > Create permission set, then AWS accounts > Assign users or groups._
+
+**The brief:** The Finance analysts need to see what runs in finance-archive-prod and how it is set up, but must not open the invoices or any other data. Give the FinanceAnalysts group access to that account only, with sessions that last a working day at most. Access must follow the group, so joiners and leavers are handled in the directory.
+
+| Page | Setting | Set it to | Why |
+|---|---|---|---|
+| Select permission set type | Policy for predefined permission set | ViewOnlyAccess | ViewOnlyAccess shows resources and their settings. ReadOnlyAccess also reads data, such as every object in every S3 bucket. |
+| Specify permission set details | Permission set name | FinanceViewOnly | The console fills in the policy's name. Name it for who it is for. |
+| Specify permission set details | Session duration | 8 hours | How long a session lasts before they sign in again: 1 hour by default, 12 at most. |
+| Assign users and groups | Users and groups | Group: FinanceAnalysts | Assign groups, not people. Joiners, movers and leavers are then handled in the directory, in one place. |
+| Assign users and groups | AWS accounts | finance-archive-prod |  |
+
+The tests after you create it: An analyst opens the EC2 and S3 consoles in finance-archive-prod; An analyst tries to download an invoice from contoso-fin-reports; Raj moves to Marketing and leaves the FinanceAnalysts group; An analyst looks for the HR account on the AWS access portal.
 
 Other ways to do it: **aws identitystore and aws sso-admin**, Create users and groups, and assign permission sets, from scripts. **IAM Access Analyzer**, Finds unused roles, keys and permissions, and access shared outside the organisation. **AWS CloudTrail**, Records every API call, including sign-ins and permission changes. **TEAM**, An open-source solution from AWS for requesting, approving and auditing time-boxed admin access.
 

@@ -6,7 +6,7 @@ Every screen in the Google Cloud track, setting by setting: what the lab expects
 
 ## Build it
 
-Create the places everything else goes in, the guardrails above them and the budgets that watch them: a project in the right folder, organisation policies every project inherits, and warnings before the money runs out.
+Create the places everything else goes in, the guardrails above them and the budgets that watch them: a project in the right folder, organisation policies every project inherits, warnings before the money runs out, and audit logs kept where nobody can tamper with them.
 
 ### Google Cloud project
 
@@ -66,11 +66,30 @@ _Google Cloud console: Billing > Budgets & alerts > Create budget._
 
 The tests after you create it: Day 8: the forecast says the month will end at 140%; A batch job loops and keeps spending past 100%; The data team's project runs up a big bill on the same billing account; Last month a mistake doubled the bill.
 
+### Organisation log sink
+
+_Google Cloud console: Logging > Log Router > Create sink._
+
+**The brief:** Auditors need every project's audit logs kept for two years in sec-logging-prod, the security team's project, where project owners cannot delete them. Admin Activity audit logs are kept 400 days in each project's _Required bucket, which is not long enough. Create a sink at the organisation that includes every child resource and routes only the audit logs to the audit-2y log bucket, then keep them for 730 days and lock that retention.
+
+| Page | Setting | Set it to | Why |
+|---|---|---|---|
+| Sink details | Create the sink in | Organisation: contoso.co.uk | A sink at the organisation can include every folder and project under it, including ones created later. |
+| Sink details | Sink name | org-audit-to-sec-logging |  |
+| Sink details | Include children | Ticked: Include logs ingested by this organisation and all child resources | Without it, an organisation sink only routes the organisation's own logs. |
+| Sink destination | Sink destination | Cloud Logging bucket: sec-logging-prod / audit-2y | A log bucket keeps logs searchable in Logs Explorer. Cloud Storage is cheaper for logs nobody needs to search. |
+| Choose logs to include in sink | Inclusion filter | logName:"cloudaudit.googleapis.com" | An empty filter routes every log from every project, and storing logs is charged per GiB. |
+| Choose logs to include in sink | Writer identity | Ticked: Grant the sink's writer identity Logs Bucket Writer on sec-logging-prod | A sink writes as its own service account. To write to another project's bucket, that identity needs roles/logging.bucketWriter there. |
+| Destination bucket | audit-2y retention (days) | 730 |  |
+| Destination bucket | Lock | Ticked: Lock the bucket's retention | Once locked, nobody can shorten the retention or delete the bucket while it holds logs that have not expired. It cannot be undone. |
+
+The tests after you create it: The security team asks who changed a firewall rule in fin-batch-prod yesterday; Audit asks for an IAM change made 18 months ago; An attacker with Owner on fin-batch-prod tries to delete the evidence; Finance asks why Cloud Logging costs tripled.
+
 Other ways to do it: **Terraform**, The usual way to write Google Cloud infrastructure as code, with Google's own provider. **Infrastructure Manager**, Google Cloud's managed service for running Terraform deployments. **Guided foundation setup**, A flow in the Google Cloud console that builds folders, groups, policies and logging for a new organisation. **Cloud Asset Inventory**, Lists every resource and IAM policy in the organisation, with five weeks of history.
 
 ## Storage
 
-Keep Finance's data in Cloud Storage buckets that are private, recoverable and in the right location, and that cost less as the data ages.
+Keep Finance's data in Cloud Storage buckets that are private, recoverable and in the right location, that cost less as the data ages, and that lock legal records for as long as the law says.
 
 ### Cloud Storage bucket
 
@@ -114,6 +133,21 @@ _Google Cloud console: Cloud Storage > Buckets > contoso-fin-archive-prod > Life
 | Versions and uploads | Delete incomplete multipart uploads | Ticked: When an upload is ... days old and unfinished, delete it |  |
 
 The tests after you create it: The finance director asks why storage costs keep rising; A tax inspector asks for an invoice from six years ago; Legal opens a signed contract from 2019; A sync tool overwrites 10,000 invoices by mistake.
+
+### Bucket Lock for legal records
+
+_Google Cloud console: Cloud Storage > Buckets > contoso-fin-records > Protection > Retention policy._
+
+**The brief:** The regulator requires Finance's invoices in contoso-fin-records to be kept unaltered for seven years: nobody may delete or replace them before then, Owners included. Set a 7-year retention policy on the bucket, have each invoice's seven years start when it is written, and lock the policy, as testing is finished. Litigation holds on single invoices are handled with object holds.
+
+| Page | Setting | Set it to | Why |
+|---|---|---|---|
+| Retention policy | Where retention is set | Bucket retention policy: every object in the bucket | A bucket policy covers every object, old and new, the same way. Object Retention Lock suits different periods for different objects. |
+| Retention policy | Retention period (years) | 7 |  |
+| Holds | Default event-based hold | Not ticked: Put new objects on an event-based hold until someone releases it | While an object is on an event-based hold, its retention has not started; the clock starts when the hold is released. Invoices should start their seven years when they are written. |
+| Lock | Bucket Lock | Locked | Once locked, the policy can never be removed or shortened, only lengthened, and the bucket cannot be deleted until every object has met it. Locking cannot be undone. |
+
+The tests after you create it: An Owner removes the retention policy, then deletes the invoices; A sync tool tries to replace last year's invoice with a new copy; The regulator asks for a 2019 invoice, seven years later.
 
 Other ways to do it: **gcloud storage**, Uploads, copies and setting changes from the command line. **Storage Transfer Service**, Moves large amounts of data into Cloud Storage, including from on-premises file systems. **Organisation policies**, Enforce public access prevention and uniform bucket-level access in every project. **Security Command Center**, Finds risky settings, such as a public bucket, across the organisation.
 
@@ -185,7 +219,7 @@ Other ways to do it: **Connectivity Tests**, Traces a path between two endpoints
 
 ## Compute
 
-Create Compute Engine VMs that are right-sized, off the internet, encrypted and patched, with their own service account. Back them up where no attacker can delete the backups, and make sure the right person hears when one struggles.
+Create Compute Engine VMs that are right-sized, off the internet and encrypted, with their own service account, and patched on a schedule. Back them up where no attacker can delete the backups, and make sure the right person hears when one struggles.
 
 ### Compute Engine VM
 
@@ -248,6 +282,24 @@ _Google Cloud console: Backup and DR > Backup vaults > Create backup vault, then
 
 The tests after you create it: The first backup of vm-batch-01 runs; An attacker with Owner on the project tries to delete every backup; A project in another organisation is pointed at the vault; Audit asks for vm-batch-01 as it was eight months ago.
 
+### Patch deployment for the batch VMs
+
+_Google Cloud console: Compute Engine > VM Manager > Patch > New patch deployment._
+
+**The brief:** Patch the Linux batch VMs labelled patchgroup = finance-wed every Wednesday at 02:00, with security updates only, restarting if an update needs it. Roll out one zone at a time with no more than 10% of a zone's VMs disrupted at once, so a bad update stops before it reaches every zone. VM Manager needs the OS Config agent, which only acts when the enable-osconfig metadata is TRUE.
+
+| Page | Setting | Set it to | Why |
+|---|---|---|---|
+| Before you start | Project metadata | Ticked: Set enable-osconfig = TRUE in the project metadata | The OS Config agent comes with most Google images, but it only acts on patch jobs when this metadata is TRUE. |
+| Target VMs | Target VMs | Instances with the label patchgroup = finance-wed |  |
+| Patch config | Yum | Security updates only (yum update-minimal --security) | Minimal security updates fix vulnerabilities with the smallest change to the packages. |
+| Patch config | Reboot options | Default (reboot if required) |  |
+| Scheduling | Schedule | Recurring: weekly, Wednesday 02:00 |  |
+| Rollout options | Rollout options | Patch one zone at a time | One zone at a time: if failures pass the disruption budget in a zone, the job stops there, before the other zones. |
+| Rollout options | Disruption budget | 10% | The most VMs in a zone that can be patching, or have failed, at the same time. |
+
+The tests after you create it: A critical OpenSSL fix is published on Tuesday; An update breaks the batch app on the first VMs patched; The web VMs, which have no patch label, are busy at 02:00 on Wednesday; Tonight's update replaces the kernel.
+
 Other ways to do it: **VM Manager**, Patch jobs, inventory and OS policies for Compute Engine. **Backup and DR Service**, Backs up VMs on a schedule and keeps copies for a set time. **OS Login**, Ties SSH access to IAM roles and the person's own account. **Ops Agent**, Sends logs and metrics from VMs to Cloud Logging and Cloud Monitoring.
 
 ## Secrets
@@ -296,7 +348,7 @@ Other ways to do it: **Attached service accounts**, Let workloads call Google AP
 
 ## Identity & PIM
 
-Cloud Identity is the front door to Google Cloud. Create a new starter in the Google Admin console, close every door when someone leaves, give workloads service accounts, and make admin roles something people request through Privileged Access Manager.
+Cloud Identity is the front door to Google Cloud. Create a new starter in the Google Admin console, close every door when someone leaves, give workloads service accounts, make admin roles something people request through Privileged Access Manager, and enforce 2-Step Verification, with security keys for admins.
 
 ### New starter
 
@@ -375,6 +427,24 @@ _Google Cloud console: IAM & Admin > Service accounts > Create service account._
 | Keys | Guardrail | Ticked: Organisation policy constraints/iam.disableServiceAccountKeyCreation enforced | Enforced by default in organisations created from 3 May 2024. Older organisations should switch it on. |
 
 The tests after you create it: The GitHub workflow deploys a new version; The repository is made public by mistake; A developer runs a job as the service account; The export job runs at 02:00.
+
+### 2-Step Verification enforcement
+
+_Google Admin console: Security > Authentication > 2-step verification._
+
+**The brief:** The enrolment report shows every user in contoso.co.uk has turned on 2-Step Verification. Enforce it for everyone, give new starters a week to enrol, and stop codes by text or phone call. For the gcp-admins group, which holds the super admins and Organisation Administrators, allow security keys only, with no trusted devices. The break-glass super admin already has two keys, kept in separate safes.
+
+| Page | Setting | Set it to | Why |
+|---|---|---|---|
+| Top-level organisational unit | Allow users to turn on 2-Step Verification | Ticked: Allow users to turn on 2-Step Verification | Lets users enrol before enforcement starts. |
+| Top-level organisational unit | Enforcement | On | Enforce only once everyone has enrolled: anyone who has not is locked out at their next sign-in. |
+| Top-level organisational unit | New user enrollment period | 1 week | Gives new starters time to enrol. During the period they can sign in with just a password. |
+| Top-level organisational unit | Frequency | Ticked: Allow user to trust the device | A trusted device skips the second step until its cookies are cleared or the device is revoked. Fine for most staff. |
+| Top-level organisational unit | Methods | Any except verification codes via text, phone call | Codes by text or call can be intercepted, or stolen with a SIM swap. |
+| Group: gcp-admins | gcp-admins: Methods | Only security key | Group settings override organisational units. A security key only answers the real Google sign-in page, so a phishing page gets nothing. Users in this mode cannot make their own backup codes: an admin must. |
+| Group: gcp-admins | gcp-admins: Frequency | Not ticked: Allow user to trust the device | For admins, every sign-in should need the key. |
+
+The tests after you create it: An admin types their password and a code into a fake Google sign-in page; A new starter signs in on their first day; An attacker takes over a finance user's phone number; An admin's laptop is stolen, and the password is on a sticky note.
 
 Other ways to do it: **Bulk upload in the Admin console**, Add or update many users from a CSV file. **Admin SDK Directory API**, Create, suspend and update users and groups from scripts. **IAM Recommender**, Suggests removing roles that have not been used for 90 days. **Cloud Audit Logs**, Admin Activity logs record every IAM change, and are always on.
 

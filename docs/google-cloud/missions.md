@@ -2,16 +2,16 @@
 
 Names follow the UK version of the lab (London, europe-west2, contoso.co.uk). Switch the lab to the US for us-east1 names.
 
-70 client briefs for the Google Cloud track. Start a mission in the Missions tab, work in the tab it names, and the checklist ticks itself. Hints and worked solutions are in the lab. [Back to the Google Cloud track](README.md).
+74 client briefs for the Google Cloud track. Start a mission in the Missions tab, work in the tab it names, and the checklist ticks itself. Hints and worked solutions are in the lab. [Back to the Google Cloud track](README.md).
 
 | Level | Missions |
 |---|---|
-| Basic | 23 |
-| Intermediate | 22 |
-| Advanced | 17 |
+| Basic | 24 |
+| Intermediate | 23 |
+| Advanced | 19 |
 | Expert | 8 |
 
-## Basic (23)
+## Basic (24)
 
 | # | Mission | Where | Client |
 |---|---|---|---|
@@ -28,16 +28,17 @@ Names follow the UK version of the lab (London, europe-west2, contoso.co.uk). Sw
 | 11 | Your first Compute Engine VM | Compute | Charity, Manchester, 80 staff |
 | 12 | Not the default service account | Compute | Publisher, London, 140 staff |
 | 13 | Wake the right person, not everyone | Compute | Accountancy practice, London |
-| 14 | Your first secret in Secret Manager | Secrets | Recruitment agency, London, 70 staff |
-| 15 | Developers cannot read production passwords | Secrets | Gaming studio, Manchester, 90 staff |
-| 16 | A safe first day | Identity & PIM | Finance team, London |
-| 17 | A service account with a clear job | Identity & PIM | Estate agents, Manchester, 90 staff |
-| 18 | No key files in the repository | Identity & PIM | Marketing agency, London, 60 staff |
-| 19 | Goodbye, Editor | Access | Fintech start-up, London |
-| 20 | Key Admin is not a developer role | Access | Software house, London |
-| 21 | Finance can read, nothing is lost | CLI lab | Recruitment firm, Manchester |
-| 22 | Swap Editor for something smaller | CLI lab | Accountancy firm, Manchester |
-| 23 | First tickets of the shift | Troubleshooting lab | Finance team, London |
+| 14 | Patch on Wednesday night, not Monday morning | Compute | Accountancy practice, London |
+| 15 | Your first secret in Secret Manager | Secrets | Recruitment agency, London, 70 staff |
+| 16 | Developers cannot read production passwords | Secrets | Gaming studio, Manchester, 90 staff |
+| 17 | A safe first day | Identity & PIM | Finance team, London |
+| 18 | A service account with a clear job | Identity & PIM | Estate agents, Manchester, 90 staff |
+| 19 | No key files in the repository | Identity & PIM | Marketing agency, London, 60 staff |
+| 20 | Goodbye, Editor | Access | Fintech start-up, London |
+| 21 | Key Admin is not a developer role | Access | Software house, London |
+| 22 | Finance can read, nothing is lost | CLI lab | Recruitment firm, Manchester |
+| 23 | Swap Editor for something smaller | CLI lab | Accountancy firm, Manchester |
+| 24 | First tickets of the shift | Troubleshooting lab | Finance team, London |
 
 ### A project ID you will live with
 
@@ -215,6 +216,21 @@ The brief:
 
 > The documentation field travels with the page: write the first step of the runbook there.
 
+### Patch on Wednesday night, not Monday morning
+
+_Basic, Compute. Accountancy practice, London._
+
+Last month someone patched every VM in the project at once, at lunchtime, and the batch tier fell over. Set up a proper weekly deployment that stops if things go wrong.
+
+The brief:
+
+- VM Manager turned on
+- Only VMs labelled patchgroup = finance-wed
+- Wednesday 02:00, security updates, restart if needed
+- One zone at a time, 10% disruption budget
+
+> Zone-by-zone rollouts with a disruption budget turn a bad patch into a small incident.
+
 ### Your first secret in Secret Manager
 
 _Basic, Secrets. Recruitment agency, London, 70 staff._
@@ -351,7 +367,7 @@ The brief:
 
 > FAILED_PRECONDITION points at an organisation policy; DENIED in a firewall log names the rule. Read the words before you reach for roles.
 
-## Intermediate (22)
+## Intermediate (23)
 
 | # | Mission | Where | Client |
 |---|---|---|---|
@@ -373,10 +389,11 @@ The brief:
 | 16 | No standing Owner | Identity & PIM | Insurance broker, London |
 | 17 | Who can act as the job? | Identity & PIM | University department, London, 400 staff |
 | 18 | Editor for an export job | Identity & PIM | Manufacturer, Manchester, 650 staff |
-| 19 | The dashboard viewers can read contracts | Access | Pharmaceutical lab, London |
-| 20 | allUsers on the archive | Access | Museum, Manchester |
-| 21 | A protected project from the command line | CLI lab | Fintech start-up, London |
-| 22 | The database password, kept in London | CLI lab | Payments company, London |
+| 19 | Admins that phishing cannot fool | Identity & PIM | Law firm, London |
+| 20 | The dashboard viewers can read contracts | Access | Pharmaceutical lab, London |
+| 21 | allUsers on the archive | Access | Museum, Manchester |
+| 22 | A protected project from the command line | CLI lab | Fintech start-up, London |
+| 23 | The database password, kept in London | CLI lab | Payments company, London |
 
 ### In the right folder
 
@@ -624,6 +641,21 @@ The brief:
 
 > The IAM recommender shows permissions a principal has not used in the last 90 days. Use it to shrink broad roles safely.
 
+### Admins that phishing cannot fool
+
+_Intermediate, Identity & PIM. Law firm, London._
+
+A firm down the road lost its Google Cloud organisation to a phishing page that relayed sign-in codes. Everyone here has enrolled in 2-Step Verification. Enforce it, and make the admins use security keys.
+
+The brief:
+
+- Enforced for everyone
+- A week for new starters to enrol
+- No codes by text or call
+- gcp-admins: security keys only, no trusted devices
+
+> Group settings override organisational units. Give admins the strongest method, and give new starters time to enrol.
+
 ### The dashboard viewers can read contracts
 
 _Intermediate, Access. Pharmaceutical lab, London._
@@ -677,27 +709,29 @@ The brief:
 
 > Add the value from stdin (--data-file=-), so the password never lands in your shell history.
 
-## Advanced (17)
+## Advanced (19)
 
 | # | Mission | Where | Client |
 |---|---|---|---|
 | 1 | Secure by default, on an older organisation | Build it | Fintech start-up, London, 120 staff |
 | 2 | Data stays in the UK | Build it | Insurance group, Manchester |
-| 3 | Viewers are not readers | Storage | Pharmaceutical lab, London, 400 staff |
-| 4 | Ready for the data protection audit | Storage | Law firm, London, 220 staff |
-| 5 | No external IPs, ever | Network | Healthcare provider, London, 2,000 staff |
-| 6 | A network the regulator will sign off | Network | Payments company, London, 250 staff |
-| 7 | Assume the app gets owned | Compute | E-commerce firm, London, 280 staff |
-| 8 | Residency, rollback and least privilege | Secrets | Payments company, London, 250 staff |
-| 9 | A key Finance controls | Secrets | Insurance group, Manchester |
-| 10 | Approval and least privilege | Identity & PIM | Pharmaceutical company, Manchester |
-| 11 | Keyless, and staying that way | Identity & PIM | Fintech start-up, London, 120 staff |
-| 12 | No more key files, for anyone | Access | Fintech start-up, London |
-| 13 | Edit, but never delete | Access | Retail chain, London |
-| 14 | Everything granted at the organisation | Access | Retail group, London |
-| 15 | A private VM admins can still reach | CLI lab | Freight forwarder, Manchester |
-| 16 | Share one file, then get one back | CLI lab | Law firm, London |
-| 17 | The month-end run | Troubleshooting lab | Payments team, Manchester |
+| 3 | Two years of evidence | Build it | Building society, Manchester |
+| 4 | Viewers are not readers | Storage | Pharmaceutical lab, London, 400 staff |
+| 5 | Ready for the data protection audit | Storage | Law firm, London, 220 staff |
+| 6 | Seven years, unalterable | Storage | Investment firm, Manchester |
+| 7 | No external IPs, ever | Network | Healthcare provider, London, 2,000 staff |
+| 8 | A network the regulator will sign off | Network | Payments company, London, 250 staff |
+| 9 | Assume the app gets owned | Compute | E-commerce firm, London, 280 staff |
+| 10 | Residency, rollback and least privilege | Secrets | Payments company, London, 250 staff |
+| 11 | A key Finance controls | Secrets | Insurance group, Manchester |
+| 12 | Approval and least privilege | Identity & PIM | Pharmaceutical company, Manchester |
+| 13 | Keyless, and staying that way | Identity & PIM | Fintech start-up, London, 120 staff |
+| 14 | No more key files, for anyone | Access | Fintech start-up, London |
+| 15 | Edit, but never delete | Access | Retail chain, London |
+| 16 | Everything granted at the organisation | Access | Retail group, London |
+| 17 | A private VM admins can still reach | CLI lab | Freight forwarder, Manchester |
+| 18 | Share one file, then get one back | CLI lab | Law firm, London |
+| 19 | The month-end run | Troubleshooting lab | Payments team, Manchester |
 
 ### Secure by default, on an older organisation
 
@@ -728,6 +762,21 @@ The brief:
 
 > Set guardrails on folders: projects inherit them the moment they are created.
 
+### Two years of evidence
+
+_Advanced, Build it. Building society, Manchester._
+
+The auditors asked who granted an IAM role 14 months ago, and the project's own logs only go back 400 days. Make sure every project's audit logs are kept for two years where project owners cannot touch them.
+
+The brief:
+
+- A sink at the organisation, children included
+- Audit logs only
+- Writes to sec-logging-prod
+- Two years, locked
+
+> An aggregated sink copies every project's logs as they arrive, including projects created later.
+
 ### Viewers are not readers
 
 _Advanced, Storage. Pharmaceutical lab, London, 400 staff._
@@ -757,6 +806,20 @@ The brief:
 - Every bucket check passes
 
 > Uniform bucket-level access turns off object ACLs, so IAM is the only place to check who can read what.
+
+### Seven years, unalterable
+
+_Advanced, Storage. Investment firm, Manchester._
+
+The regulator's inspection is next month, and they will ask how you stop an insider, even a project Owner, deleting invoices. Show them a lock nobody can undo.
+
+The brief:
+
+- A bucket retention policy of seven years
+- The clock starts when an invoice is written
+- The policy locked
+
+> Bucket Lock is permanent: you can lengthen a locked policy, never shorten or remove it.
 
 ### No external IPs, ever
 

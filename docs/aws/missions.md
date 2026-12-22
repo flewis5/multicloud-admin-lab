@@ -2,16 +2,16 @@
 
 Names follow the UK version of the lab (Europe (London), eu-west-2, contoso.co.uk). Switch the lab to the US for us-east-1 names.
 
-70 client briefs for the AWS track. Start a mission in the Missions tab, work in the tab it names, and the checklist ticks itself. Hints and worked solutions are in the lab. [Back to the AWS track](README.md).
+74 client briefs for the AWS track. Start a mission in the Missions tab, work in the tab it names, and the checklist ticks itself. Hints and worked solutions are in the lab. [Back to the AWS track](README.md).
 
 | Level | Missions |
 |---|---|
-| Basic | 23 |
-| Intermediate | 22 |
-| Advanced | 17 |
+| Basic | 24 |
+| Intermediate | 23 |
+| Advanced | 19 |
 | Expert | 8 |
 
-## Basic (23)
+## Basic (24)
 
 | # | Mission | Where | Client |
 |---|---|---|---|
@@ -27,17 +27,18 @@ Names follow the UK version of the lab (Europe (London), eu-west-2, contoso.co.u
 | 10 | No key pairs, no open ports | Compute | Construction firm, London, 250 staff |
 | 11 | Right-size the instance | Compute | Architecture practice, Manchester, 45 staff |
 | 12 | Wake the right person, not everyone | Compute | Accountancy practice, London |
-| 13 | Your first secret in Secrets Manager | Secrets | Dental group, London, 60 staff |
-| 14 | Developers out of production secrets | Secrets | Software house, Manchester, 110 staff |
-| 15 | A safe first day | Identity & PIM | Finance team, London |
-| 16 | A role, not an access key | Identity & PIM | Recruitment agency, London, 70 staff |
-| 17 | S3 full access for one upload | Identity & PIM | Estate agents, Manchester, 90 staff |
-| 18 | Developers are not admins in production | Access | Software company, Manchester |
-| 19 | Every bucket, or just the archive? | Access | Charity, Manchester |
-| 20 | No new IAM users, even for admins | Access | Retail chain, London |
-| 21 | Check first, then build | CLI lab | Translation agency, London |
-| 22 | Sign in with SSO, then check who you are | CLI lab | Accountancy practice, London |
-| 23 | First tickets of the shift | Troubleshooting lab | Finance team, London |
+| 13 | Patch on Wednesday night, not Monday morning | Compute | Accountancy practice, London |
+| 14 | Your first secret in Secrets Manager | Secrets | Dental group, London, 60 staff |
+| 15 | Developers out of production secrets | Secrets | Software house, Manchester, 110 staff |
+| 16 | A safe first day | Identity & PIM | Finance team, London |
+| 17 | A role, not an access key | Identity & PIM | Recruitment agency, London, 70 staff |
+| 18 | S3 full access for one upload | Identity & PIM | Estate agents, Manchester, 90 staff |
+| 19 | Developers are not admins in production | Access | Software company, Manchester |
+| 20 | Every bucket, or just the archive? | Access | Charity, Manchester |
+| 21 | No new IAM users, even for admins | Access | Retail chain, London |
+| 22 | Check first, then build | CLI lab | Translation agency, London |
+| 23 | Sign in with SSO, then check who you are | CLI lab | Accountancy practice, London |
+| 24 | First tickets of the shift | Troubleshooting lab | Finance team, London |
 
 ### A new AWS account in the right place
 
@@ -207,6 +208,21 @@ The brief:
 
 > Datapoints to alarm turn a spike detector into a sustained-load detector.
 
+### Patch on Wednesday night, not Monday morning
+
+_Basic, Compute. Accountancy practice, London._
+
+The patch compliance report has said "missing" for months, because nothing ever installs anything. Set up a policy that patches the Finance instances properly, and safely.
+
+The brief:
+
+- Scan daily, install every Wednesday at 02:00
+- Reboot if needed
+- Only instances tagged PatchGroup = finance-wed
+- 10% at a time, stop at 2% failures
+
+> Scan tells you; Scan and install fixes. Rate control keeps a bad patch small.
+
 ### Your first secret in Secrets Manager
 
 _Basic, Secrets. Dental group, London, 60 staff._
@@ -353,7 +369,7 @@ The brief:
 
 > AccessDenied messages say which kind of policy decided. Read that part first.
 
-## Intermediate (22)
+## Intermediate (23)
 
 | # | Mission | Where | Client |
 |---|---|---|---|
@@ -376,9 +392,10 @@ The brief:
 | 17 | Admin on production, only when needed | Identity & PIM | Insurance broker, London |
 | 18 | Who can assume it? | Identity & PIM | Media agency, London, 130 staff |
 | 19 | A cap that sticks | Identity & PIM | Manufacturer, Manchester, 650 staff |
-| 20 | Auditors see settings, not data | Access | Insurance broker, London |
-| 21 | Power users in production | Access | Online retailer, London |
-| 22 | Harden EC2 from the command line | CLI lab | Fintech start-up, London |
+| 20 | Look, but do not touch | Identity & PIM | Law firm, London |
+| 21 | Auditors see settings, not data | Access | Insurance broker, London |
+| 22 | Power users in production | Access | Online retailer, London |
+| 23 | Harden EC2 from the command line | CLI lab | Fintech start-up, London |
 
 ### No more IAM users
 
@@ -636,6 +653,21 @@ The brief:
 
 > Effective permissions are where the identity policies and the boundary overlap. Attaching AdministratorAccess later changes nothing beyond the boundary.
 
+### Look, but do not touch
+
+_Intermediate, Identity & PIM. Law firm, London._
+
+The Finance analysts keep asking the platform team for screenshots of how things are set up. Give them a way to look for themselves, without letting them open the invoices.
+
+The brief:
+
+- Settings visible, data not
+- finance-archive-prod only
+- Assigned to the FinanceAnalysts group
+- Sessions of a working day at most
+
+> ReadOnlyAccess reads data too. ViewOnlyAccess shows how things are set up without opening them.
+
 ### Auditors see settings, not data
 
 _Intermediate, Access. Insurance broker, London._
@@ -676,27 +708,29 @@ The brief:
 
 > Both settings have account-level defaults per Region. Set them in every Region you use, and let AWS Config flag anything that drifts.
 
-## Advanced (17)
+## Advanced (19)
 
 | # | Mission | Where | Client |
 |---|---|---|---|
 | 1 | Keep everything in eu-west-2 | Build it | Healthcare provider, London, 1,400 staff |
 | 2 | A production account, end to end | Build it | Insurance broker, London, 180 staff |
 | 3 | A baseline no account can escape | Build it | Insurance group, Manchester |
-| 4 | Write once, read instantly, pay less | Storage | Investment manager, London, 260 staff |
-| 5 | The archive bucket, end to end | Storage | Law firm, London, 220 staff |
-| 6 | A VPC the office can reach | Network | Engineering consultancy, London, 450 staff |
-| 7 | Hardened from the first boot | Compute | Bank, London, 3,000 staff |
-| 8 | Rotate, record and restrict | Secrets | Payroll bureau, London, 150 staff |
-| 9 | A key Finance controls | Secrets | Insurance group, Manchester |
-| 10 | Every door, not just the front one | Identity & PIM | Investment manager, London |
-| 11 | Elevation that ends when it says | Identity & PIM | Healthcare provider, Manchester |
-| 12 | The export job, done properly | Identity & PIM | Healthcare provider, London, 2,000 staff |
-| 13 | Guardrails that beat administrators | Access | Healthcare provider, London |
-| 14 | Only the platform team deletes the archive | Access | Bank, London |
-| 15 | After the incident | CLI lab | Payroll bureau, Manchester |
-| 16 | Close the findings before the audit | CLI lab | Payroll bureau, London |
-| 17 | Locked out by our own controls | Troubleshooting lab | Platform team, Manchester |
+| 4 | Two years of evidence | Build it | Building society, Manchester |
+| 5 | Write once, read instantly, pay less | Storage | Investment manager, London, 260 staff |
+| 6 | The archive bucket, end to end | Storage | Law firm, London, 220 staff |
+| 7 | Seven years, unalterable | Storage | Investment firm, Manchester |
+| 8 | A VPC the office can reach | Network | Engineering consultancy, London, 450 staff |
+| 9 | Hardened from the first boot | Compute | Bank, London, 3,000 staff |
+| 10 | Rotate, record and restrict | Secrets | Payroll bureau, London, 150 staff |
+| 11 | A key Finance controls | Secrets | Insurance group, Manchester |
+| 12 | Every door, not just the front one | Identity & PIM | Investment manager, London |
+| 13 | Elevation that ends when it says | Identity & PIM | Healthcare provider, Manchester |
+| 14 | The export job, done properly | Identity & PIM | Healthcare provider, London, 2,000 staff |
+| 15 | Guardrails that beat administrators | Access | Healthcare provider, London |
+| 16 | Only the platform team deletes the archive | Access | Bank, London |
+| 17 | After the incident | CLI lab | Payroll bureau, Manchester |
+| 18 | Close the findings before the audit | CLI lab | Payroll bureau, London |
+| 19 | Locked out by our own controls | Troubleshooting lab | Platform team, Manchester |
 
 ### Keep everything in eu-west-2
 
@@ -742,6 +776,21 @@ The brief:
 
 > SCPs only take away. Keep an Allow, FullAWSAccess, at every level, or nothing works.
 
+### Two years of evidence
+
+_Advanced, Build it. Building society, Manchester._
+
+The auditors asked who deleted a security group last year, and the account's Event history only goes back 90 days. Set up one trail for the whole organisation that nobody can quietly edit.
+
+The brief:
+
+- Every account in the organisation
+- The log archive account's bucket
+- Log file validation
+- Invoice reads recorded
+
+> An organisation trail cannot be changed from a member account. Validation proves nobody edited the files.
+
 ### Write once, read instantly, pay less
 
 _Advanced, Storage. Investment manager, London, 260 staff._
@@ -769,6 +818,20 @@ The brief:
 - Every bucket check passes
 
 > S3 encrypts every new object by default with SSE-S3. Choose SSE-KMS when security needs to control, audit or revoke the key.
+
+### Seven years, unalterable
+
+_Advanced, Storage. Investment firm, Manchester._
+
+The regulator's inspection is next month, and they will ask how you stop anyone, even the root user, deleting invoices. Show them a lock nobody can undo.
+
+The brief:
+
+- Object Lock on
+- Default retention for every new invoice
+- Compliance mode, seven years
+
+> Compliance mode has no bypass, for anyone. Default retention means no upload can forget.
 
 ### A VPC the office can reach
 

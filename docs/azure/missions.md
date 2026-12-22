@@ -2,16 +2,16 @@
 
 Names follow the UK version of the lab (UK South, contoso.co.uk). Switch the lab to the US for East US names.
 
-70 client briefs for the Azure track. Start a mission in the Missions tab, work in the tab it names, and the checklist ticks itself. Hints and worked solutions are in the lab. [Back to the Azure track](README.md).
+74 client briefs for the Azure track. Start a mission in the Missions tab, work in the tab it names, and the checklist ticks itself. Hints and worked solutions are in the lab. [Back to the Azure track](README.md).
 
 | Level | Missions |
 |---|---|
-| Basic | 23 |
-| Intermediate | 22 |
-| Advanced | 17 |
+| Basic | 24 |
+| Intermediate | 23 |
+| Advanced | 19 |
 | Expert | 8 |
 
-## Basic (23)
+## Basic (24)
 
 | # | Mission | Where | Client |
 |---|---|---|---|
@@ -27,17 +27,18 @@ Names follow the UK version of the lab (UK South, contoso.co.uk). Switch the lab
 | 10 | Your first Azure VM | Compute | Dental group, Manchester, 60 staff |
 | 11 | Right-size the report server | Compute | Recruitment agency, London, 70 staff |
 | 12 | Wake the right person, not everyone | Compute | Accountancy practice, London |
-| 13 | Your first key vault | Secrets | Charity, Manchester, 80 staff |
-| 14 | Developers out of the production vault | Secrets | Software house, London, 110 staff |
-| 15 | A safe first day | Identity & PIM | Finance team, London |
-| 16 | Keep what the manager needs | Identity & PIM | Sales team, London |
-| 17 | A profile dynamic groups can use | Identity & PIM | Finance team, London |
-| 18 | The guest who could grant access | Access | Law firm, London |
-| 19 | Even Owners slip | Access | Housing association, Manchester |
-| 20 | A public container on a private account | Access | Travel company, Manchester |
-| 21 | Your first az commands | CLI lab | Accountancy practice, London |
-| 22 | Check, then lock | CLI lab | School trust, Manchester |
-| 23 | First tickets of the shift | Troubleshooting lab | Finance team, London |
+| 13 | Patch on Wednesday night, not Monday morning | Compute | Accountancy practice, London |
+| 14 | Your first key vault | Secrets | Charity, Manchester, 80 staff |
+| 15 | Developers out of the production vault | Secrets | Software house, London, 110 staff |
+| 16 | A safe first day | Identity & PIM | Finance team, London |
+| 17 | Keep what the manager needs | Identity & PIM | Sales team, London |
+| 18 | A profile dynamic groups can use | Identity & PIM | Finance team, London |
+| 19 | The guest who could grant access | Access | Law firm, London |
+| 20 | Even Owners slip | Access | Housing association, Manchester |
+| 21 | A public container on a private account | Access | Travel company, Manchester |
+| 22 | Your first az commands | CLI lab | Accountancy practice, London |
+| 23 | Check, then lock | CLI lab | School trust, Manchester |
+| 24 | First tickets of the shift | Troubleshooting lab | Finance team, London |
 
 ### Your first resource group
 
@@ -204,6 +205,21 @@ The brief:
 
 > Alert on sustained symptoms, send them to someone who can act, and give them a runbook.
 
+### Patch on Wednesday night, not Monday morning
+
+_Basic, Compute. Accountancy practice, London._
+
+Last month, updates restarted the Finance servers at 09:30 on a Monday. Set up a proper schedule, for every Finance VM, including the ones still to be built.
+
+The brief:
+
+- Wednesday 02:00, a 3-hour window
+- Every VM tagged patchgroup = finance-wed
+- Critical and security updates, restart if needed
+- VMs set to Customer Managed Schedules
+
+> A schedule does nothing unless the VMs' patch orchestration lets it run.
+
 ### Your first key vault
 
 _Basic, Secrets. Charity, Manchester, 80 staff._
@@ -352,7 +368,7 @@ The brief:
 
 > Read the log that recorded the failure before you change anything: it usually names the role or the rule.
 
-## Intermediate (22)
+## Intermediate (23)
 
 | # | Mission | Where | Client |
 |---|---|---|---|
@@ -372,12 +388,13 @@ The brief:
 | 14 | A hostile leaver | Identity & PIM | Platform team |
 | 15 | No standing Owners | Identity & PIM | Insurance broker, London |
 | 16 | Passwordless from day one | Identity & PIM | Opticians, Manchester, 200 staff |
-| 17 | Read the files, not the keys | Access | Accountancy firm, Manchester |
-| 18 | Developers out of production | Access | Online retailer, London |
-| 19 | A secure storage account in two commands | CLI lab | Logistics firm, Manchester |
-| 20 | Why can Priya not open the contracts? | CLI lab | Finance team, London |
-| 21 | RDP from Bastion only, as code | CLI lab | Insurance broker, London |
-| 22 | A vault and one reader, from the command line | CLI lab | Software house, Manchester |
+| 17 | Admins that phishing cannot fool | Identity & PIM | Law firm, London |
+| 18 | Read the files, not the keys | Access | Accountancy firm, Manchester |
+| 19 | Developers out of production | Access | Online retailer, London |
+| 20 | A secure storage account in two commands | CLI lab | Logistics firm, Manchester |
+| 21 | Why can Priya not open the contracts? | CLI lab | Finance team, London |
+| 22 | RDP from Bastion only, as code | CLI lab | Insurance broker, London |
+| 23 | A vault and one reader, from the command line | CLI lab | Software house, Manchester |
 
 ### Guardrails before go-live
 
@@ -603,6 +620,21 @@ The brief:
 
 > A Temporary Access Pass is a time-limited passcode that lets a starter sign in once and register MFA or a passkey, without ever knowing a password.
 
+### Admins that phishing cannot fool
+
+_Intermediate, Identity & PIM. Law firm, London._
+
+A firm down the road lost its tenant to a phishing page that relayed MFA prompts. Your admins have all registered passkeys or security keys, and report-only mode has been quiet for two weeks. Switch the protection on properly.
+
+The brief:
+
+- Admin roles only
+- Emergency access accounts excluded
+- Every resource
+- Phishing-resistant MFA, switched on
+
+> Push approvals and codes can be relayed; passkeys cannot. Always keep the emergency access accounts outside the policy.
+
 ### Read the files, not the keys
 
 _Intermediate, Access. Accountancy firm, Manchester._
@@ -677,27 +709,29 @@ The brief:
 
 > Assign roles at the vault, not the resource group, so the app reads only its own vault's secrets.
 
-## Advanced (17)
+## Advanced (19)
 
 | # | Mission | Where | Client |
 |---|---|---|---|
 | 1 | Least privilege, and costs that land | Build it | Law firm, London, 220 staff |
 | 2 | ReadOnly locked out the admins | Build it | University department, London, 400 staff |
 | 3 | Data stays in the UK | Build it | Insurance group, Manchester |
-| 4 | Survive a regional disaster, keep contracts unaltered | Storage | Building society, London, 700 staff |
-| 5 | Undo any mistake for two weeks | Storage | Housing developer, Manchester, 350 staff |
-| 6 | Storage traffic that stays private | Network | Insurance broker, London, 180 staff |
-| 7 | Network go-live on Monday | Network | Pharmacy chain, London, 1,200 staff |
-| 8 | Ready for ransomware | Compute | Law firm, London, 220 staff |
-| 9 | One VM, and an SLA to match | Compute | Payroll bureau, London, 150 staff |
-| 10 | An attacker with admin rights | Secrets | Wealth manager, London, 160 staff |
-| 11 | A key Finance controls | Secrets | Insurance group, Manchester |
-| 12 | A second pair of eyes at 02:00 | Identity & PIM | Building society, London |
-| 13 | An app that could delete its own resource group | Access | Online retailer, London |
-| 14 | User Access Administrator, given away | Access | Gym chain, London |
-| 15 | Public link, the safe way | CLI lab | Dental group, London |
-| 16 | Rebuild production from a script | CLI lab | Pharmacy chain, London |
-| 17 | After the platform changes | Troubleshooting lab | Invoicing platform, Manchester |
+| 4 | Two years of evidence | Build it | Building society, Manchester |
+| 5 | Survive a regional disaster, keep contracts unaltered | Storage | Building society, London, 700 staff |
+| 6 | Undo any mistake for two weeks | Storage | Housing developer, Manchester, 350 staff |
+| 7 | Seven years, unalterable | Storage | Investment firm, Manchester |
+| 8 | Storage traffic that stays private | Network | Insurance broker, London, 180 staff |
+| 9 | Network go-live on Monday | Network | Pharmacy chain, London, 1,200 staff |
+| 10 | Ready for ransomware | Compute | Law firm, London, 220 staff |
+| 11 | One VM, and an SLA to match | Compute | Payroll bureau, London, 150 staff |
+| 12 | An attacker with admin rights | Secrets | Wealth manager, London, 160 staff |
+| 13 | A key Finance controls | Secrets | Insurance group, Manchester |
+| 14 | A second pair of eyes at 02:00 | Identity & PIM | Building society, London |
+| 15 | An app that could delete its own resource group | Access | Online retailer, London |
+| 16 | User Access Administrator, given away | Access | Gym chain, London |
+| 17 | Public link, the safe way | CLI lab | Dental group, London |
+| 18 | Rebuild production from a script | CLI lab | Pharmacy chain, London |
+| 19 | After the platform changes | Troubleshooting lab | Invoicing platform, Manchester |
 
 ### Least privilege, and costs that land
 
@@ -742,6 +776,21 @@ The brief:
 
 > Guardrails belong on management groups: subscriptions come and go, the hierarchy stays.
 
+### Two years of evidence
+
+_Advanced, Build it. Building society, Manchester._
+
+The auditors asked who changed a firewall rule 14 months ago, and the Activity log only goes back 90 days. Make sure that never happens again, for every subscription.
+
+The brief:
+
+- Every Activity log category
+- Sent to the security subscription's workspace
+- Kept two years
+- New subscriptions covered automatically
+
+> Logs that the people being audited can delete are not evidence. Send them somewhere else, and keep them long enough.
+
 ### Survive a regional disaster, keep contracts unaltered
 
 _Advanced, Storage. Building society, London, 700 staff._
@@ -770,6 +819,20 @@ The brief:
 - Every storage check passes
 
 > Soft delete covers deletes; versioning covers overwrites. Lifecycle rules can tidy old versions so they do not grow the bill for ever.
+
+### Seven years, unalterable
+
+_Advanced, Storage. Investment firm, Manchester._
+
+The regulator's inspection is next month, and they will ask how you stop an insider deleting invoices. Show them a lock nobody can undo.
+
+The brief:
+
+- Time-based retention of seven years
+- Nothing added to existing invoices
+- The policy locked
+
+> Test with an unlocked policy; lock it when you are sure, because locking cannot be undone.
 
 ### Storage traffic that stays private
 

@@ -6,7 +6,7 @@ Every screen in the Azure track, setting by setting: what the lab expects for th
 
 ## Build it
 
-Create the places everything else goes in, the guardrails above them and the budgets that watch them: a resource group in the right subscription, policy every subscription inherits, and warnings before the money runs out.
+Create the places everything else goes in, the guardrails above them and the budgets that watch them: a resource group in the right subscription, policy every subscription inherits, warnings before the money runs out, and audit logs kept where nobody can tamper with them.
 
 ### Azure resource group
 
@@ -64,11 +64,27 @@ _Microsoft Azure portal: Cost Management > Budgets > Add._
 
 The tests after you create it: Day 8: the forecast says the month will end at 140%; Day 12: a forgotten load test pushes actual spend to 85%; A developer builds VMs in a new resource group in sub-prod; The person who gets the alerts leaves the company.
 
+### Activity log to the security workspace
+
+_Microsoft Azure portal: Monitor > Activity log > Export Activity Logs > Add diagnostic setting._
+
+**The brief:** Auditors need every change to sub-prod kept for two years and searchable by the security team. On its own, the Activity log keeps 90 days. Send all of sub-prod's Activity log categories to law-security-prod, the workspace in the security subscription that workload admins cannot change, and keep that data for two years. New subscriptions under mg-landingzones must get the same, automatically.
+
+| Page | Setting | Set it to | Why |
+|---|---|---|---|
+| Diagnostic setting | Diagnostic setting name | diag-activity-to-law-security |  |
+| Diagnostic setting | Logs: categories | Administrative; Security; ServiceHealth; Alert; Recommendation; Policy; Autoscale; ResourceHealth | Administrative is every create, update and delete. Policy shows what Azure Policy allowed or denied, and Security what Defender for Cloud raised. |
+| Destination details | Destination | Send to Log Analytics workspace: law-security-prod (security subscription) | Keep audit logs where the people being audited cannot reach them. One subscription can send its Activity log to up to five workspaces. |
+| Workspace retention | Data retention on law-security-prod (days) | 730 | Interactive retention runs from 30 days to 730, which is two years. Long-term retention can keep data for up to 12 years at a lower price. |
+| At scale | Azure Policy | Ticked: Assign the built-in policy that adds this diagnostic setting to every subscription under mg-landingzones | The policy deploys the setting to new subscriptions as they arrive, and a remediation task fixes the existing ones. |
+
+The tests after you create it: The security team asks who deleted a virtual network peering last Tuesday; Audit asks for a role assignment change made 18 months ago; An attacker with Owner on sub-prod tries to delete the evidence; A new subscription is created under mg-landingzones.
+
 Other ways to do it: **Bicep**, Azure's own infrastructure as code: the same resource group, tags, locks and policy assignments every time. **Azure landing zones**, Microsoft's reference designs for management groups, policies, logging and networking. **Azure Resource Graph**, Queries every resource in every subscription in seconds, with KQL. **Terraform**, Infrastructure as code from HashiCorp, with a provider for Azure.
 
 ## Storage
 
-Keep Finance's data in storage accounts that are private, recoverable and in the right region, and that cost less as the data ages.
+Keep Finance's data in storage accounts that are private, recoverable and in the right region, that cost less as the data ages, and that lock legal records for as long as the law says.
 
 ### Azure storage account
 
@@ -124,6 +140,21 @@ _Microsoft Azure portal: Storage accounts > stfinarchprod01 > Lifecycle manageme
 | Versions | Days after the version was created | 90 |  |
 
 The tests after you create it: The finance director asks why storage costs keep rising; A tax inspector asks for an invoice from six years ago; Legal opens a signed contract from 2019; An app overwrites 10,000 invoices by mistake, twice.
+
+### Immutable storage for legal records
+
+_Microsoft Azure portal: Storage accounts > stfinarchprod01 > Containers > invoices > Access policy > Add policy._
+
+**The brief:** The regulator requires Finance's invoices to be kept unaltered for seven years: nobody may change or delete them before then, admins included. Add a time-based retention policy of 2,557 days to the invoices container, allow nothing to be added to existing invoices, and lock the policy, as testing is finished. Litigation holds on single invoices are handled separately, with legal holds.
+
+| Page | Setting | Set it to | Why |
+|---|---|---|---|
+| Time-based retention | Policy type | Time-based retention | A legal hold lasts until someone removes it. A time-based policy keeps every blob for a set number of days after it was written. |
+| Time-based retention | Set retention period for (days) | 2557 |  |
+| Time-based retention | Allow protected append writes to | None | Append writes let apps add data to existing blobs, which suits logs. Invoices are written once and never added to. |
+| Lock | Policy state | Locked | An unlocked policy can be shortened or deleted, which is right while you test. Once locked, it can only be lengthened. Locking cannot be undone. |
+
+The tests after you create it: A storage admin removes the retention policy, then deletes the invoices; A sync tool tries to add pages to last year's invoice; The regulator asks for a 2019 invoice, seven years later.
 
 Other ways to do it: **Azure Storage Explorer**, A free desktop app to browse and manage blobs, files and queues. **AzCopy**, A command-line tool for fast copies into, out of and between storage accounts. **Azure Policy**, Enforces settings such as no anonymous access in every subscription. **Microsoft Defender for Storage**, Alerts on unusual access, and can scan uploads for malware.
 
@@ -193,7 +224,7 @@ Other ways to do it: **Azure Network Watcher**, IP flow verify, next hop and con
 
 ## Compute
 
-Create virtual machines that are right-sized, off the internet, encrypted and patched, with a managed identity. Back them up where no attacker can delete the backups, and make sure the right person hears when one struggles.
+Create virtual machines that are right-sized, off the internet and encrypted, with a managed identity, and patched on a schedule. Back them up where no attacker can delete the backups, and make sure the right person hears when one struggles.
 
 ### Azure virtual machine
 
@@ -261,6 +292,24 @@ _Microsoft Azure portal: Recovery Services vaults > rsv-fin-prod > Properties an
 
 The tests after you create it: Attackers with a stolen backup admin account try to delete every backup; UK South has a regional outage; Finance asks how much work they could lose at most; Audit asks for the server as it was at the end of March, nine months ago.
 
+### Patching schedule for Finance VMs
+
+_Microsoft Azure portal: Azure Update Manager > Machines > Schedule updates > Create new maintenance configuration._
+
+**The brief:** Patch the Finance VMs every Wednesday at 02:00, critical and security updates only, restarting if an update needs it, inside a 3-hour window. Include every VM tagged patchgroup = finance-wed, including VMs built later. Scheduled patching only runs on VMs whose patch orchestration is Customer Managed Schedules, and periodic assessment should check for missing updates every day.
+
+| Page | Setting | Set it to | Why |
+|---|---|---|---|
+| Basics | Start on (weekly) | Wednesday 02:00 |  |
+| Basics | Maintenance window | 3 hours | For VMs the window runs from 1 hour 30 minutes to 3 hours 55 minutes. Updates not finished by the end wait for the next window. |
+| Resources | Resources | Dynamic scope: sub-prod, tag patchgroup = finance-wed | A dynamic scope finds machines by subscription, resource group, location or tag each time the schedule runs. |
+| Updates | Update classifications (Windows) | Critical; Security | Feature packs and service packs can change how applications behave: test them before they reach production. |
+| Updates | Reboot setting | Reboot if required | Most security updates only take effect after a restart. |
+| VM update settings | Patch orchestration on the VMs | Customer Managed Schedules | Customer Managed Schedules sets the patch mode to Azure-orchestrated with the BypassPlatformSafetyChecksOnUserSchedule flag, so your schedule decides when, not Windows or Azure. |
+| VM update settings | Periodic assessment | Ticked: Check for missing updates automatically every 24 hours |  |
+
+The tests after you create it: Patch Tuesday: Microsoft releases a critical security update; A new Finance VM is built with the tag patchgroup = finance-wed; Tonight's security update needs a restart; Security asks which VMs are missing updates today.
+
 Other ways to do it: **Azure Update Manager**, Assesses missing patches every day and installs them in maintenance windows. **Azure Backup**, Backs up VMs on a schedule and keeps copies for a set time. **Microsoft Defender for Servers**, Vulnerability assessment and endpoint protection for servers.
 
 ## Secrets
@@ -313,7 +362,7 @@ Other ways to do it: **Managed identities**, Let apps sign in to Azure services 
 
 ## Identity & PIM
 
-Microsoft Entra ID is the front door to Azure. Create a new starter properly, close every door when someone leaves, and make Owner on production something people activate in PIM, not something they keep.
+Microsoft Entra ID is the front door to Azure. Create a new starter properly, close every door when someone leaves, and make Owner on production something people activate in PIM, not something they keep. Then make admin sign-ins phishing-resistant with Conditional Access.
 
 ### New starter
 
@@ -382,6 +431,23 @@ _Microsoft Entra admin center: ID Governance > Privileged Identity Management > 
 | Notifications and reviews | Licences | Ticked: Microsoft Entra ID P2 or Microsoft Entra ID Governance licences for the engineers, approvers and reviewers | PIM needs P2 or Governance licences assigned to the people who use it, not just one in the tenant. |
 
 The tests after you create it: Raj needs Owner at 02:00 to fix an outage; An attacker steals Raj's signed-in browser session; The auditor asks who was Owner last Tuesday, and why; A year later Raj moves to the data team.
+
+### Conditional Access for admins
+
+_Microsoft Entra admin center: Entra ID > Conditional Access > Policies > New policy._
+
+**The brief:** After a phishing attack on another firm, the board wants admins protected with phishing-resistant MFA: passkeys, Windows Hello for Business or FIDO2 security keys. Every admin has registered one, and the policy has run in report-only mode for two weeks with no surprises. Create it for the admin roles, covering every resource, keep the two emergency access accounts out of it, and switch it on.
+
+| Page | Setting | Set it to | Why |
+|---|---|---|---|
+| Users | Name | CA001-Admins-PhishingResistantMFA |  |
+| Users | Include | Select users and groups: Directory roles (Global Administrator, Privileged Role Administrator, Security Administrator and the other admin roles) | Admin roles are what attackers want most. Everyone else is covered by their own MFA policy. |
+| Users | Exclude | Ticked: Exclude users and groups: CA-Exclude-BreakGlass (the two emergency access accounts) | If a policy goes wrong, the emergency access accounts are the way back in. Watch their sign-ins closely instead. |
+| Target resources | Target resources | All resources (formerly All cloud apps) | Microsoft Admin Portals covers the portals only. Admins also reach Microsoft Graph and PowerShell, so cover everything. |
+| Grant | Grant | Grant access: Require authentication strength: Phishing-resistant MFA | Push approvals, texts and one-time codes can be relayed by a phishing site. Passkeys and security keys only work with the real sign-in page. |
+| Enable policy | Enable policy | On | Report-only logs what the policy would have done without enforcing it. Use it first, then switch to On. |
+
+The tests after you create it: An admin enters their password on a phishing page that relays to the real sign-in; A later change to the policy locks out every admin; An admin runs Connect-MgGraph from a script on their laptop; A finance user with no security key signs in to Outlook.
 
 Other ways to do it: **Microsoft Graph PowerShell**, Create, update and offboard users in bulk, for example with Revoke-MgUserSignInSession. **Lifecycle workflows**, Run joiner, mover and leaver tasks on HR dates (Microsoft Entra ID Governance). **Access reviews**, Managers or owners confirm who still needs each group, app or role. **Sign-in logs**, Every sign-in, with its MFA and Conditional Access result.
 

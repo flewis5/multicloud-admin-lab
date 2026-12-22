@@ -18,7 +18,7 @@ This track is complete on its own: nothing in it needs another cloud. Names foll
 
 - [The tutorial](tutorial.md): the six guided lessons step by step, then what to read, build, fix and type at each level, up to expert
 - [Console guide](console-guide.md): every screen in the lab, setting by setting, with the safe value and why
-- [Missions](missions.md): 70 client briefs from basic to expert
+- [Missions](missions.md): 74 client briefs from basic to expert
 - [Fault tickets](fault-tickets.md): 14 support cases with the cause and the fix
 - [Command line](cli.md): 14 az tasks with model answers, and a cheat sheet
 - [Day-to-day runbooks](runbooks.md): 10 common requests, console steps then commands
@@ -27,6 +27,6 @@ This track is complete on its own: nothing in it needs another cloud. Names foll
 - [Sources](sources.md): the documentation every fact was checked against
 - [Troubleshooting lab](troubleshooting.md): 6 cases with the evidence, the cause and the fix
 - [Handbook](handbook.md): consoles, commands, the hierarchy, roles, network numbers, storage, logs, error codes, limits, playbooks, standards, recent changes and a glossary
-- [Video tutorials](videos.md): 42 videos, with the explainers' transcripts
+- [Video tutorials](videos.md): 46 videos, with the explainers' transcripts
 
 To practise for real: An Azure free account gives credit for the first 30 days and some services free for 12 months. Set a budget alert on day one. A Microsoft 365 developer or trial tenant gives you Entra ID to practise users, groups and roles without touching production. PIM needs Microsoft Entra ID P2 or Microsoft Entra ID Governance licences: check the admin centre for a trial.
